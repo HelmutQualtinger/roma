@@ -73,6 +73,7 @@
   <label class="pc"><span data-i18n="ref">Pacemaker</span> <input id="refPower" type="number" min="30" max="600" step="5" value="150"> W</label>
   <button id="routeBtn" class="on" data-i18n="route">Route</button>
   <button id="nightBtn" data-i18n="night">Nacht</button>
+  <button id="fishBtn" data-i18n="fish" title="Fisheye">Fischauge</button>
   <button id="musicBtn" data-i18n="music">Musik ♪</button><input id="musicFile" type="file" accept="audio/*" hidden>
   <button id="camMode" data-i18n="cam.chase">Kamera: hinter Rad</button>
   <label id="spd"><span data-i18n="speed">Tempo</span> <input id="speed" type="range" min="1" max="10" step="1" value="3"></label>
@@ -108,7 +109,7 @@ const I18N = {
     title: 'Kolosseum 3D', place: 'Orte …', load: 'Szene wird aufgebaut …',
     'v.ge': 'Google-Earth-Ansicht', 'v.close': 'Kolosseum nah', 'v.arco': 'Konstantinsbogen', 'v.top': 'Draufsicht',
     rot: 'Rundflug', lab: 'Beschriftung', 'ride.play': 'Radfahrt ▶', 'ride.pause': 'Radfahrt ❚❚', 'ride.again': 'Radfahrt ↻',
-    route: 'Route', 'mode.bike': 'Rad 🚴', 'mode.run': 'Laufen 🏃', 'mode.tip': 'Radfahrer oder Läufer (Geist und Pacemaker wechseln mit)', night: 'Nacht', music: 'Musik ♪', 'music.tip': 'Hintergrundmusik in Schleife; Shift-Klick wählt eine andere Datei', 'cam.chase': 'Kamera: hinter Rad', 'cam.drone': 'Kamera: Drohne', speed: 'Tempo',
+    route: 'Route', 'mode.bike': 'Rad 🚴', 'mode.run': 'Laufen 🏃', 'mode.tip': 'Radfahrer oder Läufer (Geist und Pacemaker wechseln mit)', night: 'Nacht', fish: 'Fischauge', music: 'Musik ♪', 'music.tip': 'Hintergrundmusik in Schleife; Shift-Klick wählt eine andere Datei', 'cam.chase': 'Kamera: hinter Rad', 'cam.drone': 'Kamera: Drohne', speed: 'Tempo',
     's.grade': 'Steigung', 's.speed': 'Geschwindigkeit', 's.power': 'Leistung', 's.alt': 'Höhe',
     info: 'Kolosseum, Rom · Ausschnitt 3 × 3 km · Gebäude, Straßen, Grünflächen © OpenStreetMap-Mitwirkende (ODbL)',
     live: 'Live-Ergometer', 'live.pause': 'Pause ❚❚', 'live.go': 'Weiter ▶', 'live.paused': 'Pause', 'live.nodata': 'keine Daten vom Ergometer', 'live.noconn': 'Ergometer nicht verbunden', 'live.demo': 'Demo – kein Ergometer', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Bereit – das Rennen startet mit dem ersten Tritt', 'live.save': 'Speichern ⤓', 'live.nothing': 'Noch keine Fahrt aufgezeichnet – das Rennen startet mit dem ersten Tritt.',
@@ -123,7 +124,7 @@ const I18N = {
     title: 'Colosseum 3D', place: 'Places …', load: 'Building scene …',
     'v.ge': 'Google Earth view', 'v.close': 'Colosseum close-up', 'v.arco': 'Arch of Constantine', 'v.top': 'Top view',
     rot: 'Orbit', lab: 'Labels', 'ride.play': 'Bike ride ▶', 'ride.pause': 'Bike ride ❚❚', 'ride.again': 'Bike ride ↻',
-    route: 'Route', 'mode.bike': 'Bike 🚴', 'mode.run': 'Run 🏃', 'mode.tip': 'Cyclist or runner (ghost and pacemaker follow)', night: 'Night', music: 'Music ♪', 'music.tip': 'Background music in a loop; Shift-click picks another file', 'cam.chase': 'Camera: behind bike', 'cam.drone': 'Camera: drone', speed: 'Speed',
+    route: 'Route', 'mode.bike': 'Bike 🚴', 'mode.run': 'Run 🏃', 'mode.tip': 'Cyclist or runner (ghost and pacemaker follow)', night: 'Night', fish: 'Fisheye', music: 'Music ♪', 'music.tip': 'Background music in a loop; Shift-click picks another file', 'cam.chase': 'Camera: behind bike', 'cam.drone': 'Camera: drone', speed: 'Speed',
     's.grade': 'Gradient', 's.speed': 'Speed', 's.power': 'Power', 's.alt': 'Altitude',
     info: 'Colosseum, Rome · 3 × 3 km area · Buildings, roads, green spaces © OpenStreetMap contributors (ODbL)',
     live: 'Live ergometer', 'live.pause': 'Pause ❚❚', 'live.go': 'Resume ▶', 'live.paused': 'Paused', 'live.nodata': 'no data from the ergometer', 'live.noconn': 'ergometer not connected', 'live.demo': 'Demo – no ergometer', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Ready – the race starts with your first pedal stroke', 'live.save': 'Save ⤓', 'live.nothing': 'Nothing recorded yet – the race starts with your first pedal stroke.',
@@ -138,7 +139,7 @@ const I18N = {
     title: 'Colosseo 3D', place: 'Luoghi …', load: 'Costruzione della scena …',
     'v.ge': 'Vista Google Earth', 'v.close': 'Colosseo da vicino', 'v.arco': 'Arco di Costantino', 'v.top': 'Vista dall’alto',
     rot: 'Volo circolare', lab: 'Etichette', 'ride.play': 'Giro in bici ▶', 'ride.pause': 'Giro in bici ❚❚', 'ride.again': 'Giro in bici ↻',
-    route: 'Percorso', 'mode.bike': 'Bici 🚴', 'mode.run': 'Corsa 🏃', 'mode.tip': 'Ciclista o corridore (fantasma e pacemaker seguono)', night: 'Notte', music: 'Musica ♪', 'music.tip': 'Musica di sottofondo in loop; Maiusc-clic sceglie un altro file', 'cam.chase': 'Camera: dietro la bici', 'cam.drone': 'Camera: drone', speed: 'Velocità',
+    route: 'Percorso', 'mode.bike': 'Bici 🚴', 'mode.run': 'Corsa 🏃', 'mode.tip': 'Ciclista o corridore (fantasma e pacemaker seguono)', night: 'Notte', fish: 'Fisheye', music: 'Musica ♪', 'music.tip': 'Musica di sottofondo in loop; Maiusc-clic sceglie un altro file', 'cam.chase': 'Camera: dietro la bici', 'cam.drone': 'Camera: drone', speed: 'Velocità',
     's.grade': 'Pendenza', 's.speed': 'Velocità', 's.power': 'Potenza', 's.alt': 'Altitudine',
     info: 'Colosseo, Roma · Area di 3 × 3 km · Edifici, strade, aree verdi © Collaboratori di OpenStreetMap (ODbL)',
     live: 'Ergometro live', 'live.pause': 'Pausa ❚❚', 'live.go': 'Riprendi ▶', 'live.paused': 'In pausa', 'live.nodata': 'nessun dato dall’ergometro', 'live.noconn': 'ergometro non collegato', 'live.demo': 'Demo – nessun ergometro', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Pronti – la gara parte con la prima pedalata', 'live.save': 'Salva ⤓', 'live.nothing': 'Ancora nessuna corsa registrata – la gara parte con la prima pedalata.',
@@ -153,7 +154,7 @@ const I18N = {
     title: 'Colisée 3D', place: 'Lieux …', load: 'Construction de la scène …',
     'v.ge': 'Vue Google Earth', 'v.close': 'Colisée de près', 'v.arco': 'Arc de Constantin', 'v.top': 'Vue de dessus',
     rot: 'Survol', lab: 'Étiquettes', 'ride.play': 'Balade à vélo ▶', 'ride.pause': 'Balade à vélo ❚❚', 'ride.again': 'Balade à vélo ↻',
-    route: 'Itinéraire', 'mode.bike': 'Vélo 🚴', 'mode.run': 'Course 🏃', 'mode.tip': 'Cycliste ou coureur (fantôme et pacemaker suivent)', night: 'Nuit', music: 'Musique ♪', 'music.tip': 'Musique de fond en boucle ; Maj-clic choisit un autre fichier', 'cam.chase': 'Caméra : derrière le vélo', 'cam.drone': 'Caméra : drone', speed: 'Vitesse',
+    route: 'Itinéraire', 'mode.bike': 'Vélo 🚴', 'mode.run': 'Course 🏃', 'mode.tip': 'Cycliste ou coureur (fantôme et pacemaker suivent)', night: 'Nuit', fish: 'Fisheye', music: 'Musique ♪', 'music.tip': 'Musique de fond en boucle ; Maj-clic choisit un autre fichier', 'cam.chase': 'Caméra : derrière le vélo', 'cam.drone': 'Caméra : drone', speed: 'Vitesse',
     's.grade': 'Pente', 's.speed': 'Vitesse', 's.power': 'Puissance', 's.alt': 'Altitude',
     info: 'Colisée, Rome · Zone de 3 × 3 km · Bâtiments, routes, espaces verts © Contributeurs d’OpenStreetMap (ODbL)',
     live: 'Ergomètre en direct', 'live.pause': 'Pause ❚❚', 'live.go': 'Reprendre ▶', 'live.paused': 'En pause', 'live.nodata': 'aucune donnée de l’ergomètre', 'live.noconn': 'ergomètre non connecté', 'live.demo': 'Démo – pas d’ergomètre', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Prêt – la course démarre au premier coup de pédale', 'live.save': 'Enregistrer ⤓', 'live.nothing': 'Rien d’enregistré pour l’instant – la course démarre au premier coup de pédale.',
@@ -2076,6 +2077,7 @@ function lionStep(sim) {
   });
 }
 
+const RIDE_FAR = 800;   // during the ride nothing further than this from the camera is drawn (camera.far)
 const ride = { on: false, s: 0, v: 2, phi: 0, lean: 0, pitch: 0, heading: null, cam: location.search.includes('drone') ? 'drone' : 'chase', dr: +location.search.includes('drone'), orbit: 0, camYaw: 0, camD: 9.5, camF: null, camH: 3.2, sweepT: 0 };
 const hud = document.getElementById('hud');
 // elevation profile along the route (2 m samples) and gradient smoothed over ±10 m
@@ -2280,7 +2282,7 @@ function startRide() {
     LION.d = LION.heading = null; LION.t = LION.phase = 0; LION.v = 2; lionStep(0);
     ride.camYaw = ride.heading + Math.PI; ride.camD = 14; ride.camF = null; ride.camH = 4; ride.sweepT = 0;   // start in front of the rider, then swing behind
   }
-  ride.on = true; riderShown = true; showRider(); lion.visible = true; routeLine.getObjectByName('overview').visible = false; camera.fov = 93; camera.near = 0.5; camera.far = 2600; scene.fog.near = 700; scene.fog.far = 2500; camera.updateProjectionMatrix(); controls.enabled = false; controls.autoRotate = false; tween = null;
+  ride.on = true; riderShown = true; showRider(); lion.visible = true; routeLine.getObjectByName('overview').visible = false; camera.fov = 93; camera.near = 0.5; camera.far = RIDE_FAR; scene.fog.near = 700; scene.fog.far = 2500; camera.updateProjectionMatrix(); controls.enabled = false; controls.autoRotate = false; tween = null;
   hud.style.display = ''; document.getElementById('stats').style.display = ''; document.getElementById('ride').classList.add('on'); setT(document.getElementById('ride'), 'ride.pause');
 }
 function stopRide(done = false) {
@@ -2574,7 +2576,8 @@ const tmp = new THREE.Vector3();
 // and the frame has no black border. ?nofisheye turns it off.
 // during the ride the warp is stronger (kRide), so the race in the centre appears larger; the target is then rendered
 // ss times larger so that the magnified centre stays sharp. FISH.cur eases between the two strengths.
-const FISH = { k: 0.2, kRide: 0.4, ss: 1.2, cur: 0.2, on: !new URLSearchParams(location.search).has('nofisheye') };
+const PR_FISH = 1.25;   // with the fisheye on, the adaptive pixel ratio does not go below this (the warp then magnifies a sharp image)
+const FISH = { k: 0.12, kRide: 0.4, cur: 0.12, on: false };   // set below: ?nofisheye, then the saved choice (roma.fisheye)
 const fishRT = new THREE.WebGLRenderTarget(1, 1, { samples: 2 });   // 4 samples cost ~40 % of the frame rate on a Retina screen
 const fishMat = new THREE.ShaderMaterial({
   uniforms: { tex: { value: fishRT.texture }, k: { value: FISH.k }, aspect: { value: 1 }, ov: { value: 1 } },
@@ -2598,9 +2601,8 @@ function drawFrame() {
   if (!FISH.on) { renderer.render(scene, camera); sceneInfo = { ...renderer.info.render }; return; }
   FISH.cur += ((ride.on ? FISH.kRide : FISH.k) - FISH.cur) * 0.06; if (Math.abs(FISH.cur - (ride.on ? FISH.kRide : FISH.k)) < 1e-3) FISH.cur = ride.on ? FISH.kRide : FISH.k;
   const k = FISH.cur, w = renderer.domElement.width, h = renderer.domElement.height, a = w / h;
-  // supersample only on screens without Retina (PR_MAX < 1.5): there the pixel ratio can't go higher. On a Retina screen the
-  // adaptive pixel ratio decides alone; supersampling there would make lowering the ratio useless (1.25·1.2 costs as much as 1.5)
-  const ss = PR_MAX >= 1.5 ? 1 : Math.min(1 + (FISH.ss - 1) * THREE.MathUtils.clamp((k - FISH.k) / (FISH.kRide - FISH.k), 0, 1), renderer.capabilities.maxTextureSize / Math.max(w, h));
+  // the warp magnifies the centre by 1/(1−k); the target is rendered at that density so the centre is sampled 1:1 (sharp)
+  const ss = Math.min(1 / (1 - k), renderer.capabilities.maxTextureSize / Math.max(w, h));
   const tw = Math.round(w * ss), th = Math.round(h * ss);
   if (fishRT.width !== tw || fishRT.height !== th) fishRT.setSize(tw, th);
   // the warp reaches furthest at the corners: ov = (1−k) + k·(a²+1). Widening the view by ov in tangent space
@@ -2844,6 +2846,8 @@ function setNight(on) {
 }
 const _focus = new THREE.Vector3();
 function nightStep() {                                             // stars follow the camera; point lights hop to the lamps nearest the focus
+  // the dome is 2000 m wide (stars, moon 1900 m); in the ride it shrinks inside RIDE_FAR, moon and stars keep their angular size
+  NIGHT.dome.scale.setScalar(ride.on ? (RIDE_FAR - 20) / 2000 : 1);
   NIGHT.dome.position.copy(camera.position); NIGHT.dome.updateMatrixWorld(true);
   NIGHT.spot.intensity += ((ride.on ? 420 : 0) - NIGHT.spot.intensity) * 0.1;   // fades in and out with the ride
   NIGHT.spot.position.copy(camera.position); NIGHT.spot.target.position.copy(ride.on ? look : controls.target);
@@ -2854,6 +2858,15 @@ function nightStep() {                                             // stars foll
   NIGHT.lights.forEach((l, k) => { l.position.copy(NIGHT.lamps[near[k][1]]); l.updateMatrixWorld(); });
 }
 document.getElementById('nightBtn').onclick = () => setNight(!NIGHT.on);
+// fisheye toggle: FISH.on switches the warp pass (drawFrame, fishScreen, click mapping); the choice is kept in localStorage
+const fishBtn = document.getElementById('fishBtn');
+const setFish = (on, save = true) => {
+  FISH.on = on; fishBtn.classList.toggle('on', on); if (save) localStorage.setItem('roma.fisheye', on ? '1' : '0');
+  const floor = Math.min(PR_FISH, devicePixelRatio, 2);
+  if (on && renderer.getPixelRatio() < floor) { renderer.setPixelRatio(floor); onResize(); }
+};
+setFish(!new URLSearchParams(location.search).has('nofisheye') && localStorage.getItem('roma.fisheye') !== '0', false);
+fishBtn.onclick = () => setFish(!FISH.on);
 
 // ---------- background music in a loop ----------
 // Default: MUSIC.def, a local file next to the page (git-ignored: *.mp3 is never committed, so GitHub Pages has none).
@@ -2923,7 +2936,8 @@ renderer.setAnimationLoop(() => {
     const ft = perf.t / perf.n, pr = renderer.getPixelRatio();
     perf.slow = ft > 1 / 48 ? perf.slow + 1 : 0; perf.fast = ft < 1 / 58 ? perf.fast + 1 : 0;
     const up = Math.min(PR_MAX, pr + 0.25);
-    if (perf.slow >= 2 && pr > 1) { perf.cap = pr; perf.capT = now; renderer.setPixelRatio(Math.max(1, pr - 0.25)); perf.slow = 0; }
+    const floor = FISH.on ? Math.min(PR_FISH, PR_MAX) : 1;
+    if (perf.slow >= 2 && pr > floor) { perf.cap = pr; perf.capT = now; renderer.setPixelRatio(Math.max(floor, pr - 0.25)); perf.slow = 0; }
     else if (perf.fast >= (ride.on ? 10 : 5) && pr < PR_MAX && (up < perf.cap || now - perf.capT > 60000)) { renderer.setPixelRatio(up); perf.fast = 0; }
     perf.n = perf.t = 0;
   }
