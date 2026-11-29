@@ -2,7 +2,8 @@
 import json, math, hashlib
 
 LAT0, LON0 = 41.8902, 12.4922          # approx. Colosseum centre (refined below)
-HALF = 1500                            # 3 x 3 km (reaches Termini and Piazza della Repubblica)
+BOX = (-4300, -1500, 1500, 1500)       # x0, y0, x1, y1 in metres: from the Vatican colonnade (west) to Termini and Piazza della Repubblica (east)
+def inbox(x, y): return BOX[0] < x < BOX[2] and BOX[1] < y < BOX[3]
 KX = 111320 * math.cos(math.radians(LAT0))
 KY = 110574
 
@@ -59,7 +60,7 @@ def loc(ring):
     return [v for x, y in pts for v in (round(x, 1), round(y, 1))]
 
 def inside(ring):
-    return any(abs((lon - LON0) * KX) < HALF and abs((lat - LAT0) * KY) < HALF for lat, lon in ring)
+    return any(inbox((lon - LON0) * KX, (lat - LAT0) * KY) for lat, lon in ring)
 
 def num(s):
     try: return float(str(s).split(';')[0].replace('m', '').replace(',', '.').strip())
@@ -135,9 +136,10 @@ for e in els:
              'track': 3}.get(hw)
         if not w or t.get('area') == 'yes' or t.get('tunnel') == 'yes' or t.get('layer', '0').startswith('-'): continue
         ls = [proj(p) for p in g]
-        if not any(abs(x) < HALF and abs(y) < HALF for x, y in ls): continue
+        if not any(inbox(x, y) for x, y in ls): continue
         roads.append({'p': [v for x, y in ls for v in (round(x, 1), round(y, 1))], 'w': w,
-                      's': 1 if hw in ('footway', 'path', 'steps', 'pedestrian', 'cycleway', 'track') else 0})
+                      's': 1 if hw in ('footway', 'path', 'steps', 'pedestrian', 'cycleway', 'track') else 0,
+                      'br': 1 if t.get('bridge') not in (None, 'no') else 0})
     else:
         green = t.get('leisure') in ('park', 'garden', 'pitch') or t.get('landuse') in ('grass', 'forest', 'meadow', 'recreation_ground')
         arch = t.get('historic') == 'archaeological_site'
@@ -146,7 +148,14 @@ for e in els:
             if not inside(outer): continue
             areas.append({'o': loc(outer), 'h': [loc(hh) for hh in holes], 't': 1 if arch and not green else (2 if t.get('landuse') == 'forest' else 0)})
 
-out = {'colosseum': {'angle': round(angle, 4)}, 'origin': [LAT0, LON0], 'half': HALF, 'buildings': buildings, 'roads': roads, 'areas': areas}
+# the Tiber: the OSM river centre line (water.json, Overpass waterway=river), clipped to the box; width from the tag or 70 m
+rivers = []
+for e in json.load(open('water.json'))['elements']:
+    if e.get('tags', {}).get('waterway') != 'river' or e['type'] != 'way': continue
+    pts = [proj(p) for p in e.get('geometry', [])]
+    if any(inbox(x, y) for x, y in pts):
+        rivers.append({'p': [v for x, y in pts for v in (round(x, 1), round(y, 1))], 'w': num(e['tags'].get('width')) or 70})
+out = {'colosseum': {'angle': round(angle, 4)}, 'origin': [LAT0, LON0], 'box': BOX, 'buildings': buildings, 'roads': roads, 'areas': areas, 'rivers': rivers}
 s = json.dumps(out, separators=(',', ':'), ensure_ascii=False)
 open('scene.json', 'w').write(s)
 open('../scene.js', 'w').write('window.SCENE=' + s + ';')
