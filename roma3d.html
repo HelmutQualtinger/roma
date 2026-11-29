@@ -457,6 +457,25 @@ function walls(geo, ring, zb, zt, du, dv, voff, k, uo = 0, vo = 0) {
   }
 }
 // footprints for the ride camera's collision test (camBlocked): 40 m grid of [outer ring, bottom, top, bbox]
+// St Peter's colonnade: the oval of Bernini's arms, fitted to the OSM outlines of "Colonnato del Bernini" in the basilica's
+// local frame (origin at the dome, −z along the axis towards the obelisk, x across). Symmetric about the obelisk the north arm
+// stood ~15 m too far out and the pincer ends 28 m too far east, on the Swiss Guard barracks and the Propylaea.
+const SPF = (() => {
+  const SP = { x: -3216.8, y: 1322.1 }, a = Math.atan2(9.4, 321.3), sa = Math.sin(a), ca = Math.cos(a);
+  const toL = (x, y) => { const dx = x - SP.x, dy = y - SP.y; return [dx * sa - dy * ca, -dy * sa - dx * ca]; };
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const b of S.buildings) if (b.n === 'Colonnato del Bernini') for (let i = 0; i < b.o.length; i += 2) {
+    const [lx, lz] = toL(b.o[i], b.o[i + 1]); x0 = Math.min(x0, lx); x1 = Math.max(x1, lx); z0 = Math.min(z0, lz); z1 = Math.max(z1, lz);
+  }
+  if (!isFinite(x0)) { x0 = -120; x1 = 120; z0 = -419; z1 = -223; }        // fallback: symmetric about the obelisk
+  const f = { toL, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, OX: (x1 - x0) / 2, OZ: (z1 - z0) / 2, A0: 40 * Math.PI / 180, A1: 153 * Math.PI / 180 };
+  // is a data point in the band of an arm (rows at 0.94–1.0 of the oval, the beams and pavilions around them)?
+  f.inArm = (x, y) => { const [lx, lz] = toL(x, y), u = (lx - f.cx) / f.OX, w = (lz - f.cz) / f.OZ, sc = Math.hypot(u, w), ang = Math.atan2(Math.abs(u), w);
+    return sc > 0.9 && sc < 1.03 && ang > f.A0 - 0.04 && ang < f.A1 + 0.04; };
+  f.hits = ring => ring.some((p, i) => { const q = ring[(i + 1) % ring.length], n = Math.max(1, Math.ceil(p.distanceTo(q) / 1.5));   // any point along the outline
+    for (let k = 0; k < n; k++) if (f.inArm(p.x + (q.x - p.x) * k / n, p.y + (q.y - p.y) * k / n)) return true; return false; });
+  return f;
+})();
 const BLD = new Map(), BC = 40;
 const bldAdd = (ring, zb, zt) => {
   const xs = ring.map(p => p.x), ys = ring.map(p => p.y), e = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
@@ -474,22 +493,43 @@ for (const b of S.buildings) {
   const [vx, vd] = vitLocal(cx, cy);
   if (Math.abs(vx) < 60 && vd > -40 && vd < 100) continue;      // replaced by the detailed Vittoriano model
   if (['Arco di Costantino', 'Pantheon', 'Basilica di San Pietro', 'Cupola di San Pietro', 'Castel Sant’Angelo'].includes(b.n)) continue;   // replaced by the detailed models
-  { // St Peter's piazza (ellipse around the obelisk, along the dome axis): the colonnades are modelled there, OSM buildings are dropped
+  { // St Peter's piazza (the oval around the obelisk and the Piazza Retta to the facade): the colonnades are modelled there, OSM buildings are dropped
     const a = Math.atan2(9.4, 321.3), dx = cx + 2895.5, dy = cy - 1331.5, u = dx * Math.cos(a) + dy * Math.sin(a), v = -dx * Math.sin(a) + dy * Math.cos(a);
-    if ((u / 200) ** 2 + (v / 135) ** 2 < 1) continue;
+    if ((u / 118) ** 2 + (v / 134) ** 2 < 1 || (u < 0 && u > -200 && Math.abs(v) < 74)) continue;   // the oval with its colonnades, and the Piazza Retta
+    if (Math.abs(u) < 260 && Math.abs(v) < 220 && SPF.hits(outer)) continue;                         // any OSM outline reaching into an arm
   }
   const pv = b.n === 'Palazzo Venezia', T = kind => G[kind].at(cx, cy);
   const k = pv ? C('#c9b48e') : parseColor(b.c, '#d9a066').multiplyScalar(0.94 + rnd() * 0.1);
   const hc = gh(cx, cy), hb = Math.min(...outer.map(p => gh(p.x, p.y)));
-  const zt = hc + (pv ? 27 : b.n === 'Palazzo Poli' ? 21.2 : Math.max(b.z, b.m + 1)), zb = b.m > 0 ? hc + b.m : hb - 2;
+  // Passetto di Borgo: the covered walk on the Leonine wall, ~8 m; OSM has no height, so it stood 21 m tall behind the north colonnade
+  const zt = hc + (pv ? 27 : b.n === 'Palazzo Poli' ? 21.2 : b.n === 'Passetto di Borgo' ? 8 : Math.max(b.z, b.m + 1)), zb = b.m > 0 ? hc + b.m : hb - 2;
   bldAdd(outer, zb, pv ? hc + 40 : zt);
+  // OSM outlines often share an outer wall (Palazzo Venezia and San Marco: 9 edges), so two facades lay in one plane and
+  // flickered. Push each outline out by a few cm, more for taller buildings, with a small tie-break from its coordinates:
+  // the taller facade is then always in front, and party walls between neighbours stay hidden inside the block.
+  {
+    const off = 0.02 + 0.003 * Math.min(zt - hc, 40) + 0.004 * (((Math.round(b.o[0] * 7 + b.o[1] * 13) % 5) + 5) % 5);
+    let A2 = 0; for (let i = 0; i < outer.length; i++) { const p = outer[i], q = outer[(i + 1) % outer.length]; A2 += p.x * q.y - q.x * p.y; }
+    const sgn = A2 > 0 ? 1 : -1, n = outer.length, moved = [];
+    for (let i = 0; i < n; i++) {
+      const p = outer[i], a = outer[(i + n - 1) % n], c = outer[(i + 1) % n];
+      const e1x = p.x - a.x, e1y = p.y - a.y, l1 = Math.hypot(e1x, e1y) || 1, e2x = c.x - p.x, e2y = c.y - p.y, l2 = Math.hypot(e2x, e2y) || 1;
+      const n1x = sgn * e1y / l1, n1y = -sgn * e1x / l1, n2x = sgn * e2y / l2, n2y = -sgn * e2x / l2;
+      let mx = n1x + n2x, my = n1y + n2y; const ml = Math.hypot(mx, my) || 1; mx /= ml; my /= ml;
+      const k2 = off / Math.max(0.35, mx * n1x + my * n1y);      // mitre, limited at sharp corners
+      moved.push([p.x + mx * k2, p.y + my * k2]);
+    }
+    moved.forEach(([x, y], i) => outer[i].set(x, y));
+  }
   const kind = pv ? 'mono' : b.k === 1 ? 'stone' : b.k === 2 ? 'mono' : 'win';
   if (pv) {                                                      // Guelph merlons + corner tower on Piazza Venezia
     merlons(T('mono'), outer, zt, k);
     const i = outer.reduce((m, p, j) => p.x - p.y > outer[m].x - outer[m].y ? j : m, 0);
     const P = outer[i], A = outer[(i + outer.length - 1) % outer.length], B = outer[(i + 1) % outer.length];
     const e1 = A.clone().sub(P).normalize().multiplyScalar(12), e2 = B.clone().sub(P).normalize().multiplyScalar(12);
-    const tw = [P, P.clone().add(e1), P.clone().add(e1).add(e2), P.clone().add(e2)];
+    const tw = [P.clone(), P.clone().add(e1), P.clone().add(e1).add(e2), P.clone().add(e2)];
+    const tc = tw.reduce((m, p) => m.add(p), new THREE.Vector2()).multiplyScalar(1 / 4);   // the tower's outer faces lie on the palace facades:
+    tw.forEach(p => p.sub(tc).multiplyScalar(1.008).add(tc));                           // push them ~5 cm out, so the tower wins
     prism(T('mono'), tw.map(p => [p.x, p.y]), hb - 2, hc + 40, k);
     merlons(T('mono'), tw, hc + 40, k, 2.2);
   }
@@ -1541,7 +1581,8 @@ const TRAV = C('#e6dcc6'), TRAV2 = C('#d4c8ae'), STAT_W = C('#f3eee4'), DARKW = 
 // towards the piazza, +z to the apse; local x across the church. The site falls away towards the piazza (up to 28 m), so
 // every part reaches down to the ground under its own footprint. Facade 115 m wide with eight giant columns, nave and
 // transept (157 m), apse, pitched brick-red roofs, drum with sixteen coupled columns, brick-red dome to the lantern and the cross at 137 m (OSM 136.5).
-// Bernini's colonnades: two rows of columns on an ellipse around the obelisk (25 m, Vatican obelisk), each column on the
+// Bernini's colonnades: two curved arms on the oval around the obelisk (25 m, Vatican obelisk), open towards Via della
+// Conciliazione, and the straight wings of the Piazza Retta to the facade; two rows of columns per arm, each column on the
 // ground beneath it, an entablature on top, the walkway roofed between the rows, statues on the outer row; two fountains.
 // Castel Sant'Angelo: square base on the ground with four bastions, drum of 64 m diameter, terrace, the bronze angel.
 {
@@ -1722,16 +1763,18 @@ const TRAV = C('#e6dcc6'), TRAV2 = C('#d4c8ae'), STAT_W = C('#f3eee4'), DARKW = 
   ell(PS, 0, 130.7, 0, 1.15, 1.15, 1.15, GOLD_D, 10);
   box(PS, -0.25, 0.25, 131.6, 137, -0.25, 0.25, GOLD_D);
   box(PS, -2.2, 2.2, 134.0, 134.6, -0.25, 0.25, GOLD_D);
-  // Bernini's colonnades: the ellipse around the obelisk sampled every 4.2 m; the arms in front of the facade are kept
-  const ring = [];
-  for (let i = 0; i < 1440; i++) { const f = i / 1440 * 2 * Math.PI; ring.push([122 * Math.sin(f), EC[1] + 185 * Math.cos(f)]); }
-  const idx = []; let arc = 0, next = 0, prev = ring[0];
-  for (let i = 0; i < ring.length; i++) {
-    const [x, z] = ring[i]; arc += Math.hypot(x - prev[0], z - prev[1]); prev = [x, z];
-    if (arc >= next) { if (z < -140 && Math.abs(x) >= 4) idx.push(i); next = arc + 4.2; }
-  }
-  const row = sc => idx.map(i => [ring[i][0] * sc, EC[1] + (ring[i][1] - EC[1]) * sc]);
-  const outer = row(1.0), inner = row(0.94), walk = { y0: PLV + 12, y1: PLV + 13.2 };
+  // Bernini's colonnades: the oval around the obelisk (240 m across, 196 m along the axis) as two curved arms, open towards
+  // Via della Conciliazione like a pincer (the arms end 54 m either side of the axis), and on the facade side the two
+  // straight wings of the Piazza Retta from the arms to the ends of the facade. Each arm: two rows of columns 4.2 m apart along it
+  const OX = SPF.OX, OZ = SPF.OZ, A0 = SPF.A0, A1 = SPF.A1;                               // half axes and centre fitted to OSM (SPF); arm from 40° (facade side) to 153°
+  const oval = (f, sc, sx) => [SPF.cx + sx * OX * sc * Math.sin(f), SPF.cz + OZ * sc * Math.cos(f)];
+  const armRow = (sx, sc) => {                                     // columns of one row of one arm, every 4.2 m along the outer row
+    const P = [], N = 900; for (let i = 0; i <= N; i++) P.push(A0 + (A1 - A0) * i / N);
+    const out = P.map(f => oval(f, 1, sx)); const pick = [0]; let arc = 0;
+    for (let i = 1; i < out.length; i++) { arc += Math.hypot(out[i][0] - out[i - 1][0], out[i][1] - out[i - 1][1]); if (arc >= 4.2) { pick.push(i); arc = 0; } }
+    return pick.map(i => oval(P[i], sc, sx));
+  };
+  const walk = { y0: PLV + 12, y1: PLV + 13.2 };
   const beam = (A, B, w, y0, y1) => {                                                              // horizontal beam between two points of a row
     const dx = B[0] - A[0], dz = B[1] - A[1], L = Math.hypot(dx, dz) || 1, nx = -dz / L * w / 2, nz = dx / L * w / 2;
     const q = [[A[0] + nx, A[1] + nz], [B[0] + nx, B[1] + nz], [B[0] - nx, B[1] - nz], [A[0] - nx, A[1] - nz]];
@@ -1742,16 +1785,27 @@ const TRAV = C('#e6dcc6'), TRAV2 = C('#d4c8ae'), STAT_W = C('#f3eee4'), DARKW = 
   const RS = []; for (let i = 0; i + 3 < S.route.length; i += 2) if (S.route[i] < -2700 && S.route[i] > -3150) RS.push(S.route.slice(i, i + 4));
   const onRoute = (lx, lz) => { const [x, y] = toW(lx, lz); return RS.some(([ax, ay, bx, by]) => {
     const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(ax + t * dx - x, ay + t * dy - y) < 3.5; }); };
-  for (const r of [outer, inner]) {
-    for (let k = 0; k < r.length; k++) {
-      const [x, z] = r[k]; if (!onRoute(x, z)) cyl(PS, x, z, gl(x, z) - 1, walk.y0, 0.55, 0.5, TV, 8);   // column on the ground beneath it
-      if (k + 1 < r.length) beam(r[k], r[k + 1], 1.2, walk.y0, walk.y1);                  // entablature
-      if (r === outer && k % 2 === 0) box(PS, x - 0.7, x + 0.7, walk.y1, walk.y1 + 3, z - 0.7, z + 0.7, TV2);   // statues
+  for (const sx of [-1, 1]) {
+    const outer = armRow(sx, 1.0), inner = armRow(sx, 0.94);
+    for (const r of [outer, inner]) {
+      for (let k = 0; k < r.length; k++) {
+        const [x, z] = r[k]; if (!onRoute(x, z)) cyl(PS, x, z, gl(x, z) - 1, walk.y0, 0.55, 0.5, TV, 8);   // column on the ground beneath it
+        if (k + 1 < r.length) beam(r[k], r[k + 1], 1.2, walk.y0, walk.y1);                // entablature
+        if (r === outer && k % 2 === 0) box(PS, x - 0.7, x + 0.7, walk.y1, walk.y1 + 3, z - 0.7, z + 0.7, TV2);   // statues
+      }
     }
-  }
-  for (let k = 0; k + 1 < outer.length; k++) {                                              // walkway roof: a plate between the rows, top and underside
-    const a = outer[k], b = outer[k + 1], c = inner[k + 1], d = inner[k];
-    for (const y of [walk.y1, walk.y0 - 0.2]) PS.quad([a[0], y, a[1]], [b[0], y, b[1]], [c[0], y, c[1]], [d[0], y, d[1]], Z, Z, Z, Z, TVD);
+    for (let k = 0; k + 1 < outer.length; k++) {                                            // walkway roof: a plate between the rows, top and underside
+      const a = outer[k], b = outer[k + 1], c = inner[k + 1], d = inner[k];
+      for (const y of [walk.y1, walk.y0 - 0.2]) PS.quad([a[0], y, a[1]], [b[0], y, b[1]], [c[0], y, c[1]], [d[0], y, d[1]], Z, Z, Z, Z, TVD);
+    }
+    // the open end towards Via della Conciliazione: a pavilion closing the arm
+    const e = outer[outer.length - 1], ei = inner[inner.length - 1], em = [(e[0] + ei[0]) / 2, (e[1] + ei[1]) / 2];
+    beam([em[0] - (e[1] - ei[1]) * 0.35, em[1] + (e[0] - ei[0]) * 0.35], [em[0] + (e[1] - ei[1]) * 0.35, em[1] - (e[0] - ei[0]) * 0.35], 11, PLV - 1, walk.y1 + 1.6);
+    // the straight wing of the Piazza Retta from the arm's start to the end of the facade: a closed corridor, its outer wall with pilasters
+    const s0 = oval(A0, 0.97, sx), F = [sx * 64, -141];
+    beam(s0, F, 9, PLV - 1, walk.y1 + 1.2);
+    const n = Math.floor(Math.hypot(F[0] - s0[0], F[1] - s0[1]) / 4.2);
+    for (let i = 0; i <= n; i++) { const t = i / n, x = s0[0] + (F[0] - s0[0]) * t, z = s0[1] + (F[1] - s0[1]) * t; if (i % 2 === 0) box(PS, x - 0.7, x + 0.7, walk.y1 + 1.2, walk.y1 + 4.2, z - 0.7, z + 0.7, TV2); }
   }
   // obelisk on the axis, two fountains on the piazza
   const oy = gh(OB.x, OB.y) - y0;
@@ -1766,7 +1820,7 @@ const TRAV = C('#e6dcc6'), TRAV2 = C('#d4c8ae'), STAT_W = C('#f3eee4'), DARKW = 
   }
   g.add(PS.mesh(LM.stone), PD.mesh(LM.granite), PG.mesh(LM.granite));   // PD: brick-red roofs and dome
   scene.add(g);
-  KEEP_OUT.push((x, y) => { const [lx, lz] = toL(x, y); return (Math.abs(lx) < 90 && lz > -142 && lz < 86) || ((lx / 128) ** 2 + ((lz - EC[1]) / 190) ** 2 < 1); });
+  KEEP_OUT.push((x, y) => { const [lx, lz] = toL(x, y); return (Math.abs(lx) < 90 && lz > -142 && lz < 86) || ((lx / 128) ** 2 + ((lz - EC[1]) / 106) ** 2 < 1) || (Math.abs(lx) < 72 && lz > EC[1] + 70 && lz < -130); });
   // Castel Sant'Angelo: centred on the OSM outline's bounding box (125 × 126 m, square to the axes); bastions of 13 m radius keep
   // the loop ~5 m clear at Ponte Sant'Angelo (the earlier −46° turn came from a principal axis, meaningless for a square)
   const CA = { x: -2159.5, y: 1409, a: 0 }, cy0 = gh(CA.x, CA.y);
@@ -3038,6 +3092,7 @@ function updateLabels() {
 // Google Earth link: heading 49.7°, tilt 60°, range 1571 m, FOV 35°
 // guided tour: flights between the views, a short stop at each; a click, a ride or the button ends it
 const TOUR_STOPS = ['venezia', 'Engelsburg', 'Petersdom', 'Tiberinsel', 'close', 'Trevi-Brunnen', 'venezia'];
+console.log('TOUR_STOPS', TOUR_STOPS);
 let TOUR = null;                                            // { i, hold }: next stop, and the time the current stop is reached
 const tourBtn = document.getElementById('tourBtn');
 const tourEnd = () => { TOUR = null; tourBtn.classList.remove('on'); tourBtn.textContent = tr('tour'); };
@@ -3050,7 +3105,7 @@ if (location.search.includes('tour')) setTimeout(() => tourBtn.click(), 1500);  
 function tourStep() {
   if (!TOUR || tween) return;
   const now = performance.now();
-  if (TOUR.hold === 0) { TOUR.hold = now + 2500; return; }     // arrived: stay a moment
+  if (TOUR.hold === 0) { TOUR.hold = now + 10000; return; }     // arrived: stay a moment
   if (now < TOUR.hold) return;
   if (TOUR.i >= TOUR_STOPS.length) return tourEnd();
   view(TOUR_STOPS[TOUR.i++]); TOUR.hold = 0;

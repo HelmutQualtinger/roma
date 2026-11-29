@@ -80,7 +80,7 @@ Beim ersten Aufruf richtet sich die Sprache nach dem Browser; ohne passende Spra
 
 ## 4. Radfahrt
 
-Die Radfahrt (rund 12,7 km) beginnt vor dem Vittoriano und führt über die Via del Corso und die Via del Pantheon frontal auf die Vorhalle des Pantheons zu, dann über die Engelsburg und die Via della Conciliazione quer über den Petersplatz, die Tiberinsel, das Kolosseum und den Trevi-Brunnen, dann über die Via Nazionale einmal rund um den Brunnen auf der Piazza della Repubblica, am Bahnhof Termini vorbei und über die Via Cavour und die Via dei Fori Imperiali direkt am Vittoriano vorbei zurück zum Start. Die Route ist als Neonlinie am Boden markiert. Die Fahrt geht Runde um Runde weiter, bis sie gestoppt wird.
+Die Radfahrt (13,6 km) beginnt vor dem Vittoriano und führt über die Via del Corso und die Via del Pantheon frontal auf die Vorhalle des Pantheons zu, dann über die Engelsburg und die Via della Conciliazione quer über den Petersplatz, die Tiberinsel, das Kolosseum und den Trevi-Brunnen, dann über die Via Nazionale einmal rund um den Brunnen auf der Piazza della Repubblica, am Bahnhof Termini vorbei und über die Via Cavour und die Via dei Fori Imperiali direkt am Vittoriano vorbei zurück zum Start. Die Route ist als Neonlinie am Boden markiert. Die Fahrt geht Runde um Runde weiter, bis sie gestoppt wird.
 
 ### Starten und Stoppen
 
@@ -134,7 +134,7 @@ Danach im Browser öffnen:
 http://127.0.0.1:8050/site/roma3d.html
 ```
 
-Auf GitHub Pages, einem anderen Webserver oder direkt über `file://` läuft die Seite im Demo-Modus, ohne Fehlermeldung.
+Auf GitHub Pages, einem anderen Webserver oder direkt über `file://` läuft die Seite im Demo-Modus; ein rotes Band über der Statuszeile meldet „Ergometer-Server nicht erreichbar“.
 
 ### Bedienung
 
@@ -157,7 +157,7 @@ Auf GitHub Pages, einem anderen Webserver oder direkt über `file://` läuft die
 
 ### Wenn der Ergometer fehlt
 
-Ist kein Ergometer verbunden, nach 30 Sekunden ohne Messwerte oder bei abgebrochener Verbindung wechselt die Anzeige in den Demo-Modus. Der erste Tritt mit Messwert schaltet automatisch wieder auf Live.
+Solange keine Verbindung besteht, zeigt ein rotes Band über der Statuszeile den Grund: „Ergometer-Server nicht erreichbar“, „Ergometer nicht verbunden“ oder „keine Daten vom Ergometer“ (nach 3 Sekunden ohne Messwerte). Es verschwindet mit dem ersten Messwert. Ist kein Ergometer verbunden, nach 30 Sekunden ohne Messwerte oder bei abgebrochener Verbindung wechselt die Anzeige in den Demo-Modus. Der erste Tritt mit Messwert schaltet automatisch wieder auf Live.
 
 ---
 

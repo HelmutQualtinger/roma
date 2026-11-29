@@ -26,6 +26,12 @@ def _nearest(p): return min(adj, key=lambda n: math.dist(pos[n], p))
 _a, _b = _nearest((-2877, 1332)), _nearest((-2943, 1228))
 adj[_a].append((_b, math.dist(pos[_a], pos[_b]))); adj[_b].append((_a, math.dist(pos[_a], pos[_b])))
 asph[(_a, _b)] = asph[(_b, _a)] = False
+# Piazza di Trevi: the pedestrian nodes along the front of the basin are in OSM but not joined. Chain them east to west so the
+# loop can run ~3 m in front of the basin (outside its keep-out) instead of 30 m away on the piazza's edge
+_row = [_nearest(p) for p in [(-770, 1153), (-760, 1158), (-748, 1162), (-737, 1165), (-735, 1167), (-719, 1159)]]   # ends at the Via del Lavatore
+for _a2, _b2 in zip(_row, _row[1:]):
+    if not any(m == _b2 for m, _ in adj[_a2]):
+        _d = math.dist(pos[_a2], pos[_b2]); adj[_a2].append((_b2, _d)); adj[_b2].append((_a2, _d)); asph[(_a2, _b2)] = asph[(_b2, _a2)] = False
 def near(p, car=True):
     # a waypoint (x, y, 'Street') snaps only to nodes of that street, so the path cannot slip into a parallel alley
     # (x, y, None, False) may snap to a footway or pedestrian node (the pedestrian west side of the Colosseum)
@@ -64,7 +70,7 @@ WP = [(-834, 575), (-1147, 1084, 'Via in Aquiro'), (-1310, 1150, 'Via della Madd
       (-1300, 973, 'Piazza della Rotonda', False), (-1345, 959, "Salita de' Crescenzi"),
       (-2120, 1340), (-2600, 1342, 'Via della Conciliazione'), (-2877, 1332, None, False),
       (-2943, 1228, None, False), (-1100, 40), (86, -123, COL), (155, 0, COL), (141, 51, COL),
-      (-800, 1133, 'Via delle Muratte', False), (-770, 1153, 'Piazza di Trevi', False), (-753, 1155, 'Piazza di Trevi', False), (-705, 1170, 'Via del Lavatore', False),
+      (-800, 1133, 'Via delle Muratte', False), (-770, 1153, 'Piazza di Trevi', False), (-760, 1158, 'Piazza di Trevi', False), (-748, 1162, 'Piazza di Trevi', False), (-737, 1165, 'Piazza di Trevi', False), (-735, 1167, 'Piazza di Trevi', False), (-705, 1170, 'Via del Lavatore', False),
       (-150, 920, 'Via Nazionale'), (150, 1200, 'Via Nazionale'),
       (322, 1341, 'Piazza della Repubblica'), (347, 1369, 'Piazza della Repubblica'), (319, 1395, 'Piazza della Repubblica'), (293, 1371, 'Piazza della Repubblica'),
       (312, 1342, 'Piazza della Repubblica'), (420, 1336, 'Viale Luigi Einaudi'), (529, 1288, 'Piazza dei Cinquecento'), (567, 1201, 'Piazza dei Cinquecento'),
