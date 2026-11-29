@@ -74,6 +74,7 @@
   <button id="routeBtn" class="on" data-i18n="route">Route</button>
   <button id="nightBtn" data-i18n="night">Nacht</button>
   <button id="fishBtn" data-i18n="fish" title="Fisheye">Fischauge</button>
+  <button id="tourBtn" data-i18n="tour">Tour ▶</button>
   <button id="musicBtn" data-i18n="music">Musik ♪</button><input id="musicFile" type="file" accept="audio/*" hidden>
   <button id="camMode" data-i18n="cam.chase">Kamera: hinter Rad</button>
   <label id="spd"><span data-i18n="speed">Tempo</span> <input id="speed" type="range" min="1" max="10" step="1" value="3"></label>
@@ -109,7 +110,7 @@ const I18N = {
     title: 'Kolosseum 3D', place: 'Orte …', load: 'Szene wird aufgebaut …',
     'v.ge': 'Google-Earth-Ansicht', 'v.close': 'Kolosseum nah', 'v.arco': 'Konstantinsbogen', 'v.top': 'Draufsicht',
     rot: 'Rundflug', lab: 'Beschriftung', 'ride.play': 'Radfahrt ▶', 'ride.pause': 'Radfahrt ❚❚', 'ride.again': 'Radfahrt ↻',
-    route: 'Route', 'mode.bike': 'Rad 🚴', 'mode.run': 'Laufen 🏃', 'mode.tip': 'Radfahrer oder Läufer (Geist und Pacemaker wechseln mit)', night: 'Nacht', fish: 'Fischauge', music: 'Musik ♪', 'music.tip': 'Hintergrundmusik in Schleife; Shift-Klick wählt eine andere Datei', 'cam.chase': 'Kamera: hinter Rad', 'cam.drone': 'Kamera: Drohne', speed: 'Tempo',
+    route: 'Route', 'mode.bike': 'Rad 🚴', 'mode.run': 'Laufen 🏃', 'mode.tip': 'Radfahrer oder Läufer (Geist und Pacemaker wechseln mit)', night: 'Nacht', fish: 'Fischauge', tour: 'Tour ▶', 'tour.stop': 'Tour ■', music: 'Musik ♪', 'music.tip': 'Hintergrundmusik in Schleife; Shift-Klick wählt eine andere Datei', 'cam.chase': 'Kamera: hinter Rad', 'cam.drone': 'Kamera: Drohne', speed: 'Tempo',
     's.grade': 'Steigung', 's.speed': 'Geschwindigkeit', 's.power': 'Leistung', 's.alt': 'Höhe',
     info: 'Kolosseum, Rom · Ausschnitt 5,8 × 3 km · Gebäude, Straßen, Grünflächen © OpenStreetMap-Mitwirkende (ODbL)',
     live: 'Live-Ergometer', 'live.pause': 'Pause ❚❚', 'live.go': 'Weiter ▶', 'live.paused': 'Pause', 'live.nodata': 'keine Daten vom Ergometer', 'live.noconn': 'Ergometer nicht verbunden', 'live.demo': 'Demo – kein Ergometer', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Bereit – das Rennen startet mit dem ersten Tritt', 'live.save': 'Speichern ⤓', 'live.nothing': 'Noch keine Fahrt aufgezeichnet – das Rennen startet mit dem ersten Tritt.',
@@ -124,7 +125,7 @@ const I18N = {
     title: 'Colosseum 3D', place: 'Places …', load: 'Building scene …',
     'v.ge': 'Google Earth view', 'v.close': 'Colosseum close-up', 'v.arco': 'Arch of Constantine', 'v.top': 'Top view',
     rot: 'Orbit', lab: 'Labels', 'ride.play': 'Bike ride ▶', 'ride.pause': 'Bike ride ❚❚', 'ride.again': 'Bike ride ↻',
-    route: 'Route', 'mode.bike': 'Bike 🚴', 'mode.run': 'Run 🏃', 'mode.tip': 'Cyclist or runner (ghost and pacemaker follow)', night: 'Night', fish: 'Fisheye', music: 'Music ♪', 'music.tip': 'Background music in a loop; Shift-click picks another file', 'cam.chase': 'Camera: behind bike', 'cam.drone': 'Camera: drone', speed: 'Speed',
+    route: 'Route', 'mode.bike': 'Bike 🚴', 'mode.run': 'Run 🏃', 'mode.tip': 'Cyclist or runner (ghost and pacemaker follow)', night: 'Night', fish: 'Fisheye', tour: 'Tour ▶', 'tour.stop': 'Tour ■', music: 'Music ♪', 'music.tip': 'Background music in a loop; Shift-click picks another file', 'cam.chase': 'Camera: behind bike', 'cam.drone': 'Camera: drone', speed: 'Speed',
     's.grade': 'Gradient', 's.speed': 'Speed', 's.power': 'Power', 's.alt': 'Altitude',
     info: 'Colosseum, Rome · 5.8 × 3 km area · Buildings, roads, green spaces © OpenStreetMap contributors (ODbL)',
     live: 'Live ergometer', 'live.pause': 'Pause ❚❚', 'live.go': 'Resume ▶', 'live.paused': 'Paused', 'live.nodata': 'no data from the ergometer', 'live.noconn': 'ergometer not connected', 'live.demo': 'Demo – no ergometer', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Ready – the race starts with your first pedal stroke', 'live.save': 'Save ⤓', 'live.nothing': 'Nothing recorded yet – the race starts with your first pedal stroke.',
@@ -139,7 +140,7 @@ const I18N = {
     title: 'Colosseo 3D', place: 'Luoghi …', load: 'Costruzione della scena …',
     'v.ge': 'Vista Google Earth', 'v.close': 'Colosseo da vicino', 'v.arco': 'Arco di Costantino', 'v.top': 'Vista dall’alto',
     rot: 'Volo circolare', lab: 'Etichette', 'ride.play': 'Giro in bici ▶', 'ride.pause': 'Giro in bici ❚❚', 'ride.again': 'Giro in bici ↻',
-    route: 'Percorso', 'mode.bike': 'Bici 🚴', 'mode.run': 'Corsa 🏃', 'mode.tip': 'Ciclista o corridore (fantasma e pacemaker seguono)', night: 'Notte', fish: 'Fisheye', music: 'Musica ♪', 'music.tip': 'Musica di sottofondo in loop; Maiusc-clic sceglie un altro file', 'cam.chase': 'Camera: dietro la bici', 'cam.drone': 'Camera: drone', speed: 'Velocità',
+    route: 'Percorso', 'mode.bike': 'Bici 🚴', 'mode.run': 'Corsa 🏃', 'mode.tip': 'Ciclista o corridore (fantasma e pacemaker seguono)', night: 'Notte', fish: 'Fisheye', tour: 'Tour ▶', 'tour.stop': 'Tour ■', music: 'Musica ♪', 'music.tip': 'Musica di sottofondo in loop; Maiusc-clic sceglie un altro file', 'cam.chase': 'Camera: dietro la bici', 'cam.drone': 'Camera: drone', speed: 'Velocità',
     's.grade': 'Pendenza', 's.speed': 'Velocità', 's.power': 'Potenza', 's.alt': 'Altitudine',
     info: 'Colosseo, Roma · Area di 5,8 × 3 km · Edifici, strade, aree verdi © Collaboratori di OpenStreetMap (ODbL)',
     live: 'Ergometro live', 'live.pause': 'Pausa ❚❚', 'live.go': 'Riprendi ▶', 'live.paused': 'In pausa', 'live.nodata': 'nessun dato dall’ergometro', 'live.noconn': 'ergometro non collegato', 'live.demo': 'Demo – nessun ergometro', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Pronti – la gara parte con la prima pedalata', 'live.save': 'Salva ⤓', 'live.nothing': 'Ancora nessuna corsa registrata – la gara parte con la prima pedalata.',
@@ -154,7 +155,7 @@ const I18N = {
     title: 'Colisée 3D', place: 'Lieux …', load: 'Construction de la scène …',
     'v.ge': 'Vue Google Earth', 'v.close': 'Colisée de près', 'v.arco': 'Arc de Constantin', 'v.top': 'Vue de dessus',
     rot: 'Survol', lab: 'Étiquettes', 'ride.play': 'Balade à vélo ▶', 'ride.pause': 'Balade à vélo ❚❚', 'ride.again': 'Balade à vélo ↻',
-    route: 'Itinéraire', 'mode.bike': 'Vélo 🚴', 'mode.run': 'Course 🏃', 'mode.tip': 'Cycliste ou coureur (fantôme et pacemaker suivent)', night: 'Nuit', fish: 'Fisheye', music: 'Musique ♪', 'music.tip': 'Musique de fond en boucle ; Maj-clic choisit un autre fichier', 'cam.chase': 'Caméra : derrière le vélo', 'cam.drone': 'Caméra : drone', speed: 'Vitesse',
+    route: 'Itinéraire', 'mode.bike': 'Vélo 🚴', 'mode.run': 'Course 🏃', 'mode.tip': 'Cycliste ou coureur (fantôme et pacemaker suivent)', night: 'Nuit', fish: 'Fisheye', tour: 'Tour ▶', 'tour.stop': 'Tour ■', music: 'Musique ♪', 'music.tip': 'Musique de fond en boucle ; Maj-clic choisit un autre fichier', 'cam.chase': 'Caméra : derrière le vélo', 'cam.drone': 'Caméra : drone', speed: 'Vitesse',
     's.grade': 'Pente', 's.speed': 'Vitesse', 's.power': 'Puissance', 's.alt': 'Altitude',
     info: 'Colisée, Rome · Zone de 5,8 × 3 km · Bâtiments, routes, espaces verts © Contributeurs d’OpenStreetMap (ODbL)',
     live: 'Ergomètre en direct', 'live.pause': 'Pause ❚❚', 'live.go': 'Reprendre ▶', 'live.paused': 'En pause', 'live.nodata': 'aucune donnée de l’ergomètre', 'live.noconn': 'ergomètre non connecté', 'live.demo': 'Démo – pas d’ergomètre', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Prêt – la course démarre au premier coup de pédale', 'live.save': 'Enregistrer ⤓', 'live.nothing': 'Rien d’enregistré pour l’instant – la course démarre au premier coup de pédale.',
@@ -591,28 +592,96 @@ for (const a of S.areas) {
 
 // ---------- roads ----------
 const roadGeo = new Tiled();
-// bridges (OSM bridge=*): within the Tiber's channel the deck lies 3 m above the water surface, elsewhere the terrain
-const RIV_PTS = (S.rivers || []).filter(r => r.lv).flatMap(r => { const a = []; for (let i = 0; i < r.p.length; i += 2) a.push([r.p[i], r.p[i + 1], r.lv[i / 2] - BASE + 0.15, r.w / 2 + 12]); return a; });
-function deckAt(x, y) {
-  let best = null, bd = Infinity;
-  for (const [px, py, lv, rw] of RIV_PTS) { const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = [lv, rw]; } }
-  return best && bd < best[1] ? best[0] + 3 : gh(x, y);
+// the surface of roads, route and riders: inside the Tiber's corridor (the water line + 12 m) it is at least 3 m above the
+// water, so bridge decks stay over the water (the channel is cut under them, terrain.py) and the route follows them.
+// A 100 m grid of the river points keeps the nearest-point search cheap (the route is sampled ~4,500 times at load).
+const RIV_GRID = new Map();                                       // 100 m cells -> river segments [ax, ay, bx, by, la, lb, reach]
+for (const r of S.rivers || []) if (r.lv) for (let i = 0; i + 3 < r.p.length; i += 2) {
+  const q = [r.p[i], r.p[i + 1], r.p[i + 2], r.p[i + 3], r.lv[i / 2] - BASE + 0.15, r.lv[i / 2 + 1] - BASE + 0.15, r.w / 2 + 12, r.w / 2];
+  for (let cx = Math.floor((Math.min(q[0], q[2]) - q[6]) / 100); cx <= Math.floor((Math.max(q[0], q[2]) + q[6]) / 100); cx++)
+    for (let cy = Math.floor((Math.min(q[1], q[3]) - q[6]) / 100); cy <= Math.floor((Math.max(q[1], q[3]) + q[6]) / 100); cy++) {
+      const k = cx + ',' + cy; if (!RIV_GRID.has(k)) RIV_GRID.set(k, []); RIV_GRID.get(k).push(q);
+    }
+}
+function riverAt(x, y) {                                          // [distance to the centre line, water level there, half width] or null
+  let bd = Infinity, lv = 0, hw = 0;
+  for (const q of RIV_GRID.get(Math.floor(x / 100) + ',' + Math.floor(y / 100)) || []) {
+    const dx = q[2] - q[0], dy = q[3] - q[1], t = Math.max(0, Math.min(1, ((x - q[0]) * dx + (y - q[1]) * dy) / (dx * dx + dy * dy || 1)));
+    const d = Math.hypot(q[0] + t * dx - x, q[1] + t * dy - y);
+    if (d < q[6] && d < bd) { bd = d; lv = q[4] + (q[5] - q[4]) * t; hw = q[7]; }
+  }
+  return bd < Infinity ? [bd, lv, hw] : null;
+}
+// bridges: OSM bridge ways chained at shared ends; the deck runs straight between the two banks (the terrain at the chain's
+// ends, or further out along the bridge where an end lies in the cut channel), so it lies at the level of the embankment roads
+const BR_GRID = new Map(), BRIDGES = [];
+{
+  const ways = S.roads.filter(r => r.br).map(r => { const a = []; for (let i = 0; i < r.p.length; i += 2) a.push([r.p[i], r.p[i + 1]]); return { pts: a, w: r.w }; });
+  const same = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1, used = new Set();
+  for (let i = 0; i < ways.length; i++) {
+    if (used.has(i)) continue; used.add(i);
+    let pts = ways[i].pts.slice(), w = ways[i].w, grown = true;
+    while (grown) {
+      grown = false;
+      for (let j = 0; j < ways.length; j++) {
+        if (used.has(j)) continue; const q = ways[j].pts;
+        if (same(pts.at(-1), q[0])) pts = pts.concat(q.slice(1));
+        else if (same(pts.at(-1), q.at(-1))) pts = pts.concat(q.slice(0, -1).reverse());
+        else if (same(pts[0], q.at(-1))) pts = q.slice(0, -1).concat(pts);
+        else if (same(pts[0], q[0])) pts = q.slice(1).reverse().concat(pts);
+        else continue;
+        used.add(j); w = Math.max(w, ways[j].w); grown = true;
+      }
+    }
+    if (pts.length > 1) BRIDGES.push({ pts, w });
+  }
+  const bank = (p, q) => {                                       // terrain at end p, stepping outwards (away from q) out of the channel
+    const dx = p[0] - q[0], dy = p[1] - q[1], L = Math.hypot(dx, dy) || 1;
+    for (let k = 0; k <= 48; k += 4) { const x = p[0] + dx / L * k, y = p[1] + dy / L * k, r = riverAt(x, y); if (!r || r[0] > r[2] + 2) return gh(x, y); }
+    return gh(p[0], p[1]);
+  };
+  for (const b of BRIDGES) {
+    const P = b.pts, cum = [0];
+    for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    const L = cum.at(-1) || 1, ha = bank(P[0], P[1]), hb = bank(P.at(-1), P.at(-2));
+    b.h = cum.map(c => ha + (hb - ha) * c / L);
+    for (let i = 0; i + 1 < P.length; i++) {
+      const q = [P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], b.h[i], b.h[i + 1], b.w / 2 + 1.5];
+      for (let cx = Math.floor((Math.min(q[0], q[2]) - 10) / 100); cx <= Math.floor((Math.max(q[0], q[2]) + 10) / 100); cx++)
+        for (let cy = Math.floor((Math.min(q[1], q[3]) - 10) / 100); cy <= Math.floor((Math.max(q[1], q[3]) + 10) / 100); cy++) {
+          const k = cx + ',' + cy; if (!BR_GRID.has(k)) BR_GRID.set(k, []); BR_GRID.get(k).push(q);
+        }
+    }
+  }
+}
+function deckAt(x, y) {                                           // surface for roads, the route and the riders
+  const r = riverAt(x, y), g = gh(x, y);
+  if (!r) return g;
+  let bd = Infinity, h = null;
+  for (const q of BR_GRID.get(Math.floor(x / 100) + ',' + Math.floor(y / 100)) || []) {
+    const dx = q[2] - q[0], dy = q[3] - q[1], t = Math.max(0, Math.min(1, ((x - q[0]) * dx + (y - q[1]) * dy) / (dx * dx + dy * dy || 1)));
+    const d = Math.hypot(q[0] + t * dx - x, q[1] + t * dy - y);
+    if (d < q[6] && d < bd) { bd = d; h = q[4] + (q[5] - q[4]) * t; }
+  }
+  return h !== null ? Math.max(h, r[1] + 3) : Math.max(g, r[1] + 3);
 }
 const ROAD = [C('#625f5a'), C('#c2b59a')];
 for (const r of S.roads) {
-  const hw = r.w / 2, lift = r.s ? 0.36 : 0.3, k = ROAD[r.s], q = [];
-  for (let i = 0; i < r.p.length - 2; i += 2) {                 // densify to ≤ 6 m so the ribbon follows the terrain
-    const x0 = r.p[i], y0 = r.p[i + 1], x1 = r.p[i + 2], y1 = r.p[i + 3], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 6));
+  const hw = r.w / 2, lift = r.s ? 0.5 : 0.56, k = ROAD[r.s], q = [];   // asphalt above the pale footways and pedestrian strips that OSM maps over it
+  for (let i = 0; i < r.p.length - 2; i += 2) {                 // densify to ≤ 3 m so the ribbon follows the terrain
+    const x0 = r.p[i], y0 = r.p[i + 1], x1 = r.p[i + 2], y1 = r.p[i + 3], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3));
     for (let s = 0; s < n; s++) q.push([x0 + (x1 - x0) * s / n, y0 + (y1 - y0) * s / n, s === 0]);
   }
   q.push([r.p[r.p.length - 2], r.p[r.p.length - 1], true]);
-  const H = (x, y) => P3(x, y, (r.br ? deckAt(x, y) : gh(x, y)) + lift);
+  const H = (x, y) => P3(x, y, deckAt(x, y) + lift);
   for (let i = 0; i < q.length - 1; i++) {
     const [x0, y0, corner] = q[i], [x1, y1] = q[i + 1];
     const L = Math.hypot(x1 - x0, y1 - y0); if (L < 0.01) continue;
     const nx = -(y1 - y0) / L * hw, ny = (x1 - x0) / L * hw;
     const rg = roadGeo.at(x0, y0);
-    rg.quad(H(x0 + nx, y0 + ny), H(x0 - nx, y0 - ny), H(x1 - nx, y1 - ny), H(x1 + nx, y1 + ny), Z, Z, Z, Z, k);
+    // two halves with a centre vertex: across a wide road the terrain on the 8 m grid can rise above a single flat quad
+    rg.quad(H(x0 + nx, y0 + ny), H(x0, y0), H(x1, y1), H(x1 + nx, y1 + ny), Z, Z, Z, Z, k);
+    rg.quad(H(x0, y0), H(x0 - nx, y0 - ny), H(x1 - nx, y1 - ny), H(x1, y1), Z, Z, Z, Z, k);
     if (i > 0 && corner) for (let s = 0; s < 8; s++) {          // round joint at original vertices
       const a0 = s / 8 * 6.2832, a1 = (s + 1) / 8 * 6.2832;
       rg.tri(H(x0, y0), H(x0 + Math.cos(a0) * hw, y0 + Math.sin(a0) * hw), H(x0 + Math.cos(a1) * hw, y0 + Math.sin(a1) * hw), Z, Z, Z, k);
@@ -620,6 +689,29 @@ for (const r of S.roads) {
   }
 }
 roadGeo.add(MAT.road, false);
+{ // bridges over the Tiber: travertine sides from below the deck to a 1 m parapet, the soffit, and piers down to the water every 24 m
+  const bg = new Geo(), K = C('#d8ccb0'), KD = C('#a99c80');
+  for (const b of BRIDGES) {
+    const P = b.pts, hw = b.w / 2 + 0.4; let run = 0, nextPier = 12;
+    for (let i = 0; i + 1 < P.length; i++) {
+      const [x0, y0] = P[i], [x1, y1] = P[i + 1], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4));
+      for (let s2 = 0; s2 < n; s2++) {
+        const ax = x0 + (x1 - x0) * s2 / n, ay = y0 + (y1 - y0) * s2 / n, bx = x0 + (x1 - x0) * (s2 + 1) / n, by = y0 + (y1 - y0) * (s2 + 1) / n;
+        const L = Math.hypot(bx - ax, by - ay) || 1, rv = riverAt((ax + bx) / 2, (ay + by) / 2); run += L;
+        if (!rv) continue;
+        const ux = (bx - ax) / L, uy = (by - ay) / L, nx = -uy * hw, ny = ux * hw, ha = deckAt(ax, ay), hb = deckAt(bx, by);
+        for (const sg of [1, -1]) bg.quad(P3(ax + sg * nx, ay + sg * ny, ha - 1.4), P3(bx + sg * nx, by + sg * ny, hb - 1.4), P3(bx + sg * nx, by + sg * ny, hb + 1.5), P3(ax + sg * nx, ay + sg * ny, ha + 1.5), Z, Z, Z, Z, K);
+        bg.quad(P3(ax + nx, ay + ny, ha - 1.4), P3(bx + nx, by + ny, hb - 1.4), P3(bx - nx, by - ny, hb - 1.4), P3(ax - nx, ay - ny, ha - 1.4), Z, Z, Z, Z, KD);
+        if (run >= nextPier && rv[0] < rv[2]) {                    // a pier over the water: 3 m thick, as wide as the deck
+          nextPier = run + 24;
+          const cx = (ax + bx) / 2, cy = (ay + by) / 2, top = (ha + hb) / 2 - 1.4, bot = rv[1] - 2, c = [[1.5, 1], [1.5, -1], [-1.5, -1], [-1.5, 1]].map(([u, v]) => [cx + ux * u + nx * v, cy + uy * u + ny * v]);
+          for (let e = 0; e < 4; e++) { const p0 = c[e], p1 = c[(e + 1) % 4]; bg.quad(P3(p0[0], p0[1], bot), P3(p1[0], p1[1], bot), P3(p1[0], p1[1], top), P3(p0[0], p0[1], top), Z, Z, Z, Z, K); }
+        }
+      }
+    }
+  }
+  scene.add(bg.mesh(MAT.flat));
+}
 
 // ---------- the Tiber: flowing water along the OSM centre line; the surface and the channel come from terrain.py (rivers) ----------
 let riverFlow = 1;                                                 // +1: the pattern moves towards increasing distance along the river
@@ -1504,9 +1596,13 @@ const TRAV = C('#e6dcc6'), TRAV2 = C('#d4c8ae'), STAT_W = C('#f3eee4'), DARKW = 
     for (let i = 0; i < 4; i++) { const [px, pz] = q[i], [rx, rz] = q[(i + 1) % 4]; PS.quad([px, y0, pz], [rx, y0, rz], [rx, y1, rz], [px, y1, pz], Z, Z, Z, Z, TV2); }
     PS.quad([q[0][0], y1, q[0][1]], [q[1][0], y1, q[1][1]], [q[2][0], y1, q[2][1]], [q[3][0], y1, q[3][1]], Z, Z, Z, Z, TV2);
   };
+  // the loop crosses the square and leaves it through the south arm: no columns within 3.5 m of the route
+  const RS = []; for (let i = 0; i + 3 < S.route.length; i += 2) if (S.route[i] < -2700 && S.route[i] > -3150) RS.push(S.route.slice(i, i + 4));
+  const onRoute = (lx, lz) => { const [x, y] = toW(lx, lz); return RS.some(([ax, ay, bx, by]) => {
+    const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(ax + t * dx - x, ay + t * dy - y) < 3.5; }); };
   for (const r of [outer, inner]) {
     for (let k = 0; k < r.length; k++) {
-      const [x, z] = r[k]; cyl(PS, x, z, gl(x, z) - 1, walk.y0, 0.55, 0.5, TV, 8);       // column on the ground beneath it
+      const [x, z] = r[k]; if (!onRoute(x, z)) cyl(PS, x, z, gl(x, z) - 1, walk.y0, 0.55, 0.5, TV, 8);   // column on the ground beneath it
       if (k + 1 < r.length) beam(r[k], r[k + 1], 1.2, walk.y0, walk.y1);                  // entablature
       if (r === outer && k % 2 === 0) box(PS, x - 0.7, x + 0.7, walk.y1, walk.y1 + 3, z - 0.7, z + 0.7, TV2);   // statues
     }
@@ -1520,8 +1616,8 @@ const TRAV = C('#e6dcc6'), TRAV2 = C('#d4c8ae'), STAT_W = C('#f3eee4'), DARKW = 
   box(PG, EC[0] - 2.2, EC[0] + 2.2, oy, oy + 1.4, EC[1] - 2.2, EC[1] + 2.2, TV2);
   cyl(PG, EC[0], EC[1], oy + 1.4, oy + 25.5, 1.4, 0.98, C('#b8604a'), 12);
   cyl(PG, EC[0], EC[1], oy + 25.5, oy + 27.5, 0.98, 0.04, C('#b8604a'), 4);
-  for (const sx of [-78, 78]) {
-    const fz = -230, fy = gl(sx, fz);
+  for (const sx of [-62, 62]) {                                   // Maderno's and Bernini's fountains, either side of the obelisk
+    const fz = EC[1], fy = gl(sx, fz);
     cyl(PS, sx, fz, fy - 1, fy + 1.2, 9, 9, TV2, 24);
     const pool = new THREE.Mesh(new THREE.CircleGeometry(7.6, 32).rotateX(-Math.PI / 2), LM.water); pool.position.set(sx, fy + 1.0, fz); g.add(pool);
     cyl(PS, sx, fz, fy + 1.2, fy + 4.5, 1.4, 0.9, TV, 12);
@@ -1529,15 +1625,16 @@ const TRAV = C('#e6dcc6'), TRAV2 = C('#d4c8ae'), STAT_W = C('#f3eee4'), DARKW = 
   g.add(PS.mesh(LM.stone), PD.mesh(LM.lead), PG.mesh(LM.granite));
   scene.add(g);
   KEEP_OUT.push((x, y) => { const [lx, lz] = toL(x, y); return (Math.abs(lx) < 90 && lz > -142 && lz < 86) || ((lx / 128) ** 2 + ((lz - EC[1]) / 190) ** 2 < 1); });
-  // Castel Sant'Angelo: its own frame at the outline's centre
-  const CA = { x: -2136.6, y: 1415.2, a: -0.796 }, cy0 = gh(CA.x, CA.y);
+  // Castel Sant'Angelo: centred on the OSM outline's bounding box (125 × 126 m, square to the axes); bastions of 13 m radius keep
+  // the loop ~5 m clear at Ponte Sant'Angelo (the earlier −46° turn came from a principal axis, meaningless for a square)
+  const CA = { x: -2159.5, y: 1409, a: 0 }, cy0 = gh(CA.x, CA.y);
   const cg = new THREE.Group(); cg.position.set(CA.x, cy0, -CA.y); cg.rotation.y = CA.a;
   const cWorld = (lx, lz) => [CA.x + lx * Math.cos(CA.a) + lz * Math.sin(CA.a), CA.y + lx * Math.sin(CA.a) - lz * Math.cos(CA.a)];
   const cgl = (lx, lz) => { const [x, y] = cWorld(lx, lz); return gh(x, y) - cy0; };
   const cgmin = (x0, x1, z0, z1) => { let m = Infinity; for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++) m = Math.min(m, cgl(x0 + (x1 - x0) * i / 10, z0 + (z1 - z0) * j / 10)); return m - 0.8; };
   const CB = new Geo(), CS = new Geo(), CM = new Geo();
   box(CB, -42, 42, cgmin(-42, 42, -42, 42), 20, -42, 42, C('#cdb9a0'));
-  for (const sx of [-42, 42]) for (const sz of [-42, 42]) cyl(CB, sx, sz, cgmin(sx - 14, sx + 14, sz - 14, sz + 14), 26, 14, 14, C('#c6b08f'), 5);
+  for (const sx of [-42, 42]) for (const sz of [-42, 42]) cyl(CB, sx, sz, cgmin(sx - 13, sx + 13, sz - 13, sz + 13), 26, 13, 13, C('#c6b08f'), 5);
   lathe(CB, 0, 0, [[32, 20], [32, 48], [31, 49], [31, 50]], C('#c8ad8a'), 48, 3);
   for (let i = 0; i < 4; i++) lathe(CS, 0, 0, [[32.4, 20 + i * 7], [32.4, 21 + i * 7]], C('#e2d4b8'), 48, 3);
   lathe(CB, 0, 0, [[30, 50], [30, 51.5]], C('#e2d4b8'), 48, 3);
@@ -1569,7 +1666,7 @@ route.arcLengthDivisions = route.points.length * 20; route.updateArcLengths();
 const ROUTE_LEN = route.getLength();
 
 // route drawn on the ground in neon yellow: a crisp core line plus a soft, wider glow
-const RIDE_Y = 0.45;   // tyres sit on the neon route ribbon (0.42 above the terrain, drawn with polygonOffset), not in it
+const RIDE_Y = 0.65;   // tyres sit on the neon route ribbon (0.42 above the terrain, drawn with polygonOffset), not in it
 const routeLine = new THREE.Group();
 // The road ribbons take their height at their left and right edges, so across a hollow (or a cross slope on the 8 m terrain grid)
 // the asphalt at the centre lies above gh(centre) and swallowed the line. ROUTE_EX lifts the line (and the riders on it)
@@ -1579,7 +1676,7 @@ const ROUTE_EX = ROUTE_PTS.map((p, i) => {
   const a = ROUTE_PTS[Math.max(0, i - 1)], b = ROUTE_PTS[Math.min(ROUTE_PTS.length - 1, i + 1)], dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1;
   // the road quads are planar between corners up to 6 m apart along the road, so in a dip the asphalt lies above the terrain
   // along the road too: take the highest mean over plausible quad corners (across ±hw, along ±al)
-  const g = (u, w) => gh(p.x + (dx * u - dz * w) / L, -(p.z + (dz * u + dx * w) / L)), g0 = gh(p.x, -p.z);
+  const g = (u, w) => deckAt(p.x + (dx * u - dz * w) / L, -(p.z + (dz * u + dx * w) / L)), g0 = deckAt(p.x, -p.z);
   let ex = 0;
   for (const hw of [0, 1.5, 2.5, ROAD_HW]) for (const al of [0, 1.5, 3]) {
     if (hw || al) ex = Math.max(ex, (g(al, hw) + g(al, -hw) + g(-al, hw) + g(-al, -hw)) / 4 - g0);
@@ -1596,16 +1693,16 @@ const routeEx = s => {                                           // lift of the 
     const pos = [], idx = [];
     pts.forEach((p, i) => {
       const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1;
-      const nx = -dz / L * w / 2, nz = dx / L * w / 2, y = gh(p.x, -p.z) + lift + ROUTE_EX[i];
+      const nx = -dz / L * w / 2, nz = dx / L * w / 2, y = deckAt(p.x, -p.z) + lift + ROUTE_EX[i];
       pos.push(p.x + nx, y, p.z + nz, p.x - nx, y, p.z - nz);
       if (i) idx.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i - 1, 2 * i + 1, 2 * i);
     });
     return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setIndex(idx);
   };
   const neon = { side: THREE.DoubleSide, toneMapped: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 };
-  routeLine.add(new THREE.Mesh(ribbon(2.0, 0.4), new THREE.MeshBasicMaterial({ ...neon, color: 0xe6ff00, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending })));
-  routeLine.add(new THREE.Mesh(ribbon(0.55, 0.42), new THREE.MeshBasicMaterial({ ...neon, color: 0xf2ff1a })));
-  const wide = new THREE.Mesh(ribbon(7, 0.45), new THREE.MeshBasicMaterial({ ...neon, color: 0xf2ff1a, transparent: true, opacity: 0.85 }));
+  routeLine.add(new THREE.Mesh(ribbon(2.0, 0.6), new THREE.MeshBasicMaterial({ ...neon, color: 0xe6ff00, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending })));
+  routeLine.add(new THREE.Mesh(ribbon(0.55, 0.62), new THREE.MeshBasicMaterial({ ...neon, color: 0xf2ff1a })));
+  const wide = new THREE.Mesh(ribbon(7, 0.65), new THREE.MeshBasicMaterial({ ...neon, color: 0xf2ff1a, transparent: true, opacity: 0.85 }));
   wide.name = 'overview';                                         // wide line so the route reads from the overview cameras
   routeLine.add(wide);
   routeLine.children.forEach(m => m.renderOrder = 2);
@@ -2191,7 +2288,7 @@ function lionStep(sim) {
   const turn = sim > 0 ? wrapA(LION.heading - h0) / sim : 0;
   LION.roll += (THREE.MathUtils.clamp(-v * turn / 9.81 * 0.6, -0.25, 0.25) - LION.roll) * Math.min(1, sim * 4);
   const side = 0.75 + 0.2 * Math.sin(LION.t * 0.21), ch = Math.cos(LION.heading), sh = Math.sin(LION.heading);
-  p.x += ch * side; p.z -= sh * side; p.y = gh(p.x, -p.z) + RIDE_Y - 0.02 + routeEx(d);
+  p.x += ch * side; p.z -= sh * side; p.y = deckAt(p.x, -p.z) + RIDE_Y - 0.02 + routeEx(d);
   LION.pitch = -Math.atan((gh(b.x, -b.z) - gh(a.x, -a.z)) / 3);
   lion.position.copy(p); lion.rotation.set(LION.pitch, LION.heading, LION.roll, 'YXZ');
   const furNear = camera.position.distanceTo(p) < 30; for (const m of LION_SHELLS) m.visible = furNear;
@@ -2273,7 +2370,7 @@ function placeBike(dt) {
   const qa = route.getPointAt(Math.max(0, u - 6 / L)), qb = route.getPointAt(Math.min(1, u + 6 / L));
   const turn = Math.atan2(Math.sin(Math.atan2(qb.x - p.x, qb.z - p.z) - Math.atan2(p.x - qa.x, p.z - qa.z)), Math.cos(Math.atan2(qb.x - p.x, qb.z - p.z) - Math.atan2(p.x - qa.x, p.z - qa.z)));
   ride.lean += (THREE.MathUtils.clamp(-Math.atan(ride.v ** 2 * (turn / 6) / 9.81), -0.3, 0.3) - ride.lean) * Math.min(1, dt * 3);   // tan(lean) = v² κ / g
-  p.y = gh(p.x, -p.z) + RIDE_Y + routeEx(ride.s);
+  p.y = deckAt(p.x, -p.z) + RIDE_Y + routeEx(ride.s);
   ride.pitch += (-Math.atan(profAt(GRADE, ride.s)) - ride.pitch) * Math.min(1, dt * 4);
   bike.position.copy(p);
   bike.rotation.set(ride.pitch, ride.heading, 0, 'YXZ'); lean.rotation.z = ride.lean;
@@ -2354,18 +2451,16 @@ function updateStats(grade, v, P, alt) {
 // -> Termini (Piazza dei Cinquecento) -> Piazza della Repubblica -> Via Nazionale -> Via Quattro Novembre -> Piazza Venezia.
 // The legs are told apart by the route distance where the rider first reaches the Colosseum and Termini
 const routeS = (test) => { for (let d = 0; d <= ROUTE_LEN; d += 5) { const q = route.getPointAt(d / ROUTE_LEN); if (test(q.x, -q.z)) return d; } return ROUTE_LEN; };
-const S_COL = routeS((x, y) => Math.hypot(x, y) < 190), S_TERMINI = routeS((x, y) => Math.hypot(x - 600, y - 1200) < 60);
+// the big loop's stops, in route order; the HUD names the leg between two stops (route distances from the stop positions)
+const STOPS = [['Piazza Venezia', -805, 585, 200], ['Engelsburg', -2003, 1378, 150], ['Petersdom', -2995, 1236, 200],
+  ['Tiberinsel', -1089, 52, 120], ['Kolosseum', 150, 5, 190], ['Trevi-Brunnen', -784, 1179, 120], ['Termini', 560, 1230, 120]];
+const S_STOP = STOPS.map(([n, x, y, r]) => routeS((qx, qy) => Math.hypot(qx - x, qy - y) < r));
 function placeName(p, dCol, vx, vd) {
-  const qx = p.x, qy = -p.z, near = (x, y, r) => Math.hypot(qx - x, qy - y) < r;
   if (dCol < 190) return tr('where.col');
   if (vd < 40 && Math.abs(vx) < 160) return 'Piazza Venezia · Altare della Patria';
-  if (near(600, 1220, 170)) return 'Stazione Termini · Piazza dei Cinquecento';
-  if (near(320, 1375, 110)) return 'Piazza della Repubblica';
-  if (near(375, 900, 90)) return "Piazza dell'Esquilino · Santa Maria Maggiore";
-  if (ride.s < S_COL) return near(-605, -468, 330) ? 'Circo Massimo' : qy < -150 && qx > -330 ? 'Via di San Gregorio'
-    : qy < 150 && qx < -600 && qx > -900 ? 'Via Petroselli · Bocca della Verità' : 'Via del Teatro di Marcello';
-  if (ride.s < S_TERMINI) return qy < 420 && qx < -20 ? 'Via degli Annibaldi' : 'Via Cavour';
-  return qx > -440 ? 'Via Nazionale' : qx > -520 ? 'Largo Magnanapoli' : 'Via Quattro Novembre';
+  let k = 0;
+  while (k + 1 < S_STOP.length && S_STOP[k + 1] <= ride.s) k++;
+  return `${STOPS[k][0]} → ${STOPS[(k + 1) % STOPS.length][0]}`;
 }
 function rideStep(dt) {
   const live = LIVE.on && !LIVE.demo;                             // measured power; in the demo fallback the simulated rider rides
@@ -2416,7 +2511,7 @@ function rideStep(dt) {
   camera.position.set(cx, Math.max(p.y + ride.camH, gh(cx, -cz) + 1.2), cz);
   look.set(ox + sy * ahead, p.y + 1.3 - 0.5 * ride.dr, oz + cy * ahead); camera.lookAt(look);
   setShadow('ride', p.clone().addScaledVector(t, 120));   // shadow window reaches further ahead than behind
-  updateStats(grade, ride.v, P, gh(p.x, -p.z) + BASE);
+  updateStats(grade, ride.v, P, deckAt(p.x, -p.z) + BASE);
   const dCol = Math.hypot(p.x, p.z), [vx, vd] = vitLocal(p.x, -p.z);
   const where = placeName(p, dCol, vx, vd);
   if (LIVE.on) { liveHud(where); return; }
@@ -2427,6 +2522,7 @@ function rideStep(dt) {
 let riderShown = false;                                           // the rider stays in the scene after the first ride
 const showRider = () => { bike.visible = riderShown && MODE === 'bike'; runner.visible = riderShown && MODE === 'run'; };
 function startRide() {
+  if (TOUR) tourEnd();
   if (ride.s >= ROUTE_LEN || ride.s === 0) {
     if (!LIVE.on) {                                               // normal ride: pacemaker from the start, the last completed lap as the ghost
       const prev = LIVE.prev; resetRace(); Object.assign(LIVE, { started: true, prev }); REF.v = 2;
@@ -2649,7 +2745,7 @@ function placeGhost(g, s, phi, side) {                            // 'side' metr
   const L = ROUTE_LEN, u = THREE.MathUtils.clamp(s / L, 0, 1) || 0, p = route.getPointAt(u);
   const pa = route.getPointAt(Math.max(0, u - 2 / L)), pb = route.getPointAt(Math.min(1, u + 2 / L)), h = Math.atan2(pb.x - pa.x, pb.z - pa.z);
   p.x -= Math.cos(h) * side; p.z += Math.sin(h) * side;
-  p.y = gh(p.x, -p.z) + RIDE_Y + routeEx(s);
+  p.y = deckAt(p.x, -p.z) + RIDE_Y + routeEx(s);
   const U = g.userData, run = MODE === 'run'; U.bike.visible = !run; U.run.visible = run;
   g.position.copy(p); g.rotation.set(run ? 0 : -Math.atan(profAt(GRADE, s)), h, 0, 'YXZ');
   if (run) { runPose(phi, 1, U.runParts); return; }
@@ -2714,7 +2810,7 @@ const LABELS = [
   ['Palatin', 41.88905, 12.48740, 50], ['Tempel der Venus und Roma', 41.89085, 12.48895, 30], ['Circus Maximus', 41.88610, 12.48510, 20],
   ['Vittoriano', 41.89440, 12.48300, 88], ['Palazzo Venezia', 41.89625, 12.48170, 48], ['Colle Oppio / Domus Aurea', 41.89290, 12.49560, 30], ['San Clemente', 41.88940, 12.49760, 35],
   ['Kaiserforen', 41.89430, 12.48700, 30], ['Celio', 41.88570, 12.49380, 30],
-  ['Pantheon', 41.89861, 12.47687, 50], ['Trevi-Brunnen', 41.90089, 12.48331, 32], ['Petersdom', 41.90216, 12.45395, 140], ['Engelsburg', 41.90300, 12.46646, 58], ['Stazione Termini', 41.90100, 12.50160, 35], ['Santa Maria Maggiore', 41.89760, 12.49850, 80], ['Piazza della Repubblica', 41.90270, 12.49660, 30],
+  ['Pantheon', 41.89861, 12.47687, 50], ['Trevi-Brunnen', 41.90089, 12.48331, 32], ['Petersdom', 41.90216, 12.45395, 140], ['Engelsburg', 41.90294, 12.46619, 58], ['Stazione Termini', 41.90100, 12.50160, 35], ['Santa Maria Maggiore', 41.89760, 12.49850, 80], ['Piazza della Repubblica', 41.90270, 12.49660, 30],
 ].map(([name, lat, lon, h]) => {
   const [x, y] = ll(lat, lon), el = document.createElement('div');
   if (I18N.de['l.' + name]) setT(el, 'l.' + name); else el.textContent = name; document.getElementById('labels').appendChild(el);
@@ -2789,6 +2885,25 @@ function updateLabels() {
 
 // ---------- views ----------
 // Google Earth link: heading 49.7°, tilt 60°, range 1571 m, FOV 35°
+// guided tour: flights between the views, a short stop at each; a click, a ride or the button ends it
+const TOUR_STOPS = ['venezia', 'Engelsburg', 'Petersdom', 'Tiberinsel', 'close', 'Trevi-Brunnen', 'venezia'];
+let TOUR = null;                                            // { i, hold }: next stop, and the time the current stop is reached
+const tourBtn = document.getElementById('tourBtn');
+const tourEnd = () => { TOUR = null; tourBtn.classList.remove('on'); tourBtn.textContent = tr('tour'); };
+tourBtn.onclick = () => {
+  if (TOUR) return tourEnd();
+  if (ride.on) return;
+  TOUR = { i: 1, hold: 0 }; tourBtn.classList.add('on'); tourBtn.textContent = tr('tour.stop'); view(TOUR_STOPS[0]);
+};
+if (location.search.includes('tour')) setTimeout(() => tourBtn.click(), 1500);   // ?tour starts the tour on load
+function tourStep() {
+  if (!TOUR || tween) return;
+  const now = performance.now();
+  if (TOUR.hold === 0) { TOUR.hold = now + 2500; return; }     // arrived: stay a moment
+  if (now < TOUR.hold) return;
+  if (TOUR.i >= TOUR_STOPS.length) return tourEnd();
+  view(TOUR_STOPS[TOUR.i++]); TOUR.hold = 0;
+}
 const VIEWS = { ge: [49.7, 60, 1571], close: [35, 62, 430], top: [0, 0.5, 2600], venezia: [163, 68, 420, -800, 530, 30], arco: [200, 72, 75, -143, -63, 9] };
 let tween = null;
 function view(name, instant = false) {
@@ -2806,7 +2921,8 @@ for (const l of LABELS) if (!['Kolosseum', 'Konstantinsbogen'].includes(l.name))
   if (I18N.de['l.' + l.name]) setT(o, 'l.' + l.name); else o.textContent = l.name;
   placeSel.appendChild(o);
 }
-Object.assign(VIEWS, { Pantheon: [210, 70, 170, -1291, 940, 16], 'Trevi-Brunnen': [340.6, 70, 60, -756, 1184, 10], Petersdom: [270, 68, 330, -3216.8, 1322.1, 30], Engelsburg: [200, 66, 220, -2136.6, 1415.2, 20] });   // closer, from the piazza in front
+// the island: centred on San Bartolomeo all'Isola (OSM)
+Object.assign(VIEWS, { Tiberinsel: [40, 60, 230, -1151, 8, 10], Pantheon: [210, 70, 170, -1291, 940, 16], 'Trevi-Brunnen': [340.6, 70, 60, -756, 1184, 10], Petersdom: [270, 68, 330, -3216.8, 1322.1, 30], Engelsburg: [200, 66, 220, -2159.5, 1409, 20] });   // closer, from the piazza in front
 // flights (click navigation, view presets): a straight flight when it is clear of buildings, otherwise up above the roofs,
 // across and down. Camera positions are three.js coords (x, height, −north), so the data point is (x, −z) at height y.
 const blockedAt = p => camBlocked(p.x, -p.z, p.y);
@@ -2852,6 +2968,7 @@ function alongPath(f) {
     } else { ndc.set(nx, ny); ray.setFromCamera(ndc, camera); }
     const hit = ray.intersectObjects(scene.children, true).find(h => !skip(h.object));
     if (!hit) return;
+    if (TOUR) tourEnd();
     const off = camera.position.clone().sub(controls.target), d = THREE.MathUtils.clamp(off.length() * 0.6, 80, 600);
     tween = flight(camera.position.clone(), hit.point.clone().add(off.setLength(d)), controls.target.clone(), hit.point.clone());
   });
@@ -3094,6 +3211,7 @@ const fpsEl = document.getElementById('fps'), fps = { n: 0, t0: performance.now(
 const clock = new THREE.Clock(), perf = { n: 0, t: 0, slow: 0, fast: 0, dtS: 1 / 60, cap: Infinity, capT: 0 }, PR_MAX = Math.min(devicePixelRatio, 2);
 if (location.hash === '#ride') { startRide(); for (let i = 0; ride.on && i < +(new URLSearchParams(location.search).get('t') || 0) * 30; i++) rideStep(1 / 30); }
 renderer.setAnimationLoop(() => {
+  tourStep();
   if (tween) {
     const k = Math.min(1, (performance.now() - tween.s) / tween.dur), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
     tween.k = e; camera.position.copy(alongPath(tween)); controls.target.lerpVectors(tween.t0, tween.t1, e);

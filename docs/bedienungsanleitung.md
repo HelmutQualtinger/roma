@@ -80,7 +80,7 @@ Beim ersten Aufruf richtet sich die Sprache nach dem Browser; ohne passende Spra
 
 ## 4. Radfahrt
 
-Die Radfahrt (6,1 km) führt von der Piazza Venezia über den Circo Massimo, um das Kolosseum herum, die Via Cavour hinauf zum Bahnhof Termini und über die Piazza della Repubblica und die Via Nazionale zurück. Die Route ist als Neonlinie am Boden markiert. Die Fahrt geht Runde um Runde weiter, bis sie gestoppt wird.
+Die Radfahrt (rund 12,7 km) beginnt vor dem Vittoriano und führt über die Via del Corso und die Via del Pantheon frontal auf die Vorhalle des Pantheons zu, dann über die Engelsburg und die Via della Conciliazione quer über den Petersplatz, die Tiberinsel, das Kolosseum und den Trevi-Brunnen, dann über die Via Nazionale einmal rund um den Brunnen auf der Piazza della Repubblica, am Bahnhof Termini vorbei und über die Via Cavour und die Via dei Fori Imperiali direkt am Vittoriano vorbei zurück zum Start. Die Route ist als Neonlinie am Boden markiert. Die Fahrt geht Runde um Runde weiter, bis sie gestoppt wird.
 
 ### Starten und Stoppen
 

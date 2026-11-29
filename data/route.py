@@ -19,6 +19,13 @@ for e in d['elements']:
         L = math.dist(pos[a], pos[b]) * w
         adj.setdefault(a, []).append((b, L)); adj.setdefault(b, []).append((a, L))
         asph[(a, b)] = asph[(b, a)] = hw in CAR
+# St Peter's Square is an OSM area without ways: link the end of the footway from Piazza Pio XII (in front of the obelisk)
+# straight across the square to the footway at its south exit (Piazza del Sant'Uffizio), so the loop crosses the square
+# and leaves it to the south instead of turning back on Via della Conciliazione
+def _nearest(p): return min(adj, key=lambda n: math.dist(pos[n], p))
+_a, _b = _nearest((-2877, 1332)), _nearest((-2943, 1228))
+adj[_a].append((_b, math.dist(pos[_a], pos[_b]))); adj[_b].append((_a, math.dist(pos[_a], pos[_b])))
+asph[(_a, _b)] = asph[(_b, _a)] = False
 def near(p, car=True):
     # a waypoint (x, y, 'Street') snaps only to nodes of that street, so the path cannot slip into a parallel alley
     # (x, y, None, False) may snap to a footway or pedestrian node (the pedestrian west side of the Colosseum)
@@ -42,12 +49,27 @@ def path(a, b):
 # -> Piazza dei Cinquecento (Termini) -> Viale Luigi Einaudi -> Piazza della Repubblica -> Via Nazionale
 # -> Largo Magnanapoli -> Via Quattro Novembre -> Piazza Venezia. No leg doubles back, so there are no U-turns
 COL = 'Piazza del Colosseo'
-WP = [(-805, 585), (-900, 330), (-940, -80), (-757, -238), (-570, -375), (-294, -577), (-200, -330, 'Via di San Gregorio'),
-      (86, -123, COL), (155, 0, COL), (141, 51, COL),
-      (-70, 300, 'Via degli Annibaldi'), (100, 560, 'Via Cavour'), (300, 790, 'Via Cavour'), (480, 1040, 'Via Cavour'),
-      (560, 1170, 'Piazza dei Cinquecento'), (440, 1330, 'Viale Luigi Einaudi'), (320, 1380, 'Piazza della Repubblica'),
-      (150, 1200, 'Via Nazionale'), (-150, 920, 'Via Nazionale'), (-380, 720, 'Via Nazionale'), (-475, 680, 'Largo Magnanapoli'),
-      (-600, 720, 'Via Quattro Novembre'), (-700, 640, 'Via Quattro Novembre'), (-805, 585)]
+# the big loop: Piazza Venezia -> Castel Sant'Angelo -> St Peter's -> Tiber island -> Colosseum -> Trevi -> Piazza Venezia.
+# Waypoints without a street snap to the nearest node of the car network (path cost prefers asphalt)
+# start/finish at the west end of the Vittoriano's front. From Trevi the last leg runs along Via Nazionale, once round the
+# fountain on Piazza della Repubblica (counterclockwise, as the traffic goes), along Viale Luigi Einaudi and across Piazza dei
+# Cinquecento in front of Termini, down Via Cavour and up Via dei Fori
+# Imperiali onto the carriageway right in front of the monument (~40 m from it), then west to the start; the first leg
+# turns north from there. (The front is a single carriageway reached only from Via dei Fori Imperiali, so coming from
+# Piazza Venezia would turn back on itself.)
+# Pantheon: from the north down Via della Maddalena and Via del Pantheon straight at the portico, across Piazza della
+# Rotonda east of the fountain, then west in front of the portico to Salita de' Crescenzi. Trevi: from Via delle Muratte across
+# Piazza di Trevi in front of the basin to Via del Lavatore (pedestrian streets, so these waypoints may snap to footways)
+WP = [(-834, 575), (-1147, 1084, 'Via in Aquiro'), (-1310, 1150, 'Via della Maddalena', False), (-1293, 1050, 'Via del Pantheon', False), (-1284, 990, 'Piazza della Rotonda', False),
+      (-1300, 973, 'Piazza della Rotonda', False), (-1345, 959, "Salita de' Crescenzi"),
+      (-2120, 1340), (-2600, 1342, 'Via della Conciliazione'), (-2877, 1332, None, False),
+      (-2943, 1228, None, False), (-1100, 40), (86, -123, COL), (155, 0, COL), (141, 51, COL),
+      (-800, 1133, 'Via delle Muratte', False), (-770, 1153, 'Piazza di Trevi', False), (-753, 1155, 'Piazza di Trevi', False), (-705, 1170, 'Via del Lavatore', False),
+      (-150, 920, 'Via Nazionale'), (150, 1200, 'Via Nazionale'),
+      (322, 1341, 'Piazza della Repubblica'), (347, 1369, 'Piazza della Repubblica'), (319, 1395, 'Piazza della Repubblica'), (293, 1371, 'Piazza della Repubblica'),
+      (312, 1342, 'Piazza della Repubblica'), (420, 1336, 'Viale Luigi Einaudi'), (529, 1288, 'Piazza dei Cinquecento'), (567, 1201, 'Piazza dei Cinquecento'),
+      (594, 1133, 'Via Cavour'), (480, 1040, 'Via Cavour'), (300, 790, 'Via Cavour'), (100, 560, 'Via Cavour'), (-313, 347, 'Via Cavour'),
+      (-526, 392, 'Via dei Fori Imperiali'), (-755, 573, 'Piazza Venezia'), (-834, 575)]
 nodes = [near(p) for p in WP]
 full = [nodes[0]]
 for a, b in zip(nodes, nodes[1:]): full += path(a, b)[1:]
