@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://helmutqualtinger.github.io/roma/">
 <meta property="og:title" content="Kolosseum 3D – Rom in Three.js">
-<meta property="og:description" content="3 × 3 km Rom rund um das Kolosseum: prozedurales Kolosseum und Vittoriano, Radfahrt mit Steigung, Leistung und Höhe, Nachtmodus. DE · EN · IT · FR.">
+<meta property="og:description" content="5,8 × 3 km Rom rund um das Kolosseum bis zum Petersdom: prozedurales Kolosseum und Vittoriano, Radfahrt mit Steigung, Leistung und Höhe, Nachtmodus. DE · EN · IT · FR.">
 <meta property="og:image" content="https://helmutqualtinger.github.io/roma/docs/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -99,7 +99,7 @@
   <canvas id="prof" width="236" height="64"></canvas>
   <canvas id="mini" width="236" height="120"></canvas>
 </div>
-<div id="info" data-i18n="info">Kolosseum, Rom · Ausschnitt 3 × 3 km · Gebäude, Straßen, Grünflächen © OpenStreetMap-Mitwirkende (ODbL)</div>
+<div id="info" data-i18n="info">Kolosseum, Rom · Ausschnitt 5,8 × 3 km · Gebäude, Straßen, Grünflächen © OpenStreetMap-Mitwirkende (ODbL)</div>
 
 <script>
 // ---------- UI languages ----------
@@ -111,7 +111,7 @@ const I18N = {
     rot: 'Rundflug', lab: 'Beschriftung', 'ride.play': 'Radfahrt ▶', 'ride.pause': 'Radfahrt ❚❚', 'ride.again': 'Radfahrt ↻',
     route: 'Route', 'mode.bike': 'Rad 🚴', 'mode.run': 'Laufen 🏃', 'mode.tip': 'Radfahrer oder Läufer (Geist und Pacemaker wechseln mit)', night: 'Nacht', fish: 'Fischauge', music: 'Musik ♪', 'music.tip': 'Hintergrundmusik in Schleife; Shift-Klick wählt eine andere Datei', 'cam.chase': 'Kamera: hinter Rad', 'cam.drone': 'Kamera: Drohne', speed: 'Tempo',
     's.grade': 'Steigung', 's.speed': 'Geschwindigkeit', 's.power': 'Leistung', 's.alt': 'Höhe',
-    info: 'Kolosseum, Rom · Ausschnitt 3 × 3 km · Gebäude, Straßen, Grünflächen © OpenStreetMap-Mitwirkende (ODbL)',
+    info: 'Kolosseum, Rom · Ausschnitt 5,8 × 3 km · Gebäude, Straßen, Grünflächen © OpenStreetMap-Mitwirkende (ODbL)',
     live: 'Live-Ergometer', 'live.pause': 'Pause ❚❚', 'live.go': 'Weiter ▶', 'live.paused': 'Pause', 'live.nodata': 'keine Daten vom Ergometer', 'live.noconn': 'Ergometer nicht verbunden', 'live.demo': 'Demo – kein Ergometer', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Bereit – das Rennen startet mit dem ersten Tritt', 'live.save': 'Speichern ⤓', 'live.nothing': 'Noch keine Fahrt aufgezeichnet – das Rennen startet mit dem ersten Tritt.',
     weight: 'Gewicht (Fahrer + Rad)', 's.cad': 'Trittfrequenz', 's.res': 'Widerstand', 's.lap': 'Runde', 's.ghost': 'Last Round', 's.dist': 'Strecke', 's.kcal': 'Energie', rpm: 'U/min', lap: 'Runde', 'lap.last': 'letzte Runde',
     'where.col': 'Rund um das Kolosseum', timelapse: 'Zeitraffer',
@@ -126,7 +126,7 @@ const I18N = {
     rot: 'Orbit', lab: 'Labels', 'ride.play': 'Bike ride ▶', 'ride.pause': 'Bike ride ❚❚', 'ride.again': 'Bike ride ↻',
     route: 'Route', 'mode.bike': 'Bike 🚴', 'mode.run': 'Run 🏃', 'mode.tip': 'Cyclist or runner (ghost and pacemaker follow)', night: 'Night', fish: 'Fisheye', music: 'Music ♪', 'music.tip': 'Background music in a loop; Shift-click picks another file', 'cam.chase': 'Camera: behind bike', 'cam.drone': 'Camera: drone', speed: 'Speed',
     's.grade': 'Gradient', 's.speed': 'Speed', 's.power': 'Power', 's.alt': 'Altitude',
-    info: 'Colosseum, Rome · 3 × 3 km area · Buildings, roads, green spaces © OpenStreetMap contributors (ODbL)',
+    info: 'Colosseum, Rome · 5.8 × 3 km area · Buildings, roads, green spaces © OpenStreetMap contributors (ODbL)',
     live: 'Live ergometer', 'live.pause': 'Pause ❚❚', 'live.go': 'Resume ▶', 'live.paused': 'Paused', 'live.nodata': 'no data from the ergometer', 'live.noconn': 'ergometer not connected', 'live.demo': 'Demo – no ergometer', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Ready – the race starts with your first pedal stroke', 'live.save': 'Save ⤓', 'live.nothing': 'Nothing recorded yet – the race starts with your first pedal stroke.',
     weight: 'Weight (rider + bike)', 's.cad': 'Cadence', 's.res': 'Resistance', 's.lap': 'Lap', 's.ghost': 'Last Round', 's.dist': 'Distance', 's.kcal': 'Energy', rpm: 'rpm', lap: 'Lap', 'lap.last': 'last lap',
     'where.col': 'Around the Colosseum', timelapse: 'Time-lapse',
@@ -141,7 +141,7 @@ const I18N = {
     rot: 'Volo circolare', lab: 'Etichette', 'ride.play': 'Giro in bici ▶', 'ride.pause': 'Giro in bici ❚❚', 'ride.again': 'Giro in bici ↻',
     route: 'Percorso', 'mode.bike': 'Bici 🚴', 'mode.run': 'Corsa 🏃', 'mode.tip': 'Ciclista o corridore (fantasma e pacemaker seguono)', night: 'Notte', fish: 'Fisheye', music: 'Musica ♪', 'music.tip': 'Musica di sottofondo in loop; Maiusc-clic sceglie un altro file', 'cam.chase': 'Camera: dietro la bici', 'cam.drone': 'Camera: drone', speed: 'Velocità',
     's.grade': 'Pendenza', 's.speed': 'Velocità', 's.power': 'Potenza', 's.alt': 'Altitudine',
-    info: 'Colosseo, Roma · Area di 3 × 3 km · Edifici, strade, aree verdi © Collaboratori di OpenStreetMap (ODbL)',
+    info: 'Colosseo, Roma · Area di 5,8 × 3 km · Edifici, strade, aree verdi © Collaboratori di OpenStreetMap (ODbL)',
     live: 'Ergometro live', 'live.pause': 'Pausa ❚❚', 'live.go': 'Riprendi ▶', 'live.paused': 'In pausa', 'live.nodata': 'nessun dato dall’ergometro', 'live.noconn': 'ergometro non collegato', 'live.demo': 'Demo – nessun ergometro', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Pronti – la gara parte con la prima pedalata', 'live.save': 'Salva ⤓', 'live.nothing': 'Ancora nessuna corsa registrata – la gara parte con la prima pedalata.',
     weight: 'Peso (ciclista + bici)', 's.cad': 'Cadenza', 's.res': 'Resistenza', 's.lap': 'Giro', 's.ghost': 'Last Round', 's.dist': 'Distanza', 's.kcal': 'Energia', rpm: 'giri/min', lap: 'Giro', 'lap.last': 'ultimo giro',
     'where.col': 'Intorno al Colosseo', timelapse: 'Accelerazione',
@@ -156,7 +156,7 @@ const I18N = {
     rot: 'Survol', lab: 'Étiquettes', 'ride.play': 'Balade à vélo ▶', 'ride.pause': 'Balade à vélo ❚❚', 'ride.again': 'Balade à vélo ↻',
     route: 'Itinéraire', 'mode.bike': 'Vélo 🚴', 'mode.run': 'Course 🏃', 'mode.tip': 'Cycliste ou coureur (fantôme et pacemaker suivent)', night: 'Nuit', fish: 'Fisheye', music: 'Musique ♪', 'music.tip': 'Musique de fond en boucle ; Maj-clic choisit un autre fichier', 'cam.chase': 'Caméra : derrière le vélo', 'cam.drone': 'Caméra : drone', speed: 'Vitesse',
     's.grade': 'Pente', 's.speed': 'Vitesse', 's.power': 'Puissance', 's.alt': 'Altitude',
-    info: 'Colisée, Rome · Zone de 3 × 3 km · Bâtiments, routes, espaces verts © Contributeurs d’OpenStreetMap (ODbL)',
+    info: 'Colisée, Rome · Zone de 5,8 × 3 km · Bâtiments, routes, espaces verts © Contributeurs d’OpenStreetMap (ODbL)',
     live: 'Ergomètre en direct', 'live.pause': 'Pause ❚❚', 'live.go': 'Reprendre ▶', 'live.paused': 'En pause', 'live.nodata': 'aucune donnée de l’ergomètre', 'live.noconn': 'ergomètre non connecté', 'live.demo': 'Démo – pas d’ergomètre', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Prêt – la course démarre au premier coup de pédale', 'live.save': 'Enregistrer ⤓', 'live.nothing': 'Rien d’enregistré pour l’instant – la course démarre au premier coup de pédale.',
     weight: 'Poids (cycliste + vélo)', 's.cad': 'Cadence', 's.res': 'Résistance', 's.lap': 'Tour', 's.ghost': 'Last Round', 's.dist': 'Distance', 's.kcal': 'Énergie', rpm: 'tr/min', lap: 'Tour', 'lap.last': 'dernier tour',
     'where.col': 'Autour du Colisée', timelapse: 'Accéléré',
@@ -234,7 +234,7 @@ renderer.shadowMap.autoUpdate = false;
 const SUN_DIR = sun.position.clone().normalize();
 const L_F = SUN_DIR.clone().negate(), L_R = new THREE.Vector3().crossVectors(L_F, new THREE.Vector3(0, 1, 0)).normalize(), L_U = new THREE.Vector3().crossVectors(L_R, L_F);
 const SHADOW = {
-  overview: { size: Math.min(8192, renderer.capabilities.maxTextureSize), half: 1600, dist: 2200, depth: 2200, normalBias: 0.5 },
+  overview: { size: Math.min(8192, renderer.capabilities.maxTextureSize), half: 3000, dist: 2200, depth: 2200, normalBias: 0.5 },
   ride: { size: 4096, half: 220, dist: 900, depth: 450, normalBias: 0.08 },
 };
 let shadowMode = null;
@@ -252,7 +252,7 @@ function setShadow(mode, center = new THREE.Vector3()) {
   sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
   renderer.shadowMap.needsUpdate = true;
 }
-setShadow('overview');
+setShadow('overview', new THREE.Vector3(S.terrain.cx, 0, 0));   // the area runs west to the Vatican: the shadow map is centred on it
 
 // ---------- textures ----------
 function tex(w, h, draw) {
@@ -397,14 +397,14 @@ const P3 = (x, y, h) => [x, h, -y];
 const TR = S.terrain, TN = TR.n;
 const HD = new Int16Array(Uint8Array.from(atob(TR.dm), c => c.charCodeAt(0)).buffer);
 function asl(x, y) {
-  const fx = THREE.MathUtils.clamp((x + TR.half) / TR.step, 0, TN - 1.001), fy = THREE.MathUtils.clamp((y + TR.half) / TR.step, 0, TN - 1.001);
+  const fx = THREE.MathUtils.clamp((x - TR.cx + TR.half) / TR.step, 0, TN - 1.001), fy = THREE.MathUtils.clamp((y + TR.half) / TR.step, 0, TN - 1.001);
   const j = Math.floor(fx), i = Math.floor(fy), a = fx - j, b = fy - i, at = (ii, jj) => HD[ii * TN + jj] / 10;
   return (at(i, j) * (1 - a) + at(i, j + 1) * a) * (1 - b) + (at(i + 1, j) * (1 - a) + at(i + 1, j + 1) * a) * b;
 }
 let HEDGE = 0; for (let q = 0; q < TN; q++) HEDGE += (HD[q] + HD[(TN - 1) * TN + q] + HD[q * TN] + HD[q * TN + TN - 1]) / 40 / TN;
 const BASE = asl(0, 0);
 const gh = (x, y) => {                                           // render height; fades to the edge level at the border
-  const w = THREE.MathUtils.smoothstep(Math.max(Math.abs(x), Math.abs(y)), TR.half - 150, TR.half - 10);
+  const w = THREE.MathUtils.smoothstep(Math.max(Math.abs(x - TR.cx), Math.abs(y)), TR.half - 150, TR.half - 10);
   return asl(x, y) * (1 - w) + HEDGE * w - BASE;
 };
 
@@ -470,7 +470,11 @@ for (const b of S.buildings) {
   const cx = outer.reduce((s, p) => s + p.x, 0) / outer.length, cy = outer.reduce((s, p) => s + p.y, 0) / outer.length;
   const [vx, vd] = vitLocal(cx, cy);
   if (Math.abs(vx) < 60 && vd > -40 && vd < 100) continue;      // replaced by the detailed Vittoriano model
-  if (b.n === 'Arco di Costantino' || b.n === 'Pantheon') continue;   // replaced by the detailed models
+  if (['Arco di Costantino', 'Pantheon', 'Basilica di San Pietro', 'Cupola di San Pietro', 'Castel Sant’Angelo'].includes(b.n)) continue;   // replaced by the detailed models
+  { // St Peter's piazza (ellipse around the obelisk, along the dome axis): the colonnades are modelled there, OSM buildings are dropped
+    const a = Math.atan2(9.4, 321.3), dx = cx + 2895.5, dy = cy - 1331.5, u = dx * Math.cos(a) + dy * Math.sin(a), v = -dx * Math.sin(a) + dy * Math.cos(a);
+    if ((u / 200) ** 2 + (v / 135) ** 2 < 1) continue;
+  }
   const pv = b.n === 'Palazzo Venezia', T = kind => G[kind].at(cx, cy);
   const k = pv ? C('#c9b48e') : parseColor(b.c, '#d9a066').multiplyScalar(0.94 + rnd() * 0.1);
   const hc = gh(cx, cy), hb = Math.min(...outer.map(p => gh(p.x, p.y)));
@@ -506,10 +510,10 @@ G.win.add(MAT.win); G.shop.add(MAT.shop); G.stone.add(MAT.stone); G.mono.add(MAT
 
 // ---------- ground, green areas, trees ----------
 const LAND = document.createElement('canvas'); LAND.width = LAND.height = 4096;
-const lg = LAND.getContext('2d'), LX = x => (x + TR.half) / (2 * TR.half) * 4096, LY = y => (TR.half - y) / (2 * TR.half) * 4096;
+const lg = LAND.getContext('2d'), LX = x => (x - TR.cx + TR.half) / (2 * TR.half) * 4096, LY = y => (TR.half - y) / (2 * TR.half) * 4096;
 lg.fillStyle = '#cfc4aa'; lg.fillRect(0, 0, 4096, 4096); speckle(lg, 4096, 4096, 60000, 0.05);
 {
-  const tg = new THREE.PlaneGeometry(2 * TR.half, 2 * TR.half, TN - 1, TN - 1).rotateX(-Math.PI / 2), pos = tg.attributes.position;
+  const tg = new THREE.PlaneGeometry(2 * TR.half, 2 * TR.half, TN - 1, TN - 1).rotateX(-Math.PI / 2).translate(TR.cx, 0, 0), pos = tg.attributes.position;
   for (let i = 0; i < pos.count; i++) pos.setY(i, gh(pos.getX(i), -pos.getZ(i)));
   tg.computeVertexNormals();
   const landTex = new THREE.CanvasTexture(LAND); landTex.colorSpace = THREE.SRGBColorSpace; landTex.anisotropy = ANISO;
@@ -517,7 +521,7 @@ lg.fillStyle = '#cfc4aa'; lg.fillRect(0, 0, 4096, 4096); speckle(lg, 4096, 4096,
   terrain.receiveShadow = true; scene.add(terrain);
   window.__landTex = landTex;
   const outer = new THREE.Shape([[-9000, -9000], [9000, -9000], [9000, 9000], [-9000, 9000]].map(([x, y]) => new THREE.Vector2(x, y)));
-  outer.holes.push(new THREE.Path([[-TR.half, -TR.half], [-TR.half, TR.half], [TR.half, TR.half], [TR.half, -TR.half]].map(([x, y]) => new THREE.Vector2(x, y))));
+  outer.holes.push(new THREE.Path([[TR.cx - TR.half, -TR.half], [TR.cx - TR.half, TR.half], [TR.cx + TR.half, TR.half], [TR.cx + TR.half, -TR.half]].map(([x, y]) => new THREE.Vector2(x, y))));
   const far = new THREE.Mesh(new THREE.ShapeGeometry(outer).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xcfc4aa }));
   far.position.y = HEDGE - BASE; far.receiveShadow = true; scene.add(far);
 }
@@ -556,10 +560,10 @@ for (const a of S.areas) {
     const A = all[i], B = all[j], D = all[l];
     const area = Math.abs((B.x - A.x) * (D.y - A.y) - (D.x - A.x) * (B.y - A.y)) / 2;
     let n = area * st.d; n = Math.floor(n) + (rnd() < n % 1 ? 1 : 0);
-    for (let q = 0; q < n && trees.length < 30000; q++) {
+    for (let q = 0; q < n && trees.length < 60000; q++) {
       let r1 = rnd(), r2 = rnd(); if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
       const x = A.x + r1 * (B.x - A.x) + r2 * (D.x - A.x), y = A.y + r1 * (B.y - A.y) + r2 * (D.y - A.y);
-      if (Math.abs(x) < 1080 && Math.abs(y) < 1080 && !inCol(x, y) && !onRoad(x, y)) trees.push([x, y]);
+      if (x > -4250 && x < 1450 && Math.abs(y) < 1450 && !inCol(x, y) && !onRoad(x, y)) trees.push([x, y]);
     }
   }
 }
@@ -587,6 +591,13 @@ for (const a of S.areas) {
 
 // ---------- roads ----------
 const roadGeo = new Tiled();
+// bridges (OSM bridge=*): within the Tiber's channel the deck lies 3 m above the water surface, elsewhere the terrain
+const RIV_PTS = (S.rivers || []).filter(r => r.lv).flatMap(r => { const a = []; for (let i = 0; i < r.p.length; i += 2) a.push([r.p[i], r.p[i + 1], r.lv[i / 2] - BASE + 0.15, r.w / 2 + 12]); return a; });
+function deckAt(x, y) {
+  let best = null, bd = Infinity;
+  for (const [px, py, lv, rw] of RIV_PTS) { const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = [lv, rw]; } }
+  return best && bd < best[1] ? best[0] + 3 : gh(x, y);
+}
 const ROAD = [C('#625f5a'), C('#c2b59a')];
 for (const r of S.roads) {
   const hw = r.w / 2, lift = r.s ? 0.36 : 0.3, k = ROAD[r.s], q = [];
@@ -595,7 +606,7 @@ for (const r of S.roads) {
     for (let s = 0; s < n; s++) q.push([x0 + (x1 - x0) * s / n, y0 + (y1 - y0) * s / n, s === 0]);
   }
   q.push([r.p[r.p.length - 2], r.p[r.p.length - 1], true]);
-  const H = (x, y) => P3(x, y, gh(x, y) + lift);
+  const H = (x, y) => P3(x, y, (r.br ? deckAt(x, y) : gh(x, y)) + lift);
   for (let i = 0; i < q.length - 1; i++) {
     const [x0, y0, corner] = q[i], [x1, y1] = q[i + 1];
     const L = Math.hypot(x1 - x0, y1 - y0); if (L < 0.01) continue;
@@ -609,6 +620,37 @@ for (const r of S.roads) {
   }
 }
 roadGeo.add(MAT.road, false);
+
+// ---------- the Tiber: flowing water along the OSM centre line; the surface and the channel come from terrain.py (rivers) ----------
+let riverFlow = 1;                                                 // +1: the pattern moves towards increasing distance along the river
+const riverTex = tex(256, 256, (g, w, h) => {
+  let sd = 7; const rr = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  g.fillStyle = '#2f7fb3'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 260; i++) {
+    g.strokeStyle = `rgba(205,236,255,${0.08 + rr() * 0.25})`; g.lineWidth = 1 + rr() * 3;
+    const x = rr() * w, y = rr() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 30 + rr() * 60, y + (rr() - 0.5) * 6); g.stroke();
+  }
+});
+riverTex.wrapS = riverTex.wrapT = THREE.RepeatWrapping;
+{
+  const RIVER = new THREE.MeshStandardMaterial({ map: riverTex, roughness: 0.15, metalness: 0.05, transparent: true, opacity: 0.9, side: THREE.DoubleSide, emissive: 0x0a2a44, emissiveIntensity: 0.4 });
+  for (const r of S.rivers || []) {
+    const pts = []; for (let i = 0; i < r.p.length; i += 2) pts.push([r.p[i], r.p[i + 1]]);
+    if (pts.length < 2 || !r.lv) continue;
+    riverFlow = r.lv.at(-1) < r.lv[0] ? 1 : -1;                    // downhill along the way
+    const g = new Geo(), WHITE = C('#ffffff');
+    let acc = 0;
+    for (let i = 0; i < pts.length; i++) {
+      if (i > 0) acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      if (i === pts.length - 1) break;
+      const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L * r.w / 2, ny = (b[0] - a[0]) / L * r.w / 2;
+      const la = r.lv[i] - BASE + 0.15, lb = r.lv[i + 1] - BASE + 0.15, u0 = acc / 30, u1 = (acc + L) / 30;
+      g.quad(P3(a[0] + nx, a[1] + ny, la), P3(b[0] + nx, b[1] + ny, lb), P3(b[0] - nx, b[1] - ny, lb), P3(a[0] - nx, a[1] - ny, la),
+             [u0, 0], [u1, 0], [u1, 1], [u0, 1], WHITE);
+    }
+    scene.add(g.mesh(RIVER, false));
+  }
+}
 
 // ---------- Colosseum (procedural, local axes: u = major axis, v = minor axis) ----------
 const colosseum = new THREE.Group();
@@ -989,7 +1031,7 @@ waterTex.repeat.set(0.12, 0.12);
   LM.coffer = mat(t, { roughness: 0.7, emissive: 0xfff0dc, emissiveMap: t, emissiveIntensity: 0 });
 }
 LM.brick.emissive = new THREE.Color(0xffc890); LM.brick.emissiveMap = LM.brick.map; LM.brick.emissiveIntensity = 0;   // floodlit at night
-function waterStep(dt) { waterTex.offset.x += dt * 0.004; waterTex.offset.y += dt * 0.006; fallTex.offset.y += dt * 1.4; }
+function waterStep(dt) { waterTex.offset.x += dt * 0.004; waterTex.offset.y += dt * 0.006; fallTex.offset.y += dt * 1.4; riverTex.offset.x -= dt * 0.05 * riverFlow; }
 const KEEP_OUT = [], inLandmark = (x, y) => KEEP_OUT.some(f => f(x, y));
 // local frame like the Vittoriano: x along the facade, z towards the back, the front faces -z
 const lframe = (O, rot) => (x, y) => { const dx = x - O.x, dy = y - O.y, c = Math.cos(rot), s = Math.sin(rot); return [dx * c + dy * s, dx * s - dy * c]; };
@@ -1398,6 +1440,116 @@ const TRAV = C('#e6dcc6'), TRAV2 = C('#d4c8ae'), STAT_W = C('#f3eee4'), DARKW = 
   scene.add(g);
   const toL = lframe(TRV, TRV.rot);
   KEEP_OUT.push((x, y) => { const [lx, lz] = toL(x, y); return Math.abs(lx) < 30 && lz > -24 && lz < 2; });
+}
+
+// ---------- Petersdom and Castel Sant'Angelo (procedural; frames from the OSM footprints) ----------
+// St Peter's: local origin at the dome (OSM cupola). The axis dome → obelisk (the piazza's centre line) is the front, −z
+// towards the piazza, +z to the apse; local x across the church. The site falls away towards the piazza (up to 28 m), so
+// every part reaches down to the ground under its own footprint. Facade 115 m wide with eight giant columns, nave and
+// transept (157 m), apse, drum with sixteen coupled columns, lead dome to the lantern and the cross at 137 m (OSM 136.5).
+// Bernini's colonnades: two rows of columns on an ellipse around the obelisk (25 m, Vatican obelisk), each column on the
+// ground beneath it, an entablature on top, the walkway roofed between the rows, statues on the outer row; two fountains.
+// Castel Sant'Angelo: square base on the ground with four bastions, drum of 64 m diameter, terrace, the bronze angel.
+{
+  const SP = { x: -3216.8, y: 1322.1, a: Math.atan2(9.4, 321.3) }, OB = { x: -2895.5, y: 1331.5 };
+  const sa = Math.sin(SP.a), ca = Math.cos(SP.a), th = Math.atan2(-ca, sa), y0 = gh(SP.x, SP.y);
+  const toW = (lx, lz) => [SP.x + lx * sa - lz * ca, SP.y - (lx * ca + lz * sa)];          // local → data coords
+  const toL = (x, y) => { const dx = x - SP.x, dy = y - SP.y; return [dx * sa - dy * ca, -dy * sa - dx * ca]; };
+  const gl = (lx, lz) => { const [x, y] = toW(lx, lz); return gh(x, y) - y0; };              // ground under a local point, relative to the origin
+  const gmin = (x0, x1, z0, z1) => { let m = Infinity; for (let i = 0; i <= 10; i++) for (let j = 0; j <= 16; j++) m = Math.min(m, gl(x0 + (x1 - x0) * i / 10, z0 + (z1 - z0) * j / 16)); return m - 0.8; };
+  const EC = toL(OB.x, OB.y);                                                                   // obelisk in local coords
+  const g = new THREE.Group(); g.position.set(SP.x, y0, -SP.y); g.rotation.y = th;
+  const PS = new Geo(), PD = new Geo(), PG = new Geo();
+  const TV = C('#ece4d2'), TV2 = C('#ddd2b8'), TVD = C('#c9bb9c'), DOME = C('#9ea3a6');
+  // facade (Maderno): 115 m wide on its own footing, eight giant columns, attic with thirteen statues, central loggia, pediment
+  box(PS, -57.5, 57.5, gmin(-57.5, 57.5, -137, -128), 38, -137, -128, TV);
+  box(PS, -50, 50, 38, 44, -137, -129, TV2);
+  box(PS, -13, 13, gmin(-13, 13, -141, -137), 26, -141, -137, TV2);   // benediction loggia
+  box(PS, -12, 12, 26, 29, -141.5, -136.5, TVD);
+  for (const x of [-42, -32, -22, -11, 11, 22, 32, 42]) cyl(PS, x, -138.6, gl(x, -138.6) - 1, 38, 1.05, 0.95, TV, 14);
+  for (let i = -6; i <= 6; i++) box(PS, i * 8 - 0.9, i * 8 + 0.9, 44, 48.5, -131, -128.6, TV2);
+  for (let i = 0; i < 5; i++) box(PS, -21 + i * 10.5, -21 + i * 10.5 + 0.8, 44, 45, -138, -137, TVD);
+  const pedW = 26;
+  for (let i = 0; i <= 8; i++) { const x = -pedW + i * 2 * pedW / 8, h = (pedW - Math.abs(x)) / pedW * 6; box(PS, x - 1.2, x + 1.2, 38 + h, 39 + h, -138.5, -136.5, TVD); }
+  // nave, transept, apse: each on its own footing
+  box(PS, -29, 29, gmin(-29, 29, -128, -12), 34, -128, -12, TV);
+  box(PS, -79, 79, gmin(-79, 79, -12, 12), 38, -12, 12, TV);
+  box(PS, -29, 29, gmin(-29, 29, 12, 52), 34, 12, 52, TV);
+  lathe(PS, 0, 52, [[29, gmin(-29, 29, 52, 81)], [29, 34]], TV, 24, 3, 0, Math.PI);
+  for (const z of [-80, -60, -40, -20, 20, 40]) box(PS, -29.8, -28.6, gl(-29, z) - 0.5, 34, z, z + 2.6, TVD);   // pilaster strips
+  // dome: drum with sixteen coupled columns, lead dome to the lantern, cross
+  lathe(PS, 0, 0, [[31, 40], [31.5, 42], [31, 62]], TV2, 48, 3);
+  for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * Math.PI; cyl(PS, Math.cos(a) * 31.6, Math.sin(a) * 31.6, 42, 60, 0.9, 0.9, TV, 6); }
+  const dprof = [];
+  for (let i = 0; i <= 26; i++) { const t = i / 26; dprof.push([31 * Math.sqrt(Math.max(0, 1 - t * t)) * 0.97, 62 + t * 52]); }
+  lathe(PD, 0, 0, dprof, DOME, 48, 3);
+  lathe(PS, 0, 0, [[7.5, 114], [7.5, 120], [5.8, 126]], TV, 24, 3);
+  lathe(PS, 0, 0, [[5.8, 126], [5.2, 127.5], [0.01, 128.5]], DOME, 24, 3);
+  box(PS, -0.25, 0.25, 128.5, 137, -0.25, 0.25, C('#8a7a5a'));
+  box(PS, -2.4, 2.4, 132, 132.6, -0.25, 0.25, C('#8a7a5a'));
+  // Bernini's colonnades: the ellipse around the obelisk sampled every 4.2 m; the arms in front of the facade are kept
+  const ring = [];
+  for (let i = 0; i < 1440; i++) { const f = i / 1440 * 2 * Math.PI; ring.push([122 * Math.sin(f), EC[1] + 185 * Math.cos(f)]); }
+  const idx = []; let arc = 0, next = 0, prev = ring[0];
+  for (let i = 0; i < ring.length; i++) {
+    const [x, z] = ring[i]; arc += Math.hypot(x - prev[0], z - prev[1]); prev = [x, z];
+    if (arc >= next) { if (z < -140 && Math.abs(x) >= 4) idx.push(i); next = arc + 4.2; }
+  }
+  const row = sc => idx.map(i => [ring[i][0] * sc, EC[1] + (ring[i][1] - EC[1]) * sc]);
+  const PLV = gl(EC[0], EC[1]);                                                                 // the piazza's level (flattened in terrain.py)
+  const outer = row(1.0), inner = row(0.94), walk = { y0: PLV + 12, y1: PLV + 13.2 };
+  const beam = (A, B, w, y0, y1) => {                                                              // horizontal beam between two points of a row
+    const dx = B[0] - A[0], dz = B[1] - A[1], L = Math.hypot(dx, dz) || 1, nx = -dz / L * w / 2, nz = dx / L * w / 2;
+    const q = [[A[0] + nx, A[1] + nz], [B[0] + nx, B[1] + nz], [B[0] - nx, B[1] - nz], [A[0] - nx, A[1] - nz]];
+    for (let i = 0; i < 4; i++) { const [px, pz] = q[i], [rx, rz] = q[(i + 1) % 4]; PS.quad([px, y0, pz], [rx, y0, rz], [rx, y1, rz], [px, y1, pz], Z, Z, Z, Z, TV2); }
+    PS.quad([q[0][0], y1, q[0][1]], [q[1][0], y1, q[1][1]], [q[2][0], y1, q[2][1]], [q[3][0], y1, q[3][1]], Z, Z, Z, Z, TV2);
+  };
+  for (const r of [outer, inner]) {
+    for (let k = 0; k < r.length; k++) {
+      const [x, z] = r[k]; cyl(PS, x, z, gl(x, z) - 1, walk.y0, 0.55, 0.5, TV, 8);       // column on the ground beneath it
+      if (k + 1 < r.length) beam(r[k], r[k + 1], 1.2, walk.y0, walk.y1);                  // entablature
+      if (r === outer && k % 2 === 0) box(PS, x - 0.7, x + 0.7, walk.y1, walk.y1 + 3, z - 0.7, z + 0.7, TV2);   // statues
+    }
+  }
+  for (let k = 0; k + 1 < outer.length; k++) {                                              // walkway roof: a plate between the rows, top and underside
+    const a = outer[k], b = outer[k + 1], c = inner[k + 1], d = inner[k];
+    for (const y of [walk.y1, walk.y0 - 0.2]) PS.quad([a[0], y, a[1]], [b[0], y, b[1]], [c[0], y, c[1]], [d[0], y, d[1]], Z, Z, Z, Z, TVD);
+  }
+  // obelisk on the axis, two fountains on the piazza
+  const oy = gh(OB.x, OB.y) - y0;
+  box(PG, EC[0] - 2.2, EC[0] + 2.2, oy, oy + 1.4, EC[1] - 2.2, EC[1] + 2.2, TV2);
+  cyl(PG, EC[0], EC[1], oy + 1.4, oy + 25.5, 1.4, 0.98, C('#b8604a'), 12);
+  cyl(PG, EC[0], EC[1], oy + 25.5, oy + 27.5, 0.98, 0.04, C('#b8604a'), 4);
+  for (const sx of [-78, 78]) {
+    const fz = -230, fy = gl(sx, fz);
+    cyl(PS, sx, fz, fy - 1, fy + 1.2, 9, 9, TV2, 24);
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(7.6, 32).rotateX(-Math.PI / 2), LM.water); pool.position.set(sx, fy + 1.0, fz); g.add(pool);
+    cyl(PS, sx, fz, fy + 1.2, fy + 4.5, 1.4, 0.9, TV, 12);
+  }
+  g.add(PS.mesh(LM.stone), PD.mesh(LM.lead), PG.mesh(LM.granite));
+  scene.add(g);
+  KEEP_OUT.push((x, y) => { const [lx, lz] = toL(x, y); return (Math.abs(lx) < 90 && lz > -142 && lz < 86) || ((lx / 128) ** 2 + ((lz - EC[1]) / 190) ** 2 < 1); });
+  // Castel Sant'Angelo: its own frame at the outline's centre
+  const CA = { x: -2136.6, y: 1415.2, a: -0.796 }, cy0 = gh(CA.x, CA.y);
+  const cg = new THREE.Group(); cg.position.set(CA.x, cy0, -CA.y); cg.rotation.y = CA.a;
+  const cWorld = (lx, lz) => [CA.x + lx * Math.cos(CA.a) + lz * Math.sin(CA.a), CA.y + lx * Math.sin(CA.a) - lz * Math.cos(CA.a)];
+  const cgl = (lx, lz) => { const [x, y] = cWorld(lx, lz); return gh(x, y) - cy0; };
+  const cgmin = (x0, x1, z0, z1) => { let m = Infinity; for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++) m = Math.min(m, cgl(x0 + (x1 - x0) * i / 10, z0 + (z1 - z0) * j / 10)); return m - 0.8; };
+  const CB = new Geo(), CS = new Geo(), CM = new Geo();
+  box(CB, -42, 42, cgmin(-42, 42, -42, 42), 20, -42, 42, C('#cdb9a0'));
+  for (const sx of [-42, 42]) for (const sz of [-42, 42]) cyl(CB, sx, sz, cgmin(sx - 14, sx + 14, sz - 14, sz + 14), 26, 14, 14, C('#c6b08f'), 5);
+  lathe(CB, 0, 0, [[32, 20], [32, 48], [31, 49], [31, 50]], C('#c8ad8a'), 48, 3);
+  for (let i = 0; i < 4; i++) lathe(CS, 0, 0, [[32.4, 20 + i * 7], [32.4, 21 + i * 7]], C('#e2d4b8'), 48, 3);
+  lathe(CB, 0, 0, [[30, 50], [30, 51.5]], C('#e2d4b8'), 48, 3);
+  lathe(CB, 0, 0, [[9.5, 50], [9.5, 58], [6.5, 58], [6.5, 62]], C('#c8ad8a'), 32, 3);
+  cyl(CM, 0, 0, 62, 66, 1.4, 1.1, C('#7d6a3c'), 10);                                       // angel: body, head, wings, sword
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.7, 12, 10), new THREE.MeshStandardMaterial({ color: 0x7d6a3c, metalness: 0.5, roughness: 0.5 }));
+  head.position.set(0, 67, 0); cg.add(head);
+  for (const sx of [-1, 1]) { const wing = new Geo(); slab(wing, sx * 0.8, 61.5, sx * 3.6, 66.5, 0.45, -0.3, 0.3, C('#7d6a3c')); cg.add(wing.mesh(MAT.flat)); }
+  cyl(CM, 0, 0, 66, 72, 0.12, 0.02, C('#7d6a3c'), 4);
+  cg.add(CB.mesh(LM.brick), CS.mesh(LM.stone), CM.mesh(MAT.flat));
+  scene.add(cg);
+  KEEP_OUT.push((x, y) => { const lx = (x - CA.x) * Math.cos(CA.a) + (y - CA.y) * Math.sin(CA.a), lz = (x - CA.x) * Math.sin(CA.a) - (y - CA.y) * Math.cos(CA.a); return Math.hypot(lx, lz) < 52; });
 }
 
 // ---------- bike ride: Piazza Venezia -> Circo Massimo -> around the Colosseum -> Via dei Fori Imperiali -> back ----------
@@ -2287,7 +2439,7 @@ function startRide() {
   hud.style.display = ''; document.getElementById('stats').style.display = ''; document.getElementById('ride').classList.add('on'); setT(document.getElementById('ride'), 'ride.pause');
 }
 function stopRide(done = false) {
-  ride.on = false; controls.enabled = true; routeLine.getObjectByName('overview').visible = true; setShadow('overview'); camera.fov = 35; camera.near = 3; camera.far = 9000; scene.fog.near = 2200; scene.fog.far = 6500; camera.updateProjectionMatrix(); controls.target.copy(bike.position); controls.update();
+  ride.on = false; controls.enabled = true; routeLine.getObjectByName('overview').visible = true; setShadow('overview', new THREE.Vector3(S.terrain.cx, 0, 0)); camera.fov = 35; camera.near = 3; camera.far = 9000; scene.fog.near = 2200; scene.fog.far = 6500; camera.updateProjectionMatrix(); controls.target.copy(bike.position); controls.update();
   document.getElementById('ride').classList.remove('on'); setT(document.getElementById('ride'), done ? 'ride.again' : 'ride.play');
 }
 // runner or cyclist: the rider, the last-round ghost and the pacemaker switch together; the choice is saved (?run forces it)
@@ -2562,7 +2714,7 @@ const LABELS = [
   ['Palatin', 41.88905, 12.48740, 50], ['Tempel der Venus und Roma', 41.89085, 12.48895, 30], ['Circus Maximus', 41.88610, 12.48510, 20],
   ['Vittoriano', 41.89440, 12.48300, 88], ['Palazzo Venezia', 41.89625, 12.48170, 48], ['Colle Oppio / Domus Aurea', 41.89290, 12.49560, 30], ['San Clemente', 41.88940, 12.49760, 35],
   ['Kaiserforen', 41.89430, 12.48700, 30], ['Celio', 41.88570, 12.49380, 30],
-  ['Pantheon', 41.89861, 12.47687, 50], ['Trevi-Brunnen', 41.90089, 12.48331, 32], ['Stazione Termini', 41.90100, 12.50160, 35], ['Santa Maria Maggiore', 41.89760, 12.49850, 80], ['Piazza della Repubblica', 41.90270, 12.49660, 30],
+  ['Pantheon', 41.89861, 12.47687, 50], ['Trevi-Brunnen', 41.90089, 12.48331, 32], ['Petersdom', 41.90216, 12.45395, 140], ['Engelsburg', 41.90300, 12.46646, 58], ['Stazione Termini', 41.90100, 12.50160, 35], ['Santa Maria Maggiore', 41.89760, 12.49850, 80], ['Piazza della Repubblica', 41.90270, 12.49660, 30],
 ].map(([name, lat, lon, h]) => {
   const [x, y] = ll(lat, lon), el = document.createElement('div');
   if (I18N.de['l.' + name]) setT(el, 'l.' + name); else el.textContent = name; document.getElementById('labels').appendChild(el);
@@ -2654,7 +2806,7 @@ for (const l of LABELS) if (!['Kolosseum', 'Konstantinsbogen'].includes(l.name))
   if (I18N.de['l.' + l.name]) setT(o, 'l.' + l.name); else o.textContent = l.name;
   placeSel.appendChild(o);
 }
-Object.assign(VIEWS, { Pantheon: [210, 70, 170, -1291, 940, 16], 'Trevi-Brunnen': [340.6, 70, 60, -756, 1184, 10] });   // closer, from the piazza in front
+Object.assign(VIEWS, { Pantheon: [210, 70, 170, -1291, 940, 16], 'Trevi-Brunnen': [340.6, 70, 60, -756, 1184, 10], Petersdom: [270, 68, 330, -3216.8, 1322.1, 30], Engelsburg: [200, 66, 220, -2136.6, 1415.2, 20] });   // closer, from the piazza in front
 // flights (click navigation, view presets): a straight flight when it is clear of buildings, otherwise up above the roofs,
 // across and down. Camera positions are three.js coords (x, height, −north), so the data point is (x, −z) at height y.
 const blockedAt = p => camBlocked(p.x, -p.z, p.y);
@@ -2826,7 +2978,7 @@ function winStep(dt) {
         const t = d / len, nx = -(y1 - y0) / len, ny = (x1 - x0) / len, off = r.w / 2 + 1.2;
         const x = x0 + (x1 - x0) * t + nx * off * side, y = y0 + (y1 - y0) * t + ny * off * side;
         const [vx, vd] = vitLocal(x, y);
-        if (Math.abs(x) < TR.half - 20 && Math.abs(y) < TR.half - 20 && !inCol(x, y) && !(Math.abs(vx) < 62 && vd > -42 && vd < 120) && !onRoad(x, y) && !inLandmark(x, y)) L.push([x, y, -nx * side, -ny * side]);
+        if (Math.abs(x - TR.cx) < TR.half - 20 && Math.abs(y) < TR.half - 20 && !inCol(x, y) && !(Math.abs(vx) < 62 && vd > -42 && vd < 120) && !onRoad(x, y) && !inLandmark(x, y)) L.push([x, y, -nx * side, -ny * side]);
         side = -side;
       }
       acc = (acc + len) % 32;
