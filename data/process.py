@@ -2,7 +2,7 @@
 import json, math, hashlib
 
 LAT0, LON0 = 41.8902, 12.4922          # approx. Colosseum centre (refined below)
-BOX = (-4300, -1500, 1500, 1500)       # x0, y0, x1, y1 in metres: from the Vatican colonnade (west) to Termini and Piazza della Repubblica (east)
+BOX = (-4300, -1500, 1500, 2520)       # x0, y0, x1, y1 in metres: from the Vatican colonnade (west) to Termini and Piazza della Repubblica (east), north to Porta del Popolo
 def inbox(x, y): return BOX[0] < x < BOX[2] and BOX[1] < y < BOX[3]
 KX = 111320 * math.cos(math.radians(LAT0))
 KY = 110574
@@ -89,6 +89,24 @@ def in_colosseum(x, y):
     u = x * math.cos(angle) + y * math.sin(angle); v = -x * math.sin(angle) + y * math.cos(angle)
     return (u / 96) ** 2 + (v / 80) ** 2 < 1
 
+# Piazza del Popolo is one paved oval, which the page draws itself: the mapped footways across it are cut where they run
+# inside it (a = towards the Pincio, b = towards the gate, from the obelisk)
+def in_oval(x, y):
+    a = (x + 1329.9) * 0.95 + (y - 2252.9) * 0.312; b = -(x + 1329.9) * 0.312 + (y - 2252.9) * 0.95
+    return (a / 74) ** 2 + (b / 88) ** 2 < 1
+def outside_oval(ls):
+    runs = [[]]
+    for p in ls:
+        if in_oval(*p): runs.append([])
+        else: runs[-1].append(p)
+    return [r for r in runs if len(r) > 1]
+
+# the Spanish Steps: OSM area (tourism=attraction, area:highway=steps). The page models the stairs itself, so the highway
+# ways lying on this outline and any building standing in it are left out.
+STAIRS = next((e for e in els if e.get('tags', {}).get('name') == 'Scalinata della Trinità dei Monti' and e.get('tags', {}).get('tourism') == 'attraction'), None)
+stair_ring = polys_of(STAIRS)[0][0] if STAIRS and polys_of(STAIRS) else None
+def on_stairs(ll): return stair_ring is not None and sum(pip(q, stair_ring) for q in ll) * 2 > len(ll)
+
 buildings, roads, areas = [], [], []
 for e in els:
     t = e.get('tags', {})
@@ -96,7 +114,7 @@ for e in els:
         if e['id'] == 1834818: continue
         b = t['building']
         for outer, holes in polys_of(e):
-            if not inside(outer): continue
+            if not inside(outer) or on_stairs(outer[:-1]): continue
             o = loc(outer)
             mx = sum(o[0::2]) / (len(o) / 2); my = sum(o[1::2]) / (len(o) / 2)
             if in_colosseum(mx, my): continue
@@ -136,10 +154,11 @@ for e in els:
              'track': 3}.get(hw)
         if not w or t.get('area') == 'yes' or t.get('tunnel') == 'yes' or t.get('layer', '0').startswith('-'): continue
         ls = [proj(p) for p in g]
-        if not any(inbox(x, y) for x, y in ls): continue
-        roads.append({'p': [v for x, y in ls for v in (round(x, 1), round(y, 1))], 'w': w,
-                      's': 1 if hw in ('footway', 'path', 'steps', 'pedestrian', 'cycleway', 'track') else 0,
-                      'br': 1 if t.get('bridge') not in (None, 'no') else 0})
+        if not any(inbox(x, y) for x, y in ls) or on_stairs([(p['lat'], p['lon']) for p in g]): continue
+        soft = 1 if hw in ('footway', 'path', 'steps', 'pedestrian', 'cycleway', 'track') else 0
+        for run in (outside_oval(ls) if soft else [ls]):
+            roads.append({'p': [v for x, y in run for v in (round(x, 1), round(y, 1))], 'w': w, 's': soft,
+                          'br': 1 if t.get('bridge') not in (None, 'no') else 0})
     else:
         green = t.get('leisure') in ('park', 'garden', 'pitch') or t.get('landuse') in ('grass', 'forest', 'meadow', 'recreation_ground')
         arch = t.get('historic') == 'archaeological_site'

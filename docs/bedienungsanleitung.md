@@ -168,7 +168,7 @@ Solange keine Verbindung besteht, zeigt ein rotes Band über der Statuszeile den
 - Sternenhimmel mit Mond
 - beleuchtete Fenster und Schaufenster; einzelne Fenster gehen nach und nach an und aus
 - Straßenlaternen mit Lichtkegeln
-- angestrahltes Kolosseum, Vittoriano, Pantheon und Trevi-Brunnen
+- angestrahltes Kolosseum, Vittoriano, Pantheon, Trevi-Brunnen, Spanische Treppe mit Trinità dei Monti und Piazza del Popolo
 
 Die Radfahrt funktioniert im Nachtmodus wie am Tag. Ein Scheinwerfer an der Kamera leuchtet dabei den Radfahrer und den Löwen an.
 

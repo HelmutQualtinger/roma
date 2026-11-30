@@ -57,6 +57,8 @@ def path(a, b):
 COL = 'Piazza del Colosseo'
 # the big loop: Piazza Venezia -> Castel Sant'Angelo -> St Peter's -> Tiber island -> Colosseum -> Trevi -> Piazza Venezia.
 # Waypoints without a street snap to the nearest node of the car network (path cost prefers asphalt)
+# The extra waypoints on footways keep the leg on the (partly pedestrian) Via della Conciliazione: with the map reaching further north
+# the car streets through Prati would otherwise be cheaper
 # start/finish at the west end of the Vittoriano's front. From Trevi the last leg runs along Via Nazionale, once round the
 # fountain on Piazza della Repubblica (counterclockwise, as the traffic goes), along Viale Luigi Einaudi and across Piazza dei
 # Cinquecento in front of Termini, down Via Cavour and up Via dei Fori
@@ -68,7 +70,8 @@ COL = 'Piazza del Colosseo'
 # Piazza di Trevi in front of the basin to Via del Lavatore (pedestrian streets, so these waypoints may snap to footways)
 WP = [(-834, 575), (-1147, 1084, 'Via in Aquiro'), (-1310, 1150, 'Via della Maddalena', False), (-1293, 1050, 'Via del Pantheon', False), (-1284, 990, 'Piazza della Rotonda', False),
       (-1300, 973, 'Piazza della Rotonda', False), (-1345, 959, "Salita de' Crescenzi"),
-      (-2120, 1340), (-2600, 1342, 'Via della Conciliazione'), (-2877, 1332, None, False),
+      (-2120, 1340), (-2071, 1358, None, False), (-2103, 1350, None, False), (-2153, 1346.7, None, False), (-2234.6, 1337.7, None, False),
+      (-2297.9, 1334.4, None, False), (-2383.4, 1345.5, None, False), (-2517.5, 1344.3, None, False), (-2600, 1342, 'Via della Conciliazione'), (-2877, 1332, None, False),
       (-2943, 1228, None, False), (-1100, 40), (86, -123, COL), (155, 0, COL), (141, 51, COL),
       (-800, 1133, 'Via delle Muratte', False), (-770, 1153, 'Piazza di Trevi', False), (-760, 1158, 'Piazza di Trevi', False), (-748, 1162, 'Piazza di Trevi', False), (-737, 1165, 'Piazza di Trevi', False), (-735, 1167, 'Piazza di Trevi', False), (-705, 1170, 'Via del Lavatore', False),
       (-150, 920, 'Via Nazionale'), (150, 1200, 'Via Nazionale'),

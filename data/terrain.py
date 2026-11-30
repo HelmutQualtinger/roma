@@ -69,7 +69,7 @@ for el in osm['elements']:
     t = el.get('tags', {}); w = WID.get(t.get('highway'))
     if el['type'] != 'way' or not w or t.get('area') == 'yes' or t.get('tunnel') == 'yes' or t.get('layer', '0').startswith('-'): continue
     xy = [((g['lon'] - LON0) * KX, (g['lat'] - LAT0) * KY) for g in el['geometry']]
-    if not any(-4300 < x < 1500 and -1500 < y < 1500 for x, y in xy): continue   # the OSM box (process.py BOX)
+    if not any(-4300 < x < 1500 and -1500 < y < 2520 for x, y in xy): continue   # the OSM box (process.py BOX)
     prev = pid(el['nodes'][0], xy[0])
     for k in range(1, len(xy)):
         (x0, y0), (x1, y1) = xy[k - 1], xy[k]; m = max(1, int(math.hypot(x1 - x0, y1 - y0) / 8))
@@ -96,6 +96,30 @@ for (x, y, _, w), hr in zip(P, h):
 wmax *= np.clip((e - 1.3) / 0.3, 0, 1)                 # keep the Colosseum platform level
 H = np.where(wsum > 0, H * (1 - wmax) + acc / np.maximum(wsum, 1e-9) * wmax, H)
 
+# Spanish Steps: SRTM smears the slope (9 m over the flights instead of 29 m). Local frame as in roma3d.html: u along the
+# axis from the Barcaccia up to the church, v across. The piazza at the foot is level, the ground under the flights stays below
+# the steps (profile in steps, shifted 8 m = one grid cell uphill), the piazza at the top lies 29 m above the foot.
+su = (X + 840.9) * math.cos(math.atan2(38.8, 79.7)) + (Y - 1710.5) * math.sin(math.atan2(38.8, 79.7))
+sv = -(X + 840.9) * math.sin(math.atan2(38.8, 79.7)) + (Y - 1710.5) * math.cos(math.atan2(38.8, 79.7))
+foot = float(np.median(H[(su > -25) & (su < 5) & (np.abs(sv) < 20)]))
+rise = np.interp(su - 8, [10, 33, 36, 43, 49, 50, 62, 74, 79, 90], [0, 40, 40, 52, 52, 76, 76, 100, 100, 135]) * 29 / 135
+tgt = np.where(su < 89, foot + rise - np.where(su > 10, 0.6, 0), foot + 29)
+d = np.hypot(np.maximum(np.maximum(-35 - su, 0) / 25, np.maximum(su - 175, 0) / 60), np.maximum(np.abs(sv) - 40, 0) / 35)
+d = np.clip(d, 0, 1); ws = 1 - d * d * (3 - 2 * d)
+H = H * (1 - ws) + tgt * ws
+print('spanish steps foot', round(foot, 1))
+# Piazza del Popolo and the Pincio (frame as in the page: a towards the Pincio, b towards the gate): the piazza with the
+# churches and the gate is level; behind the fountain of Roma the Pincio rises in terraces under the model's platforms
+pa = (X + 1329.9) * math.cos(math.atan2(0.312, 0.95)) + (Y - 2252.9) * math.sin(math.atan2(0.312, 0.95))
+pb = -(X + 1329.9) * math.sin(math.atan2(0.312, 0.95)) + (Y - 2252.9) * math.cos(math.atan2(0.312, 0.95))
+lvl = float(np.median(H[(np.abs(pa) < 60) & (np.abs(pb) < 55)]))
+def fade(d, r): d = np.clip(d / r, 0, 1); return 1 - d * d * (3 - 2 * d)
+w1 = fade(np.hypot(np.maximum(np.maximum(-100 - pa, pa - 74), 0), np.maximum(np.maximum(-135 - pb, pb - 125), 0)), 30)
+H = H * (1 - w1) + lvl * w1
+tgt = lvl + np.interp(pa, [76, 86, 92, 104, 108, 114, 118, 132, 138], [0, 0, 3.9, 3.9, 10.1, 10.1, 16.5, 16.5, 25])
+w2 = np.where(pa > 76, fade(np.maximum(pa - 150, 0), 50) * fade(np.maximum(np.abs(pb) - 18, 0), 35), 0)
+H = H * (1 - w2) + tgt * w2
+print('piazza del popolo', round(lvl, 1))
 # St Peter's: a level piazza in the colonnade ellipse around the obelisk (axis from the dome, 185 × 122 m), blended out over
 # ~28 m, so the colonnade stands on one level. Its level is the median ground inside the ellipse.
 OBX, OBY, VA = -2895.5, 1331.5, math.atan2(9.4, 321.3)

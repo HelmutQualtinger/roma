@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://helmutqualtinger.github.io/roma/">
 <meta property="og:title" content="Kolosseum 3D – Rom in Three.js">
-<meta property="og:description" content="5,8 × 3 km Rom rund um das Kolosseum bis zum Petersdom: prozedurales Kolosseum und Vittoriano, Radfahrt mit Steigung, Leistung und Höhe, Nachtmodus. DE · EN · IT · FR.">
+<meta property="og:description" content="5,8 × 4 km Rom rund um das Kolosseum bis zum Petersdom: prozedurales Kolosseum und Vittoriano, Radfahrt mit Steigung, Leistung und Höhe, Nachtmodus. DE · EN · IT · FR.">
 <meta property="og:image" content="https://helmutqualtinger.github.io/roma/docs/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -112,7 +112,7 @@
   <canvas id="prof" width="236" height="64"></canvas>
   <canvas id="mini" width="236" height="120"></canvas>
 </div>
-<div id="info" data-i18n="info">Kolosseum, Rom · Ausschnitt 5,8 × 3 km · Gebäude, Straßen, Grünflächen © OpenStreetMap-Mitwirkende (ODbL)</div>
+<div id="info" data-i18n="info">Kolosseum, Rom · Ausschnitt 5,8 × 4 km · Gebäude, Straßen, Grünflächen © OpenStreetMap-Mitwirkende (ODbL)</div>
 
 <script>
 // ---------- UI languages ----------
@@ -124,12 +124,12 @@ const I18N = {
     rot: 'Rundflug', lab: 'Beschriftung', 'ride.play': 'Radfahrt ▶', 'ride.pause': 'Radfahrt ❚❚', 'ride.again': 'Radfahrt ↻',
     route: 'Route', 'mode.bike': 'Rad 🚴', 'mode.run': 'Laufen 🏃', 'mode.tip': 'Radfahrer oder Läufer (Geist und Pacemaker wechseln mit)', night: 'Nacht', fish: 'Fischauge', tour: 'Tour ▶', 'tour.stop': 'Tour ■', 'mob.ui': 'Menü ein/aus', 'mob.stats': 'Werte ein/aus', 'mob.map': 'Karte ein/aus', music: 'Musik ♪', 'music.tip': 'Hintergrundmusik in Schleife; Shift-Klick wählt eine andere Datei', 'cam.chase': 'Kamera: hinter Rad', 'cam.drone': 'Kamera: Drohne', speed: 'Tempo',
     's.grade': 'Steigung', 's.speed': 'Geschwindigkeit', 's.power': 'Leistung', 's.alt': 'Höhe',
-    info: 'Kolosseum, Rom · Ausschnitt 5,8 × 3 km · Gebäude, Straßen, Grünflächen © OpenStreetMap-Mitwirkende (ODbL)',
+    info: 'Kolosseum, Rom · Ausschnitt 5,8 × 4 km · Gebäude, Straßen, Grünflächen © OpenStreetMap-Mitwirkende (ODbL)',
     live: 'Live-Ergometer', 'live.pause': 'Pause ❚❚', 'live.go': 'Weiter ▶', 'live.paused': 'Pause', 'live.nodata': 'keine Daten vom Ergometer', 'live.noconn': 'Ergometer nicht verbunden', 'live.noserver': 'Ergometer-Server nicht erreichbar', 'live.demo': 'Demo – kein Ergometer', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Bereit – das Rennen startet mit dem ersten Tritt', 'live.save': 'Speichern ⤓', 'live.nothing': 'Noch keine Fahrt aufgezeichnet – das Rennen startet mit dem ersten Tritt.',
     weight: 'Gewicht (Fahrer + Rad)', 's.cad': 'Trittfrequenz', 's.res': 'Widerstand', 's.lap': 'Runde', 's.ghost': 'Last Round', 's.dist': 'Strecke', 's.kcal': 'Energie', rpm: 'U/min', lap: 'Runde', 'lap.last': 'letzte Runde',
     'where.col': 'Rund um das Kolosseum', timelapse: 'Zeitraffer',
     'l.Kolosseum': 'Kolosseum', 'l.Konstantinsbogen': 'Konstantinsbogen', 'l.Forum Romanum': 'Forum Romanum', 'l.Palatin': 'Palatin',
-    'l.Tempel der Venus und Roma': 'Tempel der Venus und Roma', 'l.Circus Maximus': 'Circus Maximus', 'l.Kaiserforen': 'Kaiserforen', 'l.Celio': 'Celio', 'l.Trevi-Brunnen': 'Trevi-Brunnen', 'l.Balkon des Palazzo Venezia': 'Balkon des Palazzo Venezia', 'l.Pantheon': 'Pantheon',
+    'l.Tempel der Venus und Roma': 'Tempel der Venus und Roma', 'l.Circus Maximus': 'Circus Maximus', 'l.Kaiserforen': 'Kaiserforen', 'l.Celio': 'Celio', 'l.Trevi-Brunnen': 'Trevi-Brunnen', 'l.Balkon des Palazzo Venezia': 'Balkon des Palazzo Venezia', 'l.Spanische Treppe': 'Spanische Treppe', 'l.Pantheon': 'Pantheon',
     // runner mode: tr() prefers key + '.run' (no word of a bike while running)
     'ride.play.run': 'Lauf ▶', 'ride.pause.run': 'Lauf ❚❚', 'ride.again.run': 'Lauf ↻', 'cam.chase.run': 'Kamera: hinter Läufer', 'weight.run': 'Gewicht (Läufer)', 's.cad.run': 'Schrittfrequenz', 'rpm.run': 'Schritte/min', 'live.ready.run': 'Bereit – das Rennen startet mit dem ersten Schritt', 'live.nothing.run': 'Noch nichts aufgezeichnet – das Rennen startet mit dem ersten Schritt.', 'mode.tip.run': 'Läufer (Geist und Pacemaker laufen mit); Klick wechselt den Modus',
   },
@@ -139,12 +139,12 @@ const I18N = {
     rot: 'Orbit', lab: 'Labels', 'ride.play': 'Bike ride ▶', 'ride.pause': 'Bike ride ❚❚', 'ride.again': 'Bike ride ↻',
     route: 'Route', 'mode.bike': 'Bike 🚴', 'mode.run': 'Run 🏃', 'mode.tip': 'Cyclist or runner (ghost and pacemaker follow)', night: 'Night', fish: 'Fisheye', tour: 'Tour ▶', 'tour.stop': 'Tour ■', 'mob.ui': 'Show/hide the menu', 'mob.stats': 'Show/hide the metrics', 'mob.map': 'Show/hide the map', music: 'Music ♪', 'music.tip': 'Background music in a loop; Shift-click picks another file', 'cam.chase': 'Camera: behind bike', 'cam.drone': 'Camera: drone', speed: 'Speed',
     's.grade': 'Gradient', 's.speed': 'Speed', 's.power': 'Power', 's.alt': 'Altitude',
-    info: 'Colosseum, Rome · 5.8 × 3 km area · Buildings, roads, green spaces © OpenStreetMap contributors (ODbL)',
+    info: 'Colosseum, Rome · 5.8 × 4 km area · Buildings, roads, green spaces © OpenStreetMap contributors (ODbL)',
     live: 'Live ergometer', 'live.pause': 'Pause ❚❚', 'live.go': 'Resume ▶', 'live.paused': 'Paused', 'live.nodata': 'no data from the ergometer', 'live.noconn': 'ergometer not connected', 'live.noserver': 'ergometer server not reachable', 'live.demo': 'Demo – no ergometer', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Ready – the race starts with your first pedal stroke', 'live.save': 'Save ⤓', 'live.nothing': 'Nothing recorded yet – the race starts with your first pedal stroke.',
     weight: 'Weight (rider + bike)', 's.cad': 'Cadence', 's.res': 'Resistance', 's.lap': 'Lap', 's.ghost': 'Last Round', 's.dist': 'Distance', 's.kcal': 'Energy', rpm: 'rpm', lap: 'Lap', 'lap.last': 'last lap',
     'where.col': 'Around the Colosseum', timelapse: 'Time-lapse',
     'l.Kolosseum': 'Colosseum', 'l.Konstantinsbogen': 'Arch of Constantine', 'l.Forum Romanum': 'Roman Forum', 'l.Palatin': 'Palatine Hill',
-    'l.Tempel der Venus und Roma': 'Temple of Venus and Roma', 'l.Circus Maximus': 'Circus Maximus', 'l.Kaiserforen': 'Imperial Fora', 'l.Celio': 'Caelian Hill', 'l.Trevi-Brunnen': 'Trevi Fountain', 'l.Balkon des Palazzo Venezia': 'Balcony of Palazzo Venezia', 'l.Pantheon': 'Pantheon',
+    'l.Tempel der Venus und Roma': 'Temple of Venus and Roma', 'l.Circus Maximus': 'Circus Maximus', 'l.Kaiserforen': 'Imperial Fora', 'l.Celio': 'Caelian Hill', 'l.Trevi-Brunnen': 'Trevi Fountain', 'l.Balkon des Palazzo Venezia': 'Balcony of Palazzo Venezia', 'l.Spanische Treppe': 'Spanish Steps', 'l.Pantheon': 'Pantheon',
     // runner mode: tr() prefers key + '.run' (no word of a bike while running)
     'ride.play.run': 'Run ▶', 'ride.pause.run': 'Run ❚❚', 'ride.again.run': 'Run ↻', 'cam.chase.run': 'Camera: behind runner', 'weight.run': 'Weight (runner)', 's.cad.run': 'Step rate', 'rpm.run': 'steps/min', 'live.ready.run': 'Ready – the race starts with your first step', 'live.nothing.run': 'Nothing recorded yet – the race starts with your first step.', 'mode.tip.run': 'Runner (ghost and pacemaker run too); click to switch mode',
   },
@@ -154,12 +154,12 @@ const I18N = {
     rot: 'Volo circolare', lab: 'Etichette', 'ride.play': 'Giro in bici ▶', 'ride.pause': 'Giro in bici ❚❚', 'ride.again': 'Giro in bici ↻',
     route: 'Percorso', 'mode.bike': 'Bici 🚴', 'mode.run': 'Corsa 🏃', 'mode.tip': 'Ciclista o corridore (fantasma e pacemaker seguono)', night: 'Notte', fish: 'Fisheye', tour: 'Tour ▶', 'tour.stop': 'Tour ■', 'mob.ui': 'Mostra/nascondi il menu', 'mob.stats': 'Mostra/nascondi i valori', 'mob.map': 'Mostra/nascondi la mappa', music: 'Musica ♪', 'music.tip': 'Musica di sottofondo in loop; Maiusc-clic sceglie un altro file', 'cam.chase': 'Camera: dietro la bici', 'cam.drone': 'Camera: drone', speed: 'Velocità',
     's.grade': 'Pendenza', 's.speed': 'Velocità', 's.power': 'Potenza', 's.alt': 'Altitudine',
-    info: 'Colosseo, Roma · Area di 5,8 × 3 km · Edifici, strade, aree verdi © Collaboratori di OpenStreetMap (ODbL)',
+    info: 'Colosseo, Roma · Area di 5,8 × 4 km · Edifici, strade, aree verdi © Collaboratori di OpenStreetMap (ODbL)',
     live: 'Ergometro live', 'live.pause': 'Pausa ❚❚', 'live.go': 'Riprendi ▶', 'live.paused': 'In pausa', 'live.nodata': 'nessun dato dall’ergometro', 'live.noconn': 'ergometro non collegato', 'live.noserver': 'server dell’ergometro non raggiungibile', 'live.demo': 'Demo – nessun ergometro', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Pronti – la gara parte con la prima pedalata', 'live.save': 'Salva ⤓', 'live.nothing': 'Ancora nessuna corsa registrata – la gara parte con la prima pedalata.',
     weight: 'Peso (ciclista + bici)', 's.cad': 'Cadenza', 's.res': 'Resistenza', 's.lap': 'Giro', 's.ghost': 'Last Round', 's.dist': 'Distanza', 's.kcal': 'Energia', rpm: 'giri/min', lap: 'Giro', 'lap.last': 'ultimo giro',
     'where.col': 'Intorno al Colosseo', timelapse: 'Accelerazione',
     'l.Kolosseum': 'Colosseo', 'l.Konstantinsbogen': 'Arco di Costantino', 'l.Forum Romanum': 'Foro Romano', 'l.Palatin': 'Palatino',
-    'l.Tempel der Venus und Roma': 'Tempio di Venere e Roma', 'l.Circus Maximus': 'Circo Massimo', 'l.Kaiserforen': 'Fori Imperiali', 'l.Celio': 'Celio', 'l.Trevi-Brunnen': 'Fontana di Trevi', 'l.Balkon des Palazzo Venezia': 'Balcone di Palazzo Venezia', 'l.Pantheon': 'Pantheon',
+    'l.Tempel der Venus und Roma': 'Tempio di Venere e Roma', 'l.Circus Maximus': 'Circo Massimo', 'l.Kaiserforen': 'Fori Imperiali', 'l.Celio': 'Celio', 'l.Trevi-Brunnen': 'Fontana di Trevi', 'l.Balkon des Palazzo Venezia': 'Balcone di Palazzo Venezia', 'l.Spanische Treppe': 'Scalinata di Trinità dei Monti', 'l.Pantheon': 'Pantheon',
     // runner mode: tr() prefers key + '.run' (no word of a bike while running)
     'ride.play.run': 'Corsa ▶', 'ride.pause.run': 'Corsa ❚❚', 'ride.again.run': 'Corsa ↻', 'cam.chase.run': 'Camera: dietro il corridore', 'weight.run': 'Peso (corridore)', 's.cad.run': 'Frequenza dei passi', 'rpm.run': 'passi/min', 'live.ready.run': 'Pronti – la gara parte con il primo passo', 'live.nothing.run': 'Ancora nessuna corsa registrata – la gara parte con il primo passo.', 'mode.tip.run': 'Corridore (fantasma e pacemaker corrono anche loro); clic per cambiare modalità',
   },
@@ -169,12 +169,12 @@ const I18N = {
     rot: 'Survol', lab: 'Étiquettes', 'ride.play': 'Balade à vélo ▶', 'ride.pause': 'Balade à vélo ❚❚', 'ride.again': 'Balade à vélo ↻',
     route: 'Itinéraire', 'mode.bike': 'Vélo 🚴', 'mode.run': 'Course 🏃', 'mode.tip': 'Cycliste ou coureur (fantôme et pacemaker suivent)', night: 'Nuit', fish: 'Fisheye', tour: 'Tour ▶', 'tour.stop': 'Tour ■', 'mob.ui': 'Afficher/masquer le menu', 'mob.stats': 'Afficher/masquer les valeurs', 'mob.map': 'Afficher/masquer la carte', music: 'Musique ♪', 'music.tip': 'Musique de fond en boucle ; Maj-clic choisit un autre fichier', 'cam.chase': 'Caméra : derrière le vélo', 'cam.drone': 'Caméra : drone', speed: 'Vitesse',
     's.grade': 'Pente', 's.speed': 'Vitesse', 's.power': 'Puissance', 's.alt': 'Altitude',
-    info: 'Colisée, Rome · Zone de 5,8 × 3 km · Bâtiments, routes, espaces verts © Contributeurs d’OpenStreetMap (ODbL)',
+    info: 'Colisée, Rome · Zone de 5,8 × 4 km · Bâtiments, routes, espaces verts © Contributeurs d’OpenStreetMap (ODbL)',
     live: 'Ergomètre en direct', 'live.pause': 'Pause ❚❚', 'live.go': 'Reprendre ▶', 'live.paused': 'En pause', 'live.nodata': 'aucune donnée de l’ergomètre', 'live.noconn': 'ergomètre non connecté', 'live.noserver': 'serveur de l’ergomètre injoignable', 'live.demo': 'Démo – pas d’ergomètre', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Prêt – la course démarre au premier coup de pédale', 'live.save': 'Enregistrer ⤓', 'live.nothing': 'Rien d’enregistré pour l’instant – la course démarre au premier coup de pédale.',
     weight: 'Poids (cycliste + vélo)', 's.cad': 'Cadence', 's.res': 'Résistance', 's.lap': 'Tour', 's.ghost': 'Last Round', 's.dist': 'Distance', 's.kcal': 'Énergie', rpm: 'tr/min', lap: 'Tour', 'lap.last': 'dernier tour',
     'where.col': 'Autour du Colisée', timelapse: 'Accéléré',
     'l.Kolosseum': 'Colisée', 'l.Konstantinsbogen': 'Arc de Constantin', 'l.Forum Romanum': 'Forum romain', 'l.Palatin': 'Mont Palatin',
-    'l.Tempel der Venus und Roma': 'Temple de Vénus et de Rome', 'l.Circus Maximus': 'Cirque Maxime', 'l.Kaiserforen': 'Forums impériaux', 'l.Celio': 'Mont Cælius', 'l.Trevi-Brunnen': 'Fontaine de Trevi', 'l.Balkon des Palazzo Venezia': 'Balcon du palais de Venise', 'l.Pantheon': 'Panthéon',
+    'l.Tempel der Venus und Roma': 'Temple de Vénus et de Rome', 'l.Circus Maximus': 'Cirque Maxime', 'l.Kaiserforen': 'Forums impériaux', 'l.Celio': 'Mont Cælius', 'l.Trevi-Brunnen': 'Fontaine de Trevi', 'l.Balkon des Palazzo Venezia': 'Balcon du palais de Venise', 'l.Spanische Treppe': 'Escalier de la Trinité-des-Monts', 'l.Pantheon': 'Panthéon',
     // runner mode: tr() prefers key + '.run' (no word of a bike while running)
     'ride.play.run': 'Course ▶', 'ride.pause.run': 'Course ❚❚', 'ride.again.run': 'Course ↻', 'cam.chase.run': 'Caméra : derrière le coureur', 'weight.run': 'Poids (coureur)', 's.cad.run': 'Fréquence de pas', 'rpm.run': 'pas/min', 'live.ready.run': 'Prêt – la course démarre au premier pas', 'live.nothing.run': 'Rien d’enregistré pour l’instant – la course démarre au premier pas.', 'mode.tip.run': 'Coureur (fantôme et pacemaker courent aussi) ; clic pour changer de mode',
   },
@@ -508,11 +508,16 @@ for (const b of S.buildings) {
     if ((u / 118) ** 2 + (v / 134) ** 2 < 1 || (u < 0 && u > -200 && Math.abs(v) < 74)) continue;   // the oval with its colonnades, and the Piazza Retta
     if (Math.abs(u) < 260 && Math.abs(v) < 220 && SPF.hits(outer)) continue;                         // any OSM outline reaching into an arm
   }
+  // modelled further down: Trinità dei Monti, Piazza del Popolo's churches and gate, and the Pincio loggia (an unnamed outline)
+  if (['Chiesa di Trinità dei Monti', 'Basilica di Santa Maria del Popolo', 'Santa Maria in Montesanto', 'Chiesa di Santa Maria dei Miracoli', 'Porta del Popolo'].includes(b.n) || Math.hypot(cx + 1195.5, cy - 2295.5) < 9) continue;
   const pv = b.n === 'Palazzo Venezia', T = kind => G[kind].at(cx, cy);
   const k = pv ? C('#c9b48e') : parseColor(b.c, '#d9a066').multiplyScalar(0.94 + rnd() * 0.1);
   const hc = gh(cx, cy), hb = Math.min(...outer.map(p => gh(p.x, p.y)));
   // Passetto di Borgo: the covered walk on the Leonine wall, ~8 m; OSM has no height, so it stood 21 m tall behind the north colonnade
-  const zt = hc + (pv ? 27 : b.n === 'Palazzo Poli' ? 21.2 : b.n === 'Passetto di Borgo' ? 8 : Math.max(b.z, b.m + 1)), zb = b.m > 0 ? hc + b.m : hb - 2;
+  // Il Palazzetto stands against the Spanish Steps: its roof stays below the piazza at the top (29 m above the foot)
+  // the convent of Trinità dei Monti: three storeys above the piazza at the top, lower than the church's towers
+  const conv = Math.hypot(cx + 699.9, cy - 1800.7) < 8; if (conv) k.set('#e6ddc8');
+  const zt = conv ? gh(-845.4, 1708.3) + 43 : b.n === 'Il Palazzetto' ? gh(-845.4, 1708.3) + 24 : hc + (pv ? 27 : b.n === 'Palazzo Poli' ? 21.2 : b.n === 'Passetto di Borgo' ? 8 : Math.max(b.z, b.m + 1)), zb = b.m > 0 ? hc + b.m : hb - 2;
   bldAdd(outer, zb, pv ? hc + 40 : zt);
   // OSM outlines often share an outer wall (Palazzo Venezia and San Marco: 9 edges), so two facades lay in one plane and
   // flickered. Push each outline out by a few cm, more for taller buildings, with a small tie-break from its coordinates:
@@ -616,7 +621,10 @@ for (const a of S.areas) {
     for (let q = 0; q < n && trees.length < 60000; q++) {
       let r1 = rnd(), r2 = rnd(); if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
       const x = A.x + r1 * (B.x - A.x) + r2 * (D.x - A.x), y = A.y + r1 * (B.y - A.y) + r2 * (D.y - A.y);
-      if (x > -4250 && x < 1450 && Math.abs(y) < 1450 && !inCol(x, y) && !onRoad(x, y)) trees.push([x, y]);
+      const pa = (x + 1329.9) * 0.95 + (y - 2252.9) * 0.312, pb = -(x + 1329.9) * 0.312 + (y - 2252.9) * 0.95;   // not on Piazza del Popolo, the Pincio front,
+      const su = (x + 840.9) * 0.899 + (y - 1710.5) * 0.4376, sv = -(x + 840.9) * 0.4376 + (y - 1710.5) * 0.899;  // the Spanish Steps or in Trinità dei Monti
+      const modelled = (Math.abs(pa) < 80 && pb > -135 && pb < 105) || (pa >= 76 && pa < 146 && Math.abs(pb) < 18) || (su > 8 && su < 166 && sv > -30 && sv < 28);
+      if (x > -4250 && x < 1450 && y > -1450 && y < 2470 && !modelled && !inCol(x, y) && !onRoad(x, y)) trees.push([x, y]);
     }
   }
 }
@@ -1128,6 +1136,7 @@ scene.add(vit);
   scene.add(g);
 }
 
+const FIG = {};   // figure helpers of the Trevi Fountain, shared with later sections
 // ---------- Pantheon and Fontana di Trevi (procedural; frames from the OSM footprints, own random stream) ----------
 // shared: travertine with a night floodlight (LM.stone), animated water (LM.water, LM.fall; waterStep() scrolls them),
 // keep-out zones for the street lamps (inLandmark)
@@ -1366,6 +1375,7 @@ const TRAV = C('#e6dcc6'), TRAV2 = C('#d4c8ae'), STAT_W = C('#f3eee4'), DARKW = 
     chain(G, [[x, y + 0.92 * s, z], [x + 0.1 * s * side, y + 0.55 * s, z - 0.2 * s], [x + 0.35 * s * side, y + 0.3 * s, z + 0.1 * s], [x + 0.5 * s * side, y + 0.4 * s, z + 0.6 * s], [x + 0.4 * s * side, y + 0.8 * s, z + 0.9 * s]], 0.16 * s, 0.05 * s, k, 8);
     ell(G, x + 0.4 * s * side, y + 1.0 * s, z + 0.95 * s, 0.25 * s, 0.18 * s, 0.04 * s, k, 8);
   }
+  Object.assign(FIG, { limb, chain, statue, triton });
   // stratified travertine slab: jittered polygon outline, bevelled jittered top
   function rock(G, cx, yb, cz, w, h, d, k) {
     const n = 7, out = [], top = [];
@@ -1752,6 +1762,837 @@ const TRAV = C('#e6dcc6'), TRAV2 = C('#d4c8ae'), STAT_W = C('#f3eee4'), DARKW = 
   };
 }
 
+// ---------- Spanish Steps (Scalinata di Trinità dei Monti, Francesco De Sanctis, 1723–26) ----------
+// Local frame: u along the axis from the Barcaccia up to the church, v across (+v = left, seen from the piazza). Plan: the
+// OSM outline, the landing areas, the flight centre lines and the two retaining walls; the look after Wikimedia Commons
+// photos. 135 steps and 29 m of height (Wikipedia). Levels in steps: 40 first landing, 52 lower terrace, 76 middle terrace,
+// 100 upper landing, 135 Piazza della Trinità dei Monti. terrain.py shapes the hill below with the same frame.
+{
+  const O = [-840.9, 1710.5], A = Math.atan2(38.8, 79.7), ca = Math.cos(A), sa = Math.sin(A), RISE = 29 / 135;
+  const W = (u, v) => [O[0] + u * ca - v * sa, O[1] + u * sa + v * ca];
+  const zf = gh(...W(-5, 0)), base = zf - 1.5, L = k => zf + k * RISE;
+  const P = (u, v, z) => P3(...W(u, v), z);
+  const sg = new Geo(), iron = new Geo(), glass = new Geo();
+  const TREAD = C('#d9d0bd'), RISER = C('#8d8473'), NOSE = C('#efe8d8'), WHITE = C('#e9e2d1'), SHADE = C('#cfc5af'), OCHRE = C('#cf9a5c'), IRON = C('#1d1f20'), GLASS = C('#fff1c9');
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  // a polyline as a function of its arc length, 0…1
+  const curve = p => {
+    const len = [0]; for (let i = 1; i < p.length; i++) len.push(len[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+    const T = len[len.length - 1];
+    const f = t => { const d = THREE.MathUtils.clamp(t, 0, 1) * T; let i = 1; while (i < p.length - 1 && len[i] < d) i++; return lerp(p[i - 1], p[i], (d - len[i - 1]) / (len[i] - len[i - 1] || 1)); };
+    f.len = T; return f;
+  };
+  const flat = (ring, z, k) => {                                  // horizontal polygon
+    const pts = ring.map(([u, v]) => new THREE.Vector2(u, v));
+    for (const t of THREE.ShapeUtils.triangulateShape(pts, [])) { const [a, b, c] = t.map(i => ring[i]); sg.tri(P(...a, z), P(...b, z), P(...c, z), [a[0] / 3, a[1] / 3], [b[0] / 3, b[1] / 3], [c[0] / 3, c[1] / 3], k); }
+  };
+  const face = (a, b, za0, zb0, za1, zb1, k, g = sg) => {         // upright quad from point a to point b
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) / 3;
+    g.quad(P(...a, za0), P(...b, zb0), P(...b, zb1), P(...a, za1), [0, za0 / 3], [l, zb0 / 3], [l, zb1 / 3], [0, za1 / 3], k);
+  };
+  const skirt = (ring, z, k = SHADE) => ring.forEach((a, i) => face(a, ring[(i + 1) % ring.length], base, base, z, z, k));
+  const landing = (ring, k) => { flat(ring, L(k), TREAD); skirt(ring, L(k)); };
+  // a flight between four edges (Coons patch): bottom and top run from −v to +v, right (−v) and left (+v) from bottom to top
+  function flight(bottom, top, right, left, n, k0) {
+    const B = curve(bottom), T = curve(top), Rr = curve(right), Lf = curve(left), M = 20;
+    const at = (s, t) => [0, 1].map(i => (1 - t) * B(s)[i] + t * T(s)[i] + (1 - s) * Rr(t)[i] + s * Lf(t)[i]
+      - ((1 - s) * (1 - t) * B(0)[i] + s * (1 - t) * B(1)[i] + (1 - s) * t * T(0)[i] + s * t * T(1)[i]));
+    for (let q = 0; q < n; q++) {
+      const t0 = q / n, t1 = (q + 1) / n, z0 = L(k0 + q), z1 = L(k0 + q + 1);
+      for (let j = 0; j < M; j++) {
+        const a = at(j / M, t0), b = at((j + 1) / M, t0), c = at((j + 1) / M, t1), d = at(j / M, t1);
+        face(a, b, z0, z0, z1 - 0.045, z1 - 0.045, RISER);
+        face(a, b, z1 - 0.045, z1 - 0.045, z1, z1, NOSE);         // light nosing: the steps stay readable from afar
+        sg.quad(P(...a, z1), P(...b, z1), P(...c, z1), P(...d, z1), [a[0] / 3, a[1] / 3], [b[0] / 3, b[1] / 3], [c[0] / 3, c[1] / 3], [d[0] / 3, d[1] / 3], TREAD);
+      }
+      for (const s of [0, 1]) face(at(s, t0), at(s, t1), base, base, z1, z1, SHADE);
+    }
+  }
+  // a wall along a polyline, its top given at the ends (z0 → z1), with a coping
+  function parapet(line, z0, z1, w = 0.55, bottom = base) {
+    const c = curve(line), n = Math.max(2, Math.ceil(c.len / 1.5));
+    const pts = []; for (let i = 0; i <= n; i++) pts.push(c(i / n));
+    for (const p of line) pts.push(p);                              // keep the corners
+    const d = p => { let best = 0, bd = 1e9; for (let i = 0; i <= 200; i++) { const q = c(i / 200), e = Math.hypot(q[0] - p[0], q[1] - p[1]); if (e < bd) bd = e, best = i / 200; } return best; };
+    const S2 = pts.map(p => [d(p), p]).sort((a, b) => a[0] - b[0]);
+    for (let i = 0; i + 1 < S2.length; i++) {
+      const [ta, a] = S2[i], [tb, b] = S2[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.05) continue;
+      const za = z0 + (z1 - z0) * ta, zb = z0 + (z1 - z0) * tb;
+      for (const [hw, lo, hi, k] of [[w / 2, null, 0, WHITE], [w / 2 + 0.1, -0.02, 0.16, NOSE]]) {
+        const nx = -(b[1] - a[1]) / l * hw, ny = (b[0] - a[0]) / l * hw;
+        const q = [[a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny], [a[0] - nx, a[1] - ny]], qa = [za, zb, zb, za];
+        for (let e = 0; e < 4; e++) { const f = (e + 1) % 4; face(q[e], q[f], lo === null ? bottom : qa[e] + lo, lo === null ? bottom : qa[f] + lo, qa[e] + hi, qa[f] + hi, k); }
+        sg.quad(P(...q[0], za + hi), P(...q[1], zb + hi), P(...q[2], zb + hi), P(...q[3], za + hi), Z, Z, Z, Z, k);
+      }
+    }
+  }
+  const box = (u, v, du, dv, z0, z1, k, g = sg) => {              // block centred on (u, v), square to the axis
+    const q = [[u - du / 2, v - dv / 2], [u + du / 2, v - dv / 2], [u + du / 2, v + dv / 2], [u - du / 2, v + dv / 2]];
+    q.forEach((a, i) => face(a, q[(i + 1) % 4], z0, z0, z1, z1, k, g));
+    g.quad(P(...q[0], z1), P(...q[1], z1), P(...q[2], z1), P(...q[3], z1), Z, Z, Z, Z, k);
+  };
+  const turn = (g, u, v, prof, k, seg) => { const [x, y] = W(u, v); lathe(g, x, -y, prof, k, seg); };
+  // balustrade standing on level z along a polyline: plinth, turned balusters, rail, a pier at each end and every ~6 m
+  function balustrade(line, z) {
+    const c = curve(line), n = Math.max(1, Math.round(c.len / 6));
+    parapet(line, z + 0.06, z + 0.06, 0.42, z - 0.1);                // plinth only: the wall below stays visible
+    for (let d = 0.3; d < c.len; d += 0.42) { const [u, v] = c(d / c.len); turn(sg, u, v, [[0.07, z + 0.2], [0.06, z + 0.27], [0.14, z + 0.4], [0.09, z + 0.55], [0.05, z + 0.76], [0.08, z + 0.82]], WHITE, 6); }
+    for (let i = 0; i < line.length - 1; i++) {                    // rail
+      const a = line[i], b = line[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l * 0.24, ny = (b[0] - a[0]) / l * 0.24;
+      const q = [[a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny], [a[0] - nx, a[1] - ny]];
+      q.forEach((p, e) => face(p, q[(e + 1) % 4], z + 0.82, z + 0.82, z + 1.02, z + 1.02, NOSE));
+      sg.quad(P(...q[0], z + 1.02), P(...q[1], z + 1.02), P(...q[2], z + 1.02), P(...q[3], z + 1.02), Z, Z, Z, Z, NOSE);
+    }
+    for (let i = 0; i <= n; i++) { const [u, v] = c(i / n); box(u, v, 0.62, 0.62, z, z + 1.08, WHITE); box(u, v, 0.76, 0.76, z + 1.08, z + 1.2, NOSE); }
+  }
+  // retaining wall facing downhill: base, cornice, white pilasters with ochre panels, a stone tablet in the middle
+  function wall(line, z0, z1, bays) {
+    const c = curve(line), N = 90;
+    const band = (s0, s1, lo, hi, out, k) => {
+      const m = Math.max(1, Math.ceil((s1 - s0) * N));
+      let prev = null;
+      for (let i = 0; i <= m; i++) {
+        const s = s0 + (s1 - s0) * i / m, p = c(s), a = c(s - 0.004), b = c(s + 0.004), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        let nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; if (nx > 0) nx = -nx, ny = -ny;   // towards −u
+        const f = [p[0] + nx * out, p[1] + ny * out];
+        if (prev) { face(prev[0], f, lo, lo, hi, hi, k); sg.quad(P(...prev[0], hi), P(...f, hi), P(...p, hi), P(...prev[1], hi), Z, Z, Z, Z, k); sg.quad(P(...prev[0], lo), P(...f, lo), P(...p, lo), P(...prev[1], lo), Z, Z, Z, Z, k); }
+        if (i === 0 || i === m) face(p, f, lo, lo, hi, hi, k);
+        prev = [f, p];
+      }
+    };
+    band(0, 1, base, z1, 0.02, WHITE);
+    band(0, 1, z0, z0 + 0.7, 0.28, SHADE);
+    band(0, 1, z1 - 0.5, z1 - 0.25, 0.22, WHITE);
+    band(0, 1, z1 - 0.25, z1 + 0.06, 0.42, NOSE);
+    const [s0, s1] = bays.range, n = bays.n, w = (s1 - s0) / n, pw = 0.55 / c.len;
+    for (let i = 0; i <= n; i++) band(s0 + i * w - pw, s0 + i * w + pw, z0 + 0.7, z1 - 0.5, 0.2, WHITE);
+    for (let i = 0; i < n; i++) if (i !== (n - 1) / 2) band(s0 + i * w + pw * 2.2, s0 + (i + 1) * w - pw * 2.2, z0 + 1.15, z1 - 0.95, 0.07, OCHRE);
+  }
+  const tablets = [];
+  const tablet = (u, v, w, z0, z1) => {                            // inscription tablet (the lettering is only indicated)
+    const t = tex(512, 256, (g, tw, th) => {
+      g.fillStyle = '#e8e1d0'; g.fillRect(0, 0, tw, th); g.strokeStyle = '#b3a78e'; g.lineWidth = 10; g.strokeRect(10, 10, tw - 20, th - 20);
+      g.fillStyle = 'rgba(70,60,45,.7)';
+      for (let r = 0; r < 7; r++) for (let x = 40 + (r % 3) * 14; x < tw - 50 - (r % 3) * 14;) { const l = 5 + lrng() * 9; g.fillRect(x, 36 + r * 28, l, 14); x += l + (lrng() < 0.2 ? 14 : 4); }
+    });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, z1 - z0), new THREE.MeshLambertMaterial({ map: t, emissive: 0xfff0dc, emissiveMap: t, emissiveIntensity: 0 }));
+    tablets.push(m.material);
+    m.position.set(...P(u, v, (z0 + z1) / 2)); m.rotation.y = A - Math.PI / 2; scene.add(m);
+  };
+  const lamp = (u, v, z) => {                                      // cast-iron lamp post with a lantern
+    turn(iron, u, v, [[0.34, z], [0.3, z + 0.3], [0.14, z + 0.5], [0.17, z + 0.7], [0.08, z + 0.9], [0.055, z + 2.9], [0.12, z + 3.0], [0.05, z + 3.1]], IRON, 8);
+    turn(glass, u, v, [[0.14, z + 3.1], [0.3, z + 3.68]], GLASS, 6);
+    turn(iron, u, v, [[0.36, z + 3.68], [0.16, z + 3.9], [0.05, z + 3.98], [0.07, z + 4.08], [0.0, z + 4.18]], IRON, 8);
+  };
+  const cippus = (u, v) => {                                       // pedestal with a stone ball at the foot
+    box(u, v, 1.5, 1.5, base, zf + 0.5, SHADE); box(u, v, 1.1, 1.1, zf + 0.5, zf + 2.15, WHITE); box(u, v, 1.4, 1.4, zf + 2.15, zf + 2.4, NOSE);
+    turn(sg, u, v, [[0.55, zf + 2.4], [0.32, zf + 2.62], [0.18, zf + 2.85], [0.28, zf + 2.95]], WHITE, 12);
+    turn(sg, u, v, Array.from({ length: 9 }, (_, i) => { const b = -Math.PI / 2 + Math.PI * i / 8; return [0.52 * Math.cos(b), zf + 3.42 + 0.52 * Math.sin(b)]; }), WHITE, 16);
+  };
+
+  // ---- flight 1: the broad foot, 40 steps, and the first landing ----
+  const A0 = [[11.2, -9.8], [10.3, -8.3], [10.7, 0.9], [11.1, 8.2], [12.3, 10.4]];
+  const A1 = [[33.4, -11.1], [32.6, -9.7], [33.0, -6.6], [33.2, -4.0], [32.9, -0.1], [33.5, 2.8], [34.1, 5.9], [34.2, 8.6], [34.3, 8.8]];
+  const AR = [[11.2, -9.8], [14.6, -10.7], [33.4, -11.1]], AL = [[12.3, 10.4], [16.7, 11.2], [21.9, 9.7], [24.8, 9.0], [29.8, 8.2], [34.3, 8.8]];
+  flight(A0, A1, AR, AL, 40, 0);
+  flight([[12.3, 10.4], [12.6, 16.7]], [[16.7, 11.2], [16.0, 16.6]], [[12.3, 10.4], [16.7, 11.2]], [[12.6, 16.7], [16.0, 16.6]], 9, 0);   // side steps at the foot
+  const U1 = [[33.4, -11.1], [34.5, -7.3], [35.1, -3.8], [35.9, -1.5], [36.3, 1.4], [35.9, 4.1], [35.4, 6.5], [35.3, 8.6], [34.3, 8.8]];
+  landing([...A1, ...U1.slice(1, -1).reverse()], 40);
+  // ---- centre: 12 steps to the lower terrace in front of the first wall; sides: 36 steps round it to the middle terrace ----
+  const BT = [[40.8, -8.6], [41.6, -6.0], [43.1, -0.4], [43.1, 3.8], [42.0, 8.0]];
+  flight([[34.5, -7.3], [35.1, -3.8], [35.9, -1.5], [36.3, 1.4], [35.9, 4.1], [35.4, 6.5]], BT, [[34.5, -7.3], [40.8, -8.6]], [[35.4, 6.5], [42.0, 8.0]], 12, 40);
+  const CRo = [[33.4, -11.1], [36.4, -13.1], [39.9, -15.9], [44.2, -17.9], [49.5, -18.9], [50.0, -21.7]];
+  const CLo = [[34.3, 8.8], [37.0, 11.5], [41.0, 14.1], [45.8, 16.2], [52.9, 18.7]];
+  flight([[33.4, -11.1], [34.5, -7.3]], [[50.0, -21.7], [50.3, -16.2], [51.1, -12.8]], CRo, [[34.5, -7.3], [40.8, -8.6], [43.6, -10.5], [47.2, -12.2], [51.1, -12.8]], 36, 40);
+  flight([[35.4, 6.5], [35.3, 8.6], [34.3, 8.8]], [[52.2, 12.1], [51.5, 14.8], [52.9, 18.7]], [[35.4, 6.5], [42.0, 8.0], [44.5, 10.0], [48.3, 11.7], [52.2, 12.1]], CLo, 36, 40);
+  const WALL1 = [[51.1, -12.8], [47.2, -12.2], [48.2, -11.5], [49.2, -9.0], [49.3, -6.3], [50.0, -6.4], [49.5, -1.1], [50.6, 5.3], [49.5, 5.6], [49.9, 8.0], [49.7, 9.7], [48.3, 11.7], [52.2, 12.1]];
+  landing([...BT, [44.5, 10.0], ...WALL1.slice(1, -1).reverse(), [43.6, -10.5]], 52);
+  // ---- middle terrace (76), upper centre flight (24 steps) and upper landing (100) ----
+  const FB = [[63.5, -11.9], [61.6, -9.1], [61.1, -6.3], [61.3, -2.1], [61.4, 0.4], [61.9, 5.7], [62.8, 7.6], [66.1, 11.8]];
+  const FT = [[72.8, -8.9], [74.2, -5.1], [73.8, -3.2], [74.0, 0.2], [74.3, 4.3], [74.7, 5.9], [75.3, 8.1]];
+  const ER = [[50.0, -21.7], [56.5, -21.3], [56.2, -19.0], [58.5, -18.3], [60.5, -17.3], [62.4, -15.1], [63.5, -11.9]];
+  const EL = [[52.9, 18.7], [52.7, 20.6], [61.7, 19.8], [61.2, 17.4], [63.2, 17.3], [64.9, 16.0], [65.9, 14.3], [66.1, 11.8]];
+  landing([...WALL1.slice(1, -1).reverse(), [51.1, -12.8], [50.3, -16.2], ...ER, ...FB.slice(1, -1), ...EL.slice().reverse(), [51.5, 14.8], [52.2, 12.1]], 76);
+  flight(FB, FT, [[63.5, -11.9], [72.8, -8.9]], [[66.1, 11.8], [70.3, 9.7], [73.3, 8.4], [75.3, 8.1]], 24, 76);
+  landing([...FT, [76.9, 11.0], [82.0, 9.0], [80.5, 4.2], [79.3, -4.6], [79.5, -7.0]], 100);
+  // ---- the two curved top flights (35 steps) and the piazza in front of the church ----
+  const HLo = [[76.9, 11.0], [80.6, 16.5], [84.9, 20.9], [90.0, 25.0]], HRo = [[72.8, -8.9], [75.8, -16.9], [78.1, -20.7], [81.4, -24.6], [86.4, -27.6]];
+  flight([[82.0, 9.0], [76.9, 11.0]], [[90.1, 19.4], [90.0, 25.0]], [[82.0, 9.0], [84.1, 13.0], [86.9, 16.5], [90.1, 19.4]], HLo, 35, 100);
+  flight([[72.8, -8.9], [79.5, -7.0]], [[86.4, -27.6], [86.6, -22.2]], HRo, [[79.5, -7.0], [80.4, -12.5], [82.3, -17.0], [86.6, -22.2]], 35, 100);
+  const WALL2 = [[86.6, -22.2], [82.3, -17.0], [80.4, -12.5], [79.5, -7.0], [79.3, -4.6], [80.5, 4.2], [82.0, 9.0], [84.1, 13.0], [86.9, 16.5], [90.1, 19.4]];
+  const top = [...WALL2, [90.0, 25.0], [92.5, 24.0], [93.5, 8.0], [93.5, -8.0], [92.0, -24.0], [86.4, -27.6]];
+  flat(top, L(135) + 0.62, TREAD); skirt(top, L(135) + 0.62);        // above the street ribbons crossing the piazza
+  // ---- walls and balustrades ----
+  wall(WALL1, L(52), L(76), { range: [0.14, 0.86], n: 5 });
+  tablet(49.12, -0.3, 4.6, L(52) + 1.1, L(76) - 0.85);
+  balustrade(WALL1, L(76) + 0.06);
+  wall(WALL2, L(100), L(135) + 0.62, { range: [0.2, 0.8], n: 5 });
+  tablet(78.95, -0.6, 3.6, L(100) + 1.7, L(135) - 1.7);
+  balustrade(WALL2, L(135) + 0.62);
+  balustrade([[90.0, 25.0], [92.5, 24.0]], L(135) + 0.62); balustrade([[86.4, -27.6], [92.0, -24.0]], L(135) + 0.62);
+  // solid sloping walls along the outer edges, level ones along the terraces
+  const H = k => L(k) + 1.15;
+  parapet(AR.slice(1), H(5), H(40)); parapet(AL.slice(1), H(8), H(40));
+  parapet([[12.6, 16.7], [16.0, 16.6], [16.7, 11.2]], H(6), H(9));
+  parapet(CRo, H(40), H(76)); parapet(CLo, H(40), H(76));
+  parapet(ER, H(76), H(76)); parapet(EL, H(76), H(76));
+  parapet([[63.5, -11.9], [72.8, -8.9]], H(76), H(100)); parapet([[66.1, 11.8], [70.3, 9.7], [73.3, 8.4], [75.3, 8.1], [76.9, 11.0]], H(76), H(100));
+  parapet(HLo, H(100), H(135)); parapet([...HRo], H(100), H(135));
+  // the two dividing lines of stone benches from the foot to the lamp pedestals below the first wall
+  const level = u => u < 33.5 ? 40 * THREE.MathUtils.clamp((u - 10.7) / 22.5, 0, 1) : u < 35.8 ? 40 : Math.min(52, 40 + 12 * (u - 35.8) / 6.6);
+  for (const [va, vb] of [[4.4, 6.9], [-5.2, -7.8]]) {
+    for (let i = 0; i < 6; i++) { const t = i / 6, u = 17 + 23 * t, v = va + (vb - va) * (u - 15) / 27; box(u + 1.1, v, 2.2, 0.75, base, L(level(u + 2.2)) + 0.5, SHADE); box(u + 1.1, v, 2.35, 0.9, L(level(u + 2.2)) + 0.5, L(level(u + 2.2)) + 0.66, NOSE); }
+    box(42.6, vb, 1.3, 1.3, base, L(52) + 1.7, WHITE); box(42.6, vb, 1.55, 1.55, L(52) + 1.7, L(52) + 1.92, NOSE); lamp(42.6, vb, L(52) + 1.92);
+    cippus(14.6, va);
+  }
+  cippus(15.2, 11.6); cippus(13.4, -11.0);
+  for (const [u, v, k] of [[48.3, 11.7, 76], [47.2, -12.2, 76], [79.9, 7.0, 135], [79.5, -7.0, 135]]) lamp(u, v, L(k) + (k > 100 ? 1.82 : 1.26));
+  for (const [u, v, k] of [[56.5, -20.4, 76], [57.0, 19.2, 76], [91.5, 22.0, 135], [91.0, -23.0, 135]]) lamp(u, v, L(k) + (k > 100 ? 0.62 : 0));
+  LM.steps = mat(marbleTex, { roughness: 0.65, emissive: 0xfff0dc, emissiveMap: marbleTex, emissiveIntensity: 0 });   // softer floodlight than LM.stone
+  scene.add(sg.mesh(LM.steps));
+  scene.add(iron.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+  LM.lantern = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0xffc56e, emissiveIntensity: 0 });
+  scene.add(glass.mesh(LM.lantern, false));
+  LM.tablets = tablets;
+  KEEP_OUT.push((x, y) => { const dx = x - O[0], dy = y - O[1], u = dx * ca + dy * sa, v = -dx * sa + dy * ca; return u > 6 && u < 101 && Math.abs(v) < 29; });
+}
+// ---------- building kit for the models around the Spanish Steps and Piazza del Popolo ----------
+// A local frame at (ox, oy) with its x axis at angle `ang` and the depth axis d 90° counterclockwise from it; y is the
+// height above y0. A facade looked at along +d has x to the viewer's right.
+const PLAIN = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+function kit(ox, oy, ang, y0) {
+  const c = Math.cos(ang), s = Math.sin(ang);
+  const W = (x, d) => [ox + x * c - d * s, oy + x * s + d * c];
+  const P = (x, y, d) => P3(...W(x, d), y0 + y);
+  const K = { W, P, y0, ang };
+  K.quad = (g, a, b, cc, dd, k) => {                               // corners as [x, y, d]
+    const flat = Math.abs(a[1] - cc[1]) < 1e-3 && Math.abs(a[1] - b[1]) < 1e-3;
+    const uv = p => flat ? [p[0] / 3, p[2] / 3] : [(p[0] + p[2]) / 3, p[1] / 3];
+    g.quad(P(...a), P(...b), P(...cc), P(...dd), uv(a), uv(b), uv(cc), uv(dd), k);
+  };
+  K.box = (g, x0, x1, ya, yb, d0, d1, k) => {
+    K.quad(g, [x0, ya, d0], [x1, ya, d0], [x1, yb, d0], [x0, yb, d0], k); K.quad(g, [x0, ya, d1], [x1, ya, d1], [x1, yb, d1], [x0, yb, d1], k);
+    K.quad(g, [x0, ya, d0], [x0, ya, d1], [x0, yb, d1], [x0, yb, d0], k); K.quad(g, [x1, ya, d0], [x1, ya, d1], [x1, yb, d1], [x1, yb, d0], k);
+    K.quad(g, [x0, yb, d0], [x1, yb, d0], [x1, yb, d1], [x0, yb, d1], k); K.quad(g, [x0, ya, d0], [x1, ya, d0], [x1, ya, d1], [x0, ya, d1], k);
+  };
+  const tris = (outline, holes) => {
+    const V = a => a.map(p => new THREE.Vector2(p[0], p[1])), all = outline.concat(...holes);
+    return THREE.ShapeUtils.triangulateShape(V(outline), holes.map(V)).map(t => t.map(i => all[i]));
+  };
+  K.poly = (g, ring, y, k) => { for (const t of tris(ring, [])) { const [a, b, d] = t.map(p => [p[0], y, p[1]]); g.tri(P(...a), P(...b), P(...d), [a[0] / 3, a[2] / 3], [b[0] / 3, b[2] / 3], [d[0] / 3, d[2] / 3], k); } };
+  K.sides = (g, ring, ya, yb, k) => ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length]; K.quad(g, [a[0], ya, a[1]], [b[0], ya, b[1]], [b[0], yb, b[1]], [a[0], yb, a[1]], k); });
+  K.prism = (g, ring, ya, yb, k, kTop = k) => { K.sides(g, ring, ya, yb, k); K.poly(g, ring, yb, kTop); };
+  // upright polygon [x, y] with holes at depth d; reveal: the surface swept by an outline from d0 to d1
+  K.face = (g, outline, d, k, holes = []) => { for (const t of tris(outline, holes)) { const [a, b, cc] = t.map(p => [p[0], p[1], d]); g.tri(P(...a), P(...b), P(...cc), [a[0] / 3, a[1] / 3], [b[0] / 3, b[1] / 3], [cc[0] / 3, cc[1] / 3], k); } };
+  K.reveal = (g, outline, d0, d1, k, closed = true) => { for (let i = 0; i < outline.length - (closed ? 0 : 1); i++) { const a = outline[i], b = outline[(i + 1) % outline.length]; K.quad(g, [a[0], a[1], d0], [b[0], b[1], d0], [b[0], b[1], d1], [a[0], a[1], d1], k); } };
+  K.arch = (cx, yb, w, ys, n = 14) => { const r = w / 2, o = [[cx - r, yb], [cx + r, yb]]; for (let i = 0; i <= n; i++) { const t = Math.PI * i / n; o.push([cx + r * Math.cos(t), ys + r * Math.sin(t)]); } return o; };
+  K.disk = (cx, cy, r, n = 28) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos(i / n * 6.2832), cy + r * Math.sin(i / n * 6.2832)]);
+  // raised band along a line of [x, y] points on a face (archivolts, copings): width w, from depth d0 to d1
+  K.band = (g, line, w, d0, d1, k, closed = false) => {
+    for (let i = 0; i < line.length - (closed ? 0 : 1); i++) {
+      const a = line[i], b = line[(i + 1) % line.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1e-3) continue;
+      const nx = -(b[1] - a[1]) / l * w / 2, ny = (b[0] - a[0]) / l * w / 2, q = [[a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny], [a[0] - nx, a[1] - ny]];
+      K.face(g, q, d0, k); K.reveal(g, q, d0, d1, k);
+    }
+  };
+  K.archivolt = (g, cx, ys, r, w, d0, d1, k, n = 18) => K.band(g, Array.from({ length: n + 1 }, (_, i) => [cx + r * Math.cos(Math.PI * i / n), ys + r * Math.sin(Math.PI * i / n)]), w, d0, d1, k);
+  K.lathe = (g, x, d, prof, k, seg = 16, turn = 0, zs = 1) => {   // profile [radius, height] turned about the upright axis at (x, d); zs stretches along d
+    for (let i = 0; i < seg; i++) {
+      const a = turn + i / seg * 6.28319, b = turn + (i + 1) / seg * 6.28319;
+      for (let j = 0; j < prof.length - 1; j++) {
+        const [r0, h0] = prof[j], [r1, h1] = prof[j + 1], q = (r, h, t) => P(x + r * Math.cos(t), h, d + r * Math.sin(t) * zs), R = Math.max(r0, r1, 1) / 3;
+        g.quad(q(r0, h0, a), q(r0, h0, b), q(r1, h1, b), q(r1, h1, a), [a * R, h0 / 3], [b * R, h0 / 3], [b * R, h1 / 3], [a * R, h1 / 3], k);
+      }
+    }
+  };
+  K.column = (g, x, d, ya, yb, r, k, kCap = k) => {                 // base, shaft with entasis, Corinthian-like capital, abacus
+    const h = yb - ya;
+    K.box(g, x - r * 1.35, x + r * 1.35, ya, ya + r * 0.5, d - r * 1.35, d + r * 1.35, k);
+    K.lathe(g, x, d, [[r * 1.28, ya + r * 0.5], [r * 1.12, ya + r * 0.8], [r, ya + r], [r * 0.99, ya + h * 0.4], [r * 0.84, yb - r * 2.4]], k);
+    K.lathe(g, x, d, [[r * 0.84, yb - r * 2.4], [r * 1.02, yb - r * 2.25], [r * 0.9, yb - r * 2.1], [r * 1.12, yb - r * 1.2], [r * 1.0, yb - r * 1.1], [r * 1.38, yb - r * 0.35]], kCap, 12);
+    K.box(g, x - r * 1.45, x + r * 1.45, yb - r * 0.35, yb, d - r * 1.45, d + r * 1.45, kCap);
+  };
+  K.pilaster = (g, x, d, ya, yb, w, k, kCap = k, out = 0.28) => {  // flat pilaster on a face looking towards −d
+    const sg = Math.sign(out) || 1, o = Math.abs(out), D = t => d - sg * t;
+    const bx = (hw, a, b, t) => K.box(g, x - hw, x + hw, a, b, Math.min(D(t), d), Math.max(D(t), d), k);
+    bx(w * 0.62, ya, ya + 0.35, o + 0.08); bx(w / 2, ya + 0.35, yb - w * 0.85, o);
+    K.face(g, [[x - w * 0.5, yb - w * 0.85], [x + w * 0.5, yb - w * 0.85], [x + w * 0.72, yb - w * 0.15], [x - w * 0.72, yb - w * 0.15]], D(o + 0.12), kCap);
+    K.box(g, x - w * 0.55, x + w * 0.55, yb - w * 0.85, yb - w * 0.15, Math.min(D(o), d), Math.max(D(o), d), kCap);
+    bx(w * 0.76, yb - w * 0.15, yb, o + 0.16);
+  };
+  // moulded cornice along x between d0 and d1, projecting `out` all round
+  K.cornice = (g, x0, x1, ya, yb, d0, d1, out, k) => {
+    const h = yb - ya;
+    K.box(g, x0 - out * 0.25, x1 + out * 0.25, ya, ya + h * 0.4, d0 - out * 0.25, d1 + out * 0.25, k);
+    K.box(g, x0 - out * 0.55, x1 + out * 0.55, ya + h * 0.4, ya + h * 0.68, d0 - out * 0.55, d1 + out * 0.55, k);
+    K.box(g, x0 - out, x1 + out, ya + h * 0.68, yb, d0 - out, d1 + out, k);
+    for (let x = x0; x < x1; x += 0.55) K.box(g, x, x + 0.24, ya + h * 0.42, ya + h * 0.66, d0 - out * 0.8, d0 - out * 0.5, k);   // dentils
+  };
+  K.pediment = (g, x0, x1, y, h, d0, d1, k, kIn = k) => {           // triangular gable, front at d0
+    const m = (x0 + x1) / 2, tri = [[x0, y], [x1, y], [m, y + h]];
+    K.face(g, tri, d0 + 0.18, kIn); K.face(g, tri, d1, k); K.reveal(g, tri, d0 + 0.18, d1, k);
+    K.band(g, [[x0 - 0.15, y + 0.12], [m, y + h + 0.1], [x1 + 0.15, y + 0.12]], 0.38, d0 - 0.18, d1, k);
+    K.box(g, x0 - 0.2, x1 + 0.2, y - 0.05, y + 0.22, d0 - 0.15, d1, k);
+  };
+  K.balustrade = (g, a, b, y, h, k) => {                           // from a [x, d] to b [x, d], standing at height y
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, nd = (b[0] - a[0]) / l;
+    const bar = (hw, ya, yb) => K.prism(g, [[a[0] + nx * hw, a[1] + nd * hw], [b[0] + nx * hw, b[1] + nd * hw], [b[0] - nx * hw, b[1] - nd * hw], [a[0] - nx * hw, a[1] - nd * hw]], ya, yb, k);
+    bar(0.19, y, y + h * 0.16); bar(0.22, y + h * 0.84, y + h);
+    for (let t = 0.25; t < l - 0.1; t += 0.4) { const x = a[0] + (b[0] - a[0]) * t / l, d = a[1] + (b[1] - a[1]) * t / l; K.lathe(g, x, d, [[0.06, y + h * 0.16], [0.13, y + h * 0.34], [0.05, y + h * 0.7], [0.08, y + h * 0.84]], k, 6); }
+    const n = Math.max(1, Math.round(l / 5));
+    for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, d = a[1] + (b[1] - a[1]) * i / n; K.box(g, x - 0.27, x + 0.27, y, y + h + 0.06, d - 0.27, d + 0.27, k); }
+  };
+  // a flat panel with a canvas texture, centred on (x, y) at depth d, looking towards −d (back: towards +d)
+  K.panel = (w, h, x, y, d, draw, px = 512, back = false) => {
+    const t = tex(px, Math.max(32, Math.round(px * h / w)), draw), m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.5, emissive: 0xfff0dc, emissiveMap: t, emissiveIntensity: 0 }));
+    m.position.set(...P(x, y, d)); m.rotation.y = ang + (back ? Math.PI : 0); LM.panels.push(m.material); scene.add(m);
+  };
+  K.text = (lines, w, h, x, y, d, o = {}) => K.panel(w, h, x, y, d, (g, W2, H2) => {
+    if (o.base !== null) { g.fillStyle = o.base || '#e9e3d4'; g.fillRect(0, 0, W2, H2); }
+    g.fillStyle = o.ink || '#4a4030'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const row = H2 / (lines.length + 0.3);
+    lines.forEach((t, i) => { g.font = `${Math.round(row * 0.78)}px "Times New Roman", serif`; g.fillText(t, W2 / 2, row * (i + 0.68), W2 * 0.95); });
+  }, o.px || 1024, o.back);
+  // a figure built by `make(geo)` around its own origin (front −z), turned so that it looks along (vx, vd), set at (x, y, d)
+  K.figure = (g, x, y, d, vx, vd, make) => {
+    const G = new Geo(); make(G);
+    const t = Math.atan2(-vx, -vd), ct = Math.cos(t), st = Math.sin(t);
+    for (let i = 0; i < G.p.length; i += 3) { const fx = G.p[i], fy = G.p[i + 1], fz = G.p[i + 2]; g.p.push(...P(x + fx * ct + fz * st, y + fy, d - fx * st + fz * ct)); }
+    for (const v of G.uv) g.uv.push(v); for (const v of G.c) g.c.push(v);
+  };
+  K.footprint = (ring, ya, yb) => bldAdd(ring.map(([x, d]) => new THREE.Vector2(...W(x, d))), y0 + ya, y0 + yb);   // camera collision
+  return K;
+}
+LM.panels = [];
+// sculpture in white marble: recumbent sphinx, lion, dolphins, river god (front −z, standing on y = 0)
+const SCULPT = {
+  sphinx(G, k) {
+    box(G, -0.65, 0.65, -0.25, 0, -1.55, 1.45, k);
+    ell(G, 0, 0.5, 0.35, 0.42, 0.45, 0.95, k, 12); for (const s of [-1, 1]) { ell(G, 0.32 * s, 0.45, 0.95, 0.22, 0.45, 0.45, k); FIG.limb(G, [0.24 * s, 0.3, -0.45], [0.24 * s, 0.13, -1.4], 0.15, 0.11, k); }
+    ell(G, 0, 0.82, -0.45, 0.38, 0.55, 0.38, k, 12); FIG.limb(G, [0, 1.0, -0.5], [0, 1.45, -0.6], 0.2, 0.16, k);
+    ell(G, 0, 1.58, -0.64, 0.2, 0.27, 0.22, k, 12); ell(G, 0, 1.6, -0.48, 0.34, 0.34, 0.2, k, 10);
+    for (const s of [-1, 1]) FIG.limb(G, [0.24 * s, 1.55, -0.55], [0.28 * s, 0.95, -0.6], 0.1, 0.12, k);
+  },
+  lion(G, k) {
+    ell(G, 0, 0.55, 0.35, 0.42, 0.46, 1.0, k, 12); for (const s of [-1, 1]) { ell(G, 0.34 * s, 0.45, 1.0, 0.22, 0.45, 0.45, k); FIG.limb(G, [0.25 * s, 0.35, -0.45], [0.25 * s, 0.12, -1.45], 0.17, 0.12, k); ell(G, 0.25 * s, 0.1, -1.5, 0.15, 0.1, 0.2, k, 6); }
+    ell(G, 0, 1.0, -0.45, 0.52, 0.62, 0.45, k, 12); ell(G, 0, 1.22, -0.82, 0.28, 0.3, 0.32, k, 12); ell(G, 0, 1.12, -1.1, 0.15, 0.13, 0.18, k, 8);
+    for (const s of [-1, 1]) ell(G, 0.2 * s, 1.52, -0.75, 0.07, 0.1, 0.05, k, 6);
+    FIG.chain(G, [[0.2, 0.5, 1.25], [0.55, 0.2, 1.2], [0.62, 0.12, 0.6]], 0.09, 0.06, k, 6);
+  },
+  dolphins(G, k) {
+    box(G, -0.8, 0.8, 0, 0.25, -0.5, 0.5, k);
+    for (const s of [-1, 1]) { FIG.chain(G, [[0.75 * s, 0.45, -0.15 * s], [0.25 * s, 0.55, 0.1 * s], [-0.15 * s, 1.0, 0], [0.12 * s, 1.45, -0.08 * s], [-0.3 * s, 1.75, 0]], 0.28, 0.07, k, 8); ell(G, 0.72 * s, 0.42, -0.15 * s, 0.34, 0.27, 0.3, k); ell(G, -0.45 * s, 1.82, 0, 0.3, 0.07, 0.18, k, 6); }
+  },
+  river(G, k, side) {                                              // reclining god, head towards side (±1 along x)
+    ell(G, 0, 0.45, 0, 0.7, 0.45, 0.6, k, 12);
+    FIG.limb(G, [0.15 * side, 0.6, 0], [0.7 * side, 1.7, 0], 0.45, 0.5, k); ell(G, 0.75 * side, 1.75, 0, 0.55, 0.48, 0.36, k, 12);
+    ell(G, 0.9 * side, 2.55, -0.05, 0.27, 0.31, 0.27, k, 10); ell(G, 0.88 * side, 2.32, -0.2, 0.2, 0.26, 0.14, k, 8);
+    FIG.chain(G, [[1.2 * side, 1.95, 0], [1.75 * side, 1.35, -0.15], [1.35 * side, 1.15, -0.55]], 0.19, 0.11, k);
+    FIG.chain(G, [[0.35 * side, 1.9, -0.1], [-0.1 * side, 1.35, -0.4], [-0.55 * side, 1.5, -0.45]], 0.19, 0.11, k);
+    for (const z of [-0.28, 0.22]) FIG.chain(G, [[-0.2 * side, 0.55, z], [-1.25 * side, 0.9 + z * 0.3, z - 0.1], [-2.1 * side, 0.25, z]], 0.38, 0.16, k);
+    ell(G, -0.7 * side, 0.45, 0.05, 1.0, 0.38, 0.55, k, 10);
+    FIG.chain(G, [[-0.55 * side, 1.5, -0.45], [-1.0 * side, 2.0, -0.4]], 0.12, 0.36, k);   // cornucopia
+  },
+};
+// ---------- Trinità dei Monti: the twin-towered front above the Spanish Steps (built from 1502, front 1570–87) ----------
+// Frame from the OSM footprint: origin at the middle of the front, x to the viewer's right seen from the steps, d into the
+// church; heights from the piazza at the top of the steps. The front, the double staircase and the towers after Wikimedia
+// Commons photos; the dimensions are estimated from them.
+{
+  const A = Math.atan2(38.8, 79.7), U = [-840.9, 1710.5], ca = Math.cos(A), sa = Math.sin(A), cu = 104.1, cv = 0.2;
+  const top = gh(U[0] - 5 * ca, U[1] - 5 * sa) + 29 + 0.62;
+  const K = kit(U[0] + cu * ca - cv * sa, U[1] + cu * sa + cv * ca, A + Math.atan2(-0.986, -0.167), top);
+  const g = new Geo(), dk = new Geo(), ld = new Geo(), br = new Geo(), rf = new Geo();
+  const WH = C('#ece6d7'), WH2 = C('#ded6c3'), TRIM = C('#f4efe3'), PINK = C('#e3d3bd'), DARK = C('#272321'), GRILL = C('#4d4944'), MARBLE = C('#9a9c8c'), BRONZE = C('#4a4030'), LEAD = C('#e4e8ee'), ROOF = C('#a85a3c'), WALL = C('#d9c7a4');
+  const F = 4.5;                                                    // church floor above the piazza (35 steps)
+  // ---- the double staircase in front: two straight flights rising from the sides to a landing before the door ----
+  for (const [xa, xb] of [[-15.3, -2.8], [15.8, 2.8]]) for (let i = 0; i < 35; i++) {
+    const x0 = xa + (xb - xa) * i / 35, y1 = F * (i + 1) / 35;
+    K.box(g, Math.min(x0, xb), Math.max(x0, xb), i ? y1 - F / 35 : -1.5, y1, -3.5, 0, i % 2 ? WH2 : WH);
+  }
+  K.box(g, -2.8, 2.8, -1.5, F, -3.5, 0, WH);
+  const slope = [[-15.3, -1.5], [-15.3, 0.25], [-2.8, F + 0.15], [2.8, F + 0.15], [15.8, 0.25], [15.8, -1.5]];
+  K.face(g, slope, -4.0, TRIM); K.face(g, slope, -3.5, WH); K.reveal(g, slope, -4.0, -3.5, TRIM);
+  for (const [xa, ya, xb, yb] of [[-15.3, 0.25, -2.8, F + 0.15], [15.8, 0.25, 2.8, F + 0.15], [-2.8, F + 0.15, 2.8, F + 0.15]]) {
+    const n = Math.round(Math.abs(xb - xa) / 0.42);
+    for (let i = 1; i < n; i++) { const t = i / n, x = xa + (xb - xa) * t, y = ya + (yb - ya) * t; K.lathe(g, x, -3.75, [[0.06, y], [0.13, y + 0.25], [0.05, y + 0.62], [0.08, y + 0.74]], TRIM, 6); }
+    K.band(g, [[xa, ya + 0.84], [xb, yb + 0.84]], 0.2, -4.0, -3.5, TRIM);
+    for (const [x, y] of [[xa, ya], [xb, yb]]) K.box(g, x - 0.3, x + 0.3, y - 0.1, y + 1.05, -4.05, -3.45, TRIM);
+  }
+  for (const x of [-9, 0, 9]) K.band(g, [[x - 1.6, 0.2], [x + 1.6, 0.2], [x + 1.6, x ? 1.6 : 3.4], [x - 1.6, x ? 1.6 : 3.4]], 0.14, -4.08, -4.0, WH2, true);
+  // ---- the front ----
+  for (const s of [-1, 1]) K.box(g, s * 4.8, s * 12, -1.5, F + 16.6, 0, 7.2, WH);
+  K.box(g, -4.8, 4.8, -1.5, F + 16.0, 0.35, 7.0, WH);
+  K.box(g, -12.2, 12.2, F, F + 1.3, -0.12, 0.35, WH2);
+  for (const x of [-11.45, -5.35, 5.35, 11.45]) { K.pilaster(g, x, 0, F + 1.3, F + 9.6, 1.0, TRIM, PINK, 0.32); K.pilaster(g, x, 0, F + 11.2, F + 16.0, 0.95, TRIM, PINK, 0.24); }
+  for (const s of [-1, 1]) K.box(g, s * 3.75, s * 4.7, F, F + 9.6, -0.1, 0.35, WH2);
+  K.cornice(g, -12, 12, F + 9.6, F + 11.2, -0.1, 0.35, 0.7, TRIM);
+  K.text(['REGVM·GALLIAE·MVNIFICENTIA·ET·PIOR·ELEMOSYNIS·ADIVTA·MINIMOR·SODALITAS·STRVXIT·AC·DD'], 23.4, 0.62, 0, F + 9.9, -0.47, { px: 2048 });
+  K.cornice(g, -12, 12, F + 16.0, F + 16.8, -0.05, 0.35, 0.55, TRIM);
+  for (const s of [-1, 1]) {                                        // the lower bays of the towers
+    const x = s * 8.4;
+    K.archivolt(g, x, F + 7.1, 2.25, 0.28, -0.2, 0, TRIM); K.box(g, x - 2.4, x + 2.4, F + 6.82, F + 7.12, -0.2, 0, TRIM);
+    K.face(dk, K.disk(x, F + 8.15, 0.62), -0.03, GRILL); K.band(g, K.disk(x, F + 8.15, 0.74), 0.24, -0.18, 0, TRIM, true);
+    K.band(g, [[x - 0.6, F + 8.15], [x + 0.6, F + 8.15]], 0.05, -0.06, -0.03, WH2); K.band(g, [[x, F + 7.55], [x, F + 8.75]], 0.05, -0.06, -0.03, WH2);
+    K.panel(1.7, 2.0, x, F + 6.0, -0.22, (c, w, h) => {              // coats of arms
+      c.fillStyle = s < 0 ? '#e9e4d6' : '#5d4a40'; c.beginPath(); c.ellipse(w / 2, h / 2, w * 0.46, h * 0.48, 0, 0, 7); c.fill();
+      c.fillStyle = s < 0 ? '#2d5f9e' : '#9c2f2a'; c.beginPath(); c.ellipse(w / 2, h * 0.55, w * 0.27, h * 0.28, 0, 0, 7); c.fill();
+      c.fillStyle = '#d9b64a'; c.fillRect(w * 0.36, h * 0.12, w * 0.28, h * 0.14); c.beginPath(); c.arc(w / 2, h * 0.55, w * 0.1, 0, 7); c.fill();
+    }, 256);
+    K.face(dk, [[x - 0.95, F + 2.0], [x + 0.95, F + 2.0], [x + 0.95, F + 4.7], [x - 0.95, F + 4.7]], -0.03, GRILL);
+    K.band(g, [[x - 1.05, F + 1.9], [x + 1.05, F + 1.9], [x + 1.05, F + 4.8], [x - 1.05, F + 4.8]], 0.26, -0.18, 0, TRIM, true);
+    for (let i = -2; i <= 2; i++) K.band(g, [[x + i * 0.34, F + 2.0], [x + i * 0.34, F + 4.7]], 0.05, -0.08, -0.03, BRONZE);
+    for (let i = 1; i < 7; i++) K.band(g, [[x - 0.95, F + 2.0 + i * 0.39], [x + 0.95, F + 2.0 + i * 0.39]], 0.05, -0.08, -0.03, BRONZE);
+    // clock (left) and sundial (right) in the upper storey
+    K.band(g, K.disk(x, F + 13.5, 1.72, 40), 0.28, -0.2, 0, TRIM, true);
+    K.panel(3.3, 3.3, x, F + 13.5, -0.07, (c, w) => {
+      const m = w / 2; c.fillStyle = '#eeeadc'; c.beginPath(); c.arc(m, m, m - 2, 0, 7); c.fill(); c.strokeStyle = '#5a5142'; c.fillStyle = '#4a4234'; c.lineWidth = 3;
+      if (s < 0) {
+        for (const r of [0.92, 0.62]) { c.beginPath(); c.arc(m, m, m * r, 0, 7); c.stroke(); }
+        c.font = `${w * 0.08}px serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].forEach((t, i) => { const a = i / 12 * 6.2832 - 1.5708; c.fillText(t, m + Math.cos(a) * m * 0.77, m + Math.sin(a) * m * 0.77); });
+        for (const [a, l, t] of [[3.5, 0.45, 10], [0.35, 0.66, 6]]) { c.lineWidth = t; c.beginPath(); c.moveTo(m, m); c.lineTo(m + Math.cos(a) * m * l, m + Math.sin(a) * m * l); c.stroke(); }
+      } else {
+        c.lineWidth = 2; for (let i = -5; i <= 5; i++) { c.beginPath(); c.moveTo(m, m * 0.22); c.lineTo(m + i * m * 0.17, m * (1.75 - Math.abs(i) * 0.05)); c.stroke(); }
+        for (let i = 1; i < 6; i++) { c.beginPath(); c.moveTo(m * 0.25, m * (0.4 + i * 0.22)); c.quadraticCurveTo(m, m * (0.55 + i * 0.22), m * 1.75, m * (0.4 + i * 0.22)); c.stroke(); }
+      }
+    }, 512);
+  }
+  // portal: grey marble columns, entablature and pediment
+  K.face(dk, [[-1.3, F], [1.3, F], [1.3, F + 5.4], [-1.3, F + 5.4]], 0.3, DARK);
+  K.band(g, [[-1.45, F], [-1.45, F + 5.55], [1.45, F + 5.55], [1.45, F]], 0.3, 0.1, 0.35, TRIM);
+  K.band(g, [[0, F], [0, F + 5.4]], 0.07, 0.27, 0.3, BRONZE);
+  for (const s of [-1, 1]) K.column(g, s * 2.25, -0.35, F, F + 5.9, 0.36, MARBLE, TRIM);
+  K.cornice(g, -2.75, 2.75, F + 5.9, F + 6.8, -0.75, 0.35, 0.3, TRIM);
+  K.pediment(g, -3.05, 3.05, F + 6.8, 1.65, -0.75, 0.35, TRIM, WH2);
+  // the great arch with the lunette window between the towers, and the balustrade above
+  for (const [r, w, d] of [[4.25, 0.35, -0.05], [3.65, 0.22, 0.1], [2.85, 0.25, 0.12]]) K.archivolt(g, 0, F + 11.55, r, w, d, 0.35, TRIM);
+  K.face(dk, K.arch(0, F + 11.6, 5.4, F + 11.65, 24).slice(1), 0.3, C('#6e7276'));
+  for (const x of [-0.95, 0.95]) K.band(g, [[x, F + 11.6], [x, F + 14.1]], 0.3, 0.12, 0.3, TRIM);
+  for (let i = -5; i <= 5; i++) { const x = i * 0.44; if (Math.abs(Math.abs(x) - 0.95) > 0.2) K.band(g, [[x, F + 11.6], [x, F + 11.65 + Math.sqrt(Math.max(0, 7.1 - x * x))]], 0.035, 0.27, 0.3, GRILL); }
+  K.balustrade(g, [-4.7, 0.2], [4.7, 0.2], F + 16.8, 1.15, TRIM);
+  // ---- the two bell towers ----
+  const bell = (x, y, d, s) => K.lathe(br, x, d, [[0.06, y + s * 1.5], [s * 0.38, y + s * 1.3], [s * 0.45, y + s * 0.5], [s * 0.7, y]], BRONZE, 14);
+  for (const s of [-1, 1]) {
+    const x = s * 8.4, h = 3.3, dc = 3.6, y0 = F + 16.8, y1 = F + 23.0;
+    K.box(dk, x - 1.9, x + 1.9, y0, y1, dc - 0.4, dc + 0.4, DARK); K.box(dk, x - 0.4, x + 0.4, y0, y1, dc - 1.9, dc + 1.9, DARK);   // dark core behind the openings
+    // four faces, each with a round-headed opening: front/back in the x-y plane, the sides built from quads
+    const hole = K.arch(x, y0 + 1.4, 2.5, y0 + 3.9);
+    for (const d of [dc - h, dc + h]) {
+      K.face(g, [[x - h, y0], [x + h, y0], [x + h, y1], [x - h, y1]], d, WH, [hole]);
+      K.reveal(g, hole, d, d + (d < dc ? 0.7 : -0.7), WH2);
+      const out = d < dc ? -0.16 : 0.16;
+      K.archivolt(g, x, y0 + 3.9, 1.42, 0.22, d + out, d, TRIM); for (const t of [-1.48, 1.48]) K.box(g, x + t - 0.2, x + t + 0.2, y0 + 3.7, y0 + 4.0, Math.min(d, d + out), Math.max(d, d + out), TRIM);
+      for (const t of [-1, 1]) K.pilaster(g, x + t * (h - 0.42), d, y0 + 0.2, y1, 0.66, TRIM, PINK, d < dc ? 0.2 : -0.2);
+      K.balustrade(g, [x - 1.25, d + (d < dc ? 0.15 : -0.15)], [x + 1.25, d + (d < dc ? 0.15 : -0.15)], y0 + 0.35, 1.05, TRIM);
+    }
+    for (const xs of [x - h, x + h]) {
+      const q = (da, db, ya, yb) => K.quad(g, [xs, ya, da], [xs, ya, db], [xs, yb, db], [xs, yb, da], WH);
+      q(dc - h, dc - 1.25, y0, y1); q(dc + 1.25, dc + h, y0, y1); q(dc - 1.25, dc + 1.25, y0, y0 + 1.4);
+      for (let i = 0; i < 12; i++) { const a = -1.25 + 2.5 * i / 12, b = -1.25 + 2.5 * (i + 1) / 12, ya = y0 + 3.9 + Math.sqrt(1.5625 - a * a), yb = y0 + 3.9 + Math.sqrt(Math.max(0, 1.5625 - b * b)); K.quad(g, [xs, ya, dc + a], [xs, yb, dc + b], [xs, y1, dc + b], [xs, y1, dc + a], WH); }
+      for (let t = -1.0; t <= 1.01; t += 0.4) K.lathe(g, xs, dc + t, [[0.06, y0 + 1.4], [0.12, y0 + 1.65], [0.05, y0 + 2.0], [0.08, y0 + 2.15]], TRIM, 6);
+      K.box(g, xs - 0.15, xs + 0.15, y0 + 2.15, y0 + 2.35, dc - 1.25, dc + 1.25, TRIM);
+    }
+    if (s < 0) { bell(x - 0.5, y0 + 1.9, dc - 2.5, 1.0); bell(x + 0.65, y0 + 2.2, dc - 2.5, 0.7); K.box(br, x - 1.25, x + 1.25, y0 + 3.45, y0 + 3.7, dc - 2.6, dc - 2.4, BRONZE); }
+    K.cornice(g, x - h, x + h, y1, y1 + 0.9, dc - h, dc + h, 0.55, TRIM);
+    const py = y1 + 0.9;
+    K.pediment(g, x - 3.2, x + 3.2, py, 1.7, dc - h - 0.15, dc - h + 0.55, TRIM, WH);
+    K.pediment(g, x - 3.2, x + 3.2, py, 1.7, dc + h - 0.55, dc + h + 0.15, TRIM, WH);
+    for (const xs of [x - h, x + h]) { for (const dx of [-0.2, 0.2]) { K.quad(g, [xs + dx, py, dc - 3.2], [xs + dx, py, dc + 3.2], [xs + dx, py + 1.7, dc], [xs + dx, py + 1.7, dc], WH); } for (const e of [-1, 1]) K.quad(g, [xs - 0.4, py + 0.15, dc + e * 3.35], [xs + 0.4, py + 0.15, dc + e * 3.35], [xs + 0.4, py + 1.95, dc], [xs - 0.4, py + 1.95, dc], TRIM); }
+    // octagonal drum with round windows, lead dome, lantern, ball and cross
+    K.lathe(g, x, dc, [[2.95, py], [2.95, py + 2.7]], WH, 8, Math.PI / 8);
+    K.lathe(g, x, dc, [[2.95, py + 2.7], [3.3, py + 2.9], [3.3, py + 3.1], [2.9, py + 3.15]], TRIM, 8, Math.PI / 8);
+    for (const e of [-1, 1]) { K.face(dk, K.disk(x + e * 1.85, py + 1.75, 0.42, 16), dc - 2.45, DARK); K.band(g, K.disk(x + e * 1.85, py + 1.75, 0.5, 16), 0.16, dc - 2.6, dc - 2.4, TRIM, true); }
+    K.lathe(ld, x, dc, [[2.9, py + 3.15], [2.75, py + 3.9], [2.3, py + 4.75], [1.6, py + 5.45], [0.8, py + 5.95]], LEAD, 8, Math.PI / 8);
+    K.lathe(g, x, dc, [[0.95, py + 5.9], [0.72, py + 6.1], [0.68, py + 7.1], [0.9, py + 7.2], [0.85, py + 7.35]], TRIM, 8, Math.PI / 8);
+    K.lathe(ld, x, dc, [[0.85, py + 7.35], [0.55, py + 7.75], [0.12, py + 7.95], [0.1, py + 8.15], [0.27, py + 8.35], [0.1, py + 8.55], [0.02, py + 8.6]], LEAD, 12);
+    K.box(br, x - 0.05, x + 0.05, py + 8.55, py + 10.1, dc - 0.05, dc + 0.05, BRONZE); K.box(br, x - 0.5, x + 0.5, py + 9.45, py + 9.57, dc - 0.05, dc + 0.05, BRONZE);
+  }
+  // ---- nave and side chapel behind the front, tiled roof ----
+  const NAVE = [[-10, 7], [10.8, 7], [10.8, 34], [19.4, 34], [19.4, 43], [10.8, 43], [10.8, 57], [-10, 57]];
+  K.prism(g, NAVE, -1.5, F + 11.8, WALL);
+  K.cornice(g, -10, 10.8, F + 11.3, F + 11.9, 7, 57, 0.35, WH2);
+  for (const s of [-1, 1]) K.quad(rf, [0.4 + s * 10.9, F + 11.9, 7.2], [0.4 + s * 10.9, F + 11.9, 57.3], [0.4, F + 15.0, 57.3], [0.4, F + 15.0, 7.2], ROOF);
+  for (const d of [7.2, 57.0]) K.face(g, [[-10, F + 11.8], [10.8, F + 11.8], [0.4, F + 14.95]], d, WALL);
+  for (let d = 12; d < 56; d += 7) for (const [xs, e] of [[-10, -0.04], [10.8, 0.04]]) {
+    if (xs > 0 && d > 30 && d < 46) continue;
+    K.quad(dk, [xs + e, F + 6.5, d], [xs + e, F + 6.5, d + 1.8], [xs + e, F + 9.5, d + 1.8], [xs + e, F + 9.5, d], GRILL);
+  }
+  K.quad(rf, [10.8, F + 11.9, 34], [19.6, F + 11.9, 34], [19.6, F + 12.7, 43], [10.8, F + 12.7, 43], ROOF);
+  scene.add(g.mesh(LM.steps), dk.mesh(PLAIN), ld.mesh(LM.lead), br.mesh(PLAIN), rf.mesh(PLAIN));
+  K.footprint([[-12, 0], [12, 0], [12, 7], [-12, 7]], -2, F + 33); K.footprint(NAVE, -2, F + 16);
+  KEEP_OUT.push((x, y) => { const dx = x - U[0], dy = y - U[1], u = dx * ca + dy * sa, v = -dx * sa + dy * ca; return u > 96 && u < 166 && v > -30 && v < 20; });
+}
+// ---------- Piazza del Popolo (Giuseppe Valadier, 1811–22) with the Flaminio obelisk, the twin churches, Porta del Popolo,
+// Santa Maria del Popolo and the front of the Pincio ----------
+// Frame from OSM: origin at the obelisk, a towards the Pincio (east-north-east), b towards the gate. The oval's walls, the
+// fountains, statues, columns and building outlines are placed from OSM; heights and details after Wikimedia Commons photos
+// (estimates). terrain.py levels the piazza and raises the Pincio in the same frame.
+{
+  const R = Math.atan2(0.312, 0.95), O = [-1329.9, 2252.9], cr = Math.cos(R), sr = Math.sin(R);
+  const W = (a, b) => [O[0] + a * cr - b * sr, O[1] + a * sr + b * cr];
+  const L = gh(O[0], O[1]);
+  const K = kit(O[0], O[1], R, L);                                 // x = a, d = b
+  const g = new Geo(), dk = new Geo(), br = new Geo(), ld = new Geo(), rf = new Geo(), wt = new Geo(), fl = new Geo(), pave = new Geo(), leaf = new Geo();
+  const WH = C('#e7e0cf'), WH2 = C('#d6cdb8'), TRIM = C('#f1ebdd'), MARB = C('#efeae0'), TRAV = C('#ddd2bb'), DARK = C('#23201e'), GRILL = C('#4a4741'), BRONZE = C('#3f5a4a'), IRON = C('#2c3032');
+  const BRICK = C('#c99a76'), CREAM = C('#e6d8ba'), GRAN = C('#9b9892'), ROSE = C('#b78a74'), ROOF = C('#a85a3c'), SLATE = C('#d8d0c0'), WARM = C('#e3d5bc'), GREEN = C('#2f4a2a'), TRUNK = C('#4b3a2a');
+  const fig = (G2, x, y, d, vx, vd, h, k = MARB, p = { robe: true }) => K.figure(G2, x, y, d, vx, vd, G => FIG.statue(G, 0, 0, 0, h, k, p));
+  const toward = (x, d, tx = 0, td = 0) => [tx - x, td - d];
+
+  // ---- paving of the oval: sampietrini ----
+  const WQ = [[75.1, 8.5], [74.4, 12.0], [73.4, 16.0], [71.7, 19.6], [69.8, 23.3], [67.7, 26.2], [64.5, 29.4], [60.3, 33.1], [57.3, 35.2], [55.6, 36.3], [52.0, 38.3], [48.5, 39.7], [43.9, 41.1], [39.6, 41.8]];   // a quarter of the oval wall (OSM)
+  const quad = (sa, sb) => WQ.map(([a, b]) => [sa * a, sb * b]);
+  const ring = [...quad(1, 1), [20, 92], [-18, 92], ...quad(-1, 1).reverse(), ...quad(-1, -1), [-28, -78], [26, -80], ...quad(1, -1).reverse()];
+  K.poly(pave, ring, 0.42, C('#ffffff'));
+  for (const r of [14, 26]) { const n = 72; for (let i = 0; i < n; i++) { const q = t => [r * 1.25 * Math.cos(t), 0.44, r * Math.sin(t)], p = t => [(r * 1.25 + 0.7) * Math.cos(t), 0.44, (r + 0.7) * Math.sin(t)], a = i / n * 6.2832, b = (i + 1) / n * 6.2832; K.quad(pave, q(a), q(b), p(b), p(a), C('#cfc8b8')); } }
+
+  // ---- Flaminio obelisk (Heliopolis, 13th century BC; set up here 1589): 23.8 m, 36.5 m with base and cross ----
+  [[6.2, 0.3], [5.6, 0.6], [5.0, 0.9], [4.4, 1.2]].forEach(([h, y]) => K.box(g, -h, h, y - 0.34, y, -h, h, TRAV));
+  K.box(g, -2.8, 2.8, 1.2, 2.2, -2.8, 2.8, TRAV);
+  K.box(g, -2.35, 2.35, 2.2, 3.4, -2.35, 2.35, WH2);
+  K.box(g, -1.75, 1.75, 3.4, 8.4, -1.75, 1.75, TRAV);
+  K.cornice(g, -1.75, 1.75, 8.4, 9.2, -1.75, 1.75, 0.45, TRIM);
+  K.box(g, -1.45, 1.45, 9.2, 10.0, -1.45, 1.45, WH2);
+  const SIXTUS = ['SIXTVS · V · PONT · MAX', 'OBELISCVM · HVNC', 'A · CAES · AVG · SOLI', 'IN · CIRCO · MAX · RITV', 'DICATVM · IMPIO', 'MISERANDA · RVINA', 'FRACTVM · OBRVTVMQ', 'ERVI · TRANSFERRI', 'FORMAE · SVAE · REDDI', 'CRVCIQ · INVICTISS', 'DEDICARI · IVSSIT', 'A · M · D · LXXXIX · PONT · IV'];
+  for (const [x, d, turn] of [[0, -1.77, 0], [0, 1.77, 2], [-1.77, 0, 3], [1.77, 0, 1]]) {
+    K.text(SIXTUS, 3.0, 4.5, x, 5.9, d, { px: 512 });
+    const m = scene.children[scene.children.length - 1];
+    m.rotation.y = turn === 0 ? R : turn === 2 ? R + Math.PI : turn === 3 ? R - Math.PI / 2 : R + Math.PI / 2;
+  }
+  {                                                                 // the shaft with columns of hieroglyphs
+    const t = tex(256, 2048, (c, w, h) => {
+      c.fillStyle = '#bcaca2'; c.fillRect(0, 0, w, h); lspeck(c, w, h, 16000, 0.2);
+      c.strokeStyle = 'rgba(82,62,52,.6)'; c.fillStyle = 'rgba(82,62,52,.5)'; c.lineWidth = 2.5;
+      for (const cx of [48, 128, 208]) {
+        c.strokeRect(cx - 34, 20, 68, h - 40);
+        for (let y = 40; y < h - 90; ) {
+          const k = Math.floor(lrng() * 6), s = 9 + lrng() * 9;
+          c.beginPath();
+          if (k === 0) { c.ellipse(cx, y + s, 22, s, 0, 0, 7); c.stroke(); c.fillRect(cx - 9, y + s * 0.5, 18, 6); c.fillRect(cx - 5, y + s * 1.1, 10, 10); }                       // cartouche
+          else if (k === 1) { c.ellipse(cx, y + s * 0.9, 17, 9, -0.4, 0, 7); c.fill(); c.fillRect(cx + 7, y + 2, 9, s * 0.8); c.fillRect(cx - 5, y + s * 1.2, 4, s * 0.6); }          // bird
+          else if (k === 2) { for (let i = 0; i < 3; i++) c.fillRect(cx - 22, y + i * 10, 44, 4); }
+          else if (k === 3) { c.moveTo(cx - 24, y + s); c.quadraticCurveTo(cx, y, cx + 24, y + s); c.quadraticCurveTo(cx, y + s * 2, cx - 24, y + s); c.stroke(); c.beginPath(); c.arc(cx, y + s, 5, 0, 7); c.fill(); }
+          else if (k === 4) { c.moveTo(cx - 20, y + s * 2); c.lineTo(cx, y); c.lineTo(cx + 20, y + s * 2); c.closePath(); c.stroke(); }
+          else { c.fillRect(cx - 4, y, 8, s * 2); c.arc(cx, y, 10, 0, 7); c.fill(); }
+          y += s * 2 + 7;
+        }
+      }
+    });
+    const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true, side: THREE.DoubleSide, emissive: 0xfff0dc, emissiveMap: t, emissiveIntensity: 0 }); LM.panels.push(m);
+    const o = new Geo(), q = (h, y) => [[-h, y, -h], [h, y, -h], [h, y, h], [-h, y, h]], b = q(1.22, 10), u = q(0.76, 32.3), tip = [0, 33.9, 0];
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      o.quad(K.P(...b[i]), K.P(...b[j]), K.P(...u[j]), K.P(...u[i]), [0, 0], [1, 0], [0.8, 1], [0.2, 1], C('#ffffff'));
+      o.tri(K.P(...u[i]), K.P(...u[j]), K.P(...tip), [0.2, 0.93], [0.8, 0.93], [0.5, 1], C('#f4e6dd'));
+    }
+    scene.add(o.mesh(m));
+  }
+  K.lathe(br, 0, 0, [[0.2, 33.7], [0.55, 33.9], [0.45, 34.15], [0.16, 34.35], [0.28, 34.6], [0.07, 34.75]], BRONZE, 12);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.2832; K.band(br, [[0, 35.05], [Math.cos(a) * 0.5, 35.05 + Math.sin(a) * 0.5]], 0.08, -0.04, 0.04, BRONZE); }
+  K.box(br, -0.05, 0.05, 34.7, 36.5, -0.05, 0.05, BRONZE); K.box(br, -0.45, 0.45, 35.85, 35.96, -0.05, 0.05, BRONZE);
+  // four lion fountains on stepped pedestals, each spouting into a round basin (1828)
+  for (const sa of [-1, 1]) for (const sb of [-1, 1]) {
+    const x = sa * 4.75, d = sb * 4.5, bx = sa * 6.85, bd = sb * 6.65;
+    for (let i = 0; i < 7; i++) { const h = 1.65 - i * 0.11; K.box(g, x - h, x + h, i * 0.33, (i + 1) * 0.33, d - h, d + h, i % 2 ? MARB : WH); }
+    K.figure(g, x, 2.31, d, sa, sb, G => { SCULPT.lion(G, MARB); for (let i = 0; i < G.p.length; i++) G.p[i] *= 0.85; });
+    K.lathe(g, bx, bd, [[2.62, 0], [2.62, 0.55], [2.75, 0.62], [2.75, 0.78], [2.3, 0.8], [2.25, 0.35]], WH2, 32);
+    K.poly(wt, K.disk(bx, bd, 2.3, 32), 0.66, C('#ffffff'));
+    const n = Math.SQRT1_2, mx = x + sa * 1.0, md = d + sb * 1.0, my = 3.2;        // the fan of water from the mouth
+    for (let i = 0; i < 8; i++) {
+      const t0 = i / 8, t1 = (i + 1) / 8, p = (t, s) => { const r = t * 2.0, w = 0.08 + t * 0.75; return [mx + sa * n * r - sb * n * w * s * sa * sb, my - t * t * 2.5, md + sb * n * r + sa * n * w * s * sa * sb]; };
+      fl.quad(K.P(...p(t0, -1)), K.P(...p(t0, 1)), K.P(...p(t1, 1)), K.P(...p(t1, -1)), [0, (1 - t0) * 2], [1, (1 - t0) * 2], [1, (1 - t1) * 2], [0, (1 - t1) * 2], C('#ffffff'));   // v falls with the water
+    }
+    for (let i = 0; i < 6; i++) { const t = i / 6 * 6.2832; K.lathe(g, bx + Math.cos(t) * 3.4, bd + Math.sin(t) * 3.4, [[0.16, 0], [0.14, 0.7], [0.2, 0.78], [0.03, 0.92]], GRAN, 8); }
+  }
+
+  // ---- the two hemicycles: brick walls with travertine coping, sphinxes, the Four Seasons at the four ends ----
+  for (const sa of [-1, 1]) for (const sb of [-1, 1]) {
+    const q = quad(sa, sb);
+    for (let i = 0; i + 1 < q.length; i++) {
+      const a = q[i], b = q[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, nd = (b[0] - a[0]) / l;
+      const slabQ = hw => [[a[0] + nx * hw, a[1] + nd * hw], [b[0] + nx * hw, b[1] + nd * hw], [b[0] - nx * hw, b[1] - nd * hw], [a[0] - nx * hw, a[1] - nd * hw]];
+      K.prism(g, slabQ(0.55), -1, 0.75, TRAV); K.prism(br, slabQ(0.42), 0.75, 3.05, BRICK); K.prism(g, slabQ(0.6), 3.05, 3.42, TRAV);
+    }
+    for (const [pa, pb, ta, tb] of [[56.5, 35.7, 1, -0.65], [69.2, 24.0, 0.65, -1]]) {   // sphinxes lie along the wall, heads towards the fountain
+      const x = sa * pa, d = sb * pb;
+      K.box(g, x - 1.0, x + 1.0, 3.42, 3.75, d - 1.0, d + 1.0, TRAV);
+      K.figure(g, x, 3.98, d, sa * ta, sb * tb, G => SCULPT.sphinx(G, MARB));
+    }
+    const ex = sa * 39.6, ed = sb * 42.1;                           // a Season at each end
+    K.box(g, ex - 1.35, ex + 1.35, -1, 0.8, ed - 1.35, ed + 1.35, TRAV); K.box(g, ex - 1.05, ex + 1.05, 0.8, 3.6, ed - 1.05, ed + 1.05, WH); K.cornice(g, ex - 1.05, ex + 1.05, 3.6, 4.15, ed - 1.05, ed + 1.05, 0.3, TRIM);
+    fig(g, ex, 4.15, ed, ...toward(ex, ed), 3.4, MARB, { robe: true, arms: { l: [[-0.35, 1.15, -0.2], [-0.2, 1.3, -0.35]], r: [[0.3, 1.1, -0.05], [0.32, 0.85, -0.1]] } });
+    for (let i = 0; i < 9; i++) { const t = i / 8, a = sa * (84 - 40 * t * t), b = sb * (14 + 38 * t); if (Math.abs(a) > 46 || sa < 0) cypress(a + sa * lrng() * 3, b + sb * (3 + lrng() * 4), 9 + lrng() * 6); }
+  }
+  function cypress(a, b, h) {
+    const [x, y] = W(a, b), z = gh(x, y) - L;
+    K.lathe(leaf, a, b, [[0.25, z], [0.25, z + 1.2]], TRUNK, 6);
+    K.lathe(leaf, a, b, [[0.2, z + 1.0], [h * 0.13, z + h * 0.28], [h * 0.115, z + h * 0.55], [h * 0.065, z + h * 0.82], [0.05, z + h]], GREEN, 9);
+  }
+
+  // ---- the fountains in the middle of the hemicycles: Neptune with tritons (west), Roma between Tiber and Aniene (east) ----
+  for (const s of [-1, 1]) {
+    const X = t => s * (75.3 + t);                                  // t: depth behind the face of the wall
+    const bx = (t0, t1, ya, yb, d0, d1, k, G2 = g) => K.box(G2, Math.min(X(t0), X(t1)), Math.max(X(t0), X(t1)), ya, yb, d0, d1, k);
+    bx(0, 2.6, -1, 5.3, -8.6, 8.6, TRAV);
+    for (let y = 0.6, r = 0; y < 5.0; y += 0.66, r++) { bx(-0.03, 0, y, y + 0.05, -8.6, 8.6, C('#a99f8a')); for (let d = -8.6 + (r % 2) * 1.1 + 1.2; d < 8.5; d += 2.2) bx(-0.03, 0, y, y + 0.66, d, d + 0.05, C('#a99f8a')); }
+    bx(-0.35, 2.8, 5.3, 5.65, -8.95, 8.95, TRIM);
+    for (const sb of [-1, 1]) {                                     // lattice parapet, end pedestals with entwined dolphins
+      for (let i = 0; i < 3; i++) { const d0 = sb * (3.7 + i * 0.95), d1 = sb * (4.65 + i * 0.95);
+        for (const [p, q] of [[[d0, 5.75], [d1, 6.65]], [[d0, 6.65], [d1, 5.75]]]) { const x = X(0.05); K.quad(g, [x, p[1] - 0.07, p[0]], [x, q[1] - 0.07, q[0]], [x, q[1] + 0.07, q[0]], [x, p[1] + 0.07, p[0]], WH); } }
+      bx(-0.05, 0.5, 6.65, 6.85, Math.min(sb * 3.6, sb * 6.55), Math.max(sb * 3.6, sb * 6.55), TRIM);
+      bx(-0.1, 1.4, 5.65, 6.9, Math.min(sb * 6.5, sb * 8.6), Math.max(sb * 6.5, sb * 8.6), WH);
+      K.figure(g, X(0.65), 6.9, sb * 7.55, -s, 0, G => SCULPT.dolphins(G, MARB));
+    }
+    bx(-0.1, 2.0, 5.65, 6.9, -3.6, 3.6, WH);
+    for (let i = 0; i < 14; i++) { const t = X(0.3 + lrng() * 1.4), d = (lrng() - 0.5) * 4.6, y = 6.9 + lrng() * 0.5; ell(g, ...K.P(t, y, d), 0.5 + lrng() * 0.5, 0.35 + lrng() * 0.35, 0.5 + lrng() * 0.5, WH2, 7); }
+    if (s < 0) {
+      fig(g, X(1.0), 7.7, 0, -s, 0, 4.1, MARB, { male: true, beard: true, stride: 0.5, cloak: -1, arms: { l: [[-0.42, 1.38, -0.05], [-0.55, 1.62, -0.15]], r: [[0.32, 1.12, 0], [0.34, 0.86, -0.12]] } });
+      K.figure(br, X(1.0), 7.7, 0, -s, 0, G => { const t = 4.1 / 1.8; FIG.limb(G, [-0.55 * t, 0.2, -0.15 * t], [-0.55 * t, 2.2 * t, -0.15 * t], 0.05, 0.05, IRON, 5); for (const o of [-0.35, 0, 0.35]) FIG.limb(G, [-0.55 * t + o, 2.05 * t, -0.15 * t], [-0.55 * t + o, 2.32 * t, -0.15 * t], 0.04, 0.02, IRON, 5); FIG.limb(G, [-0.55 * t - 0.35, 2.05 * t, -0.15 * t], [-0.55 * t + 0.35, 2.05 * t, -0.15 * t], 0.04, 0.04, IRON, 5); });
+      for (const sb of [-1, 1]) K.figure(g, X(0.7), 6.35, sb * 2.7, -s, 0, G => FIG.triton(G, 0, 0, 0, 1.5, MARB, sb > 0 ? 'conch' : 'lead', -sb));
+    } else {
+      bx(0.5, 2.0, 6.9, 8.0, -1.0, 1.0, WH2);
+      fig(g, X(1.2), 8.0, 0, -s, 0, 4.0, MARB, { robe: true, cloak: 1, arms: { l: [[-0.35, 1.3, -0.1], [-0.4, 1.68, -0.18]], r: [[0.34, 1.15, 0], [0.42, 0.95, -0.12]] } });
+      K.figure(g, X(1.2), 8.0, 0, -s, 0, G => { const t = 4.0 / 1.8; ell(G, 0, 1.76 * t, 0, 0.13 * t, 0.07 * t, 0.14 * t, MARB, 10); FIG.limb(G, [0, 1.78 * t, 0.06 * t], [0, 1.95 * t, 0.12 * t], 0.04 * t, 0.015 * t, MARB, 6); ell(G, 0.5 * t, 0.75 * t, -0.1 * t, 0.07 * t, 0.45 * t, 0.3 * t, MARB, 10); FIG.limb(G, [-0.4 * t, 0.1, -0.18 * t], [-0.4 * t, 2.05 * t, -0.18 * t], 0.05, 0.05, MARB, 5); });
+      for (const sb of [-1, 1]) K.figure(g, X(0.7), 6.7, sb * 3.0, -s, 0, G => SCULPT.river(G, MARB, sb * -s));
+      K.figure(g, X(0.0), 6.9, 0.0, -s, 0, G => { ell(G, 0, 0.55, 0, 0.75, 0.3, 0.25, MARB); ell(G, 0.8, 0.85, 0, 0.24, 0.24, 0.2, MARB, 8); for (const x of [-0.5, -0.3, 0.35, 0.55]) FIG.limb(G, [x, 0.5, 0], [x, 0, 0], 0.09, 0.06, MARB, 6); for (const x of [-0.15, 0.15]) ell(G, x, 0.2, -0.1, 0.13, 0.17, 0.12, MARB, 8); });   // the she-wolf with the twins
+    }
+    // the great shell, the small bowl above it and the half-round basin
+    const shell = (cy, r, h) => { const n = 28, rim = i => { const t = -1.5708 + Math.PI * i / n, k = r * (1 + 0.035 * Math.abs(Math.sin(i * 1.5708))); return [X(0) - s * Math.cos(t) * k * 0.85, Math.sin(t) * k]; };
+      for (let i = 0; i < n; i++) { const a = rim(i), b = rim(i + 1); K.quad(g, [X(0), cy - h, 0], [X(0), cy - h, 0], [b[0], cy, b[1]], [a[0], cy, a[1]], i % 2 ? MARB : WH2); K.quad(g, [a[0], cy, a[1]], [b[0], cy, b[1]], [b[0], cy + 0.16, b[1]], [a[0], cy + 0.16, a[1]], TRIM);
+        K.quad(wt, [X(0), cy + 0.1, 0], [X(0), cy + 0.1, 0], [b[0], cy + 0.1, b[1]], [a[0], cy + 0.1, a[1]], C('#ffffff'));
+        fl.quad(K.P(a[0], cy + 0.1, a[1]), K.P(b[0], cy + 0.1, b[1]), K.P(b[0] - s * 0.35, 0.75, b[1] * 1.03), K.P(a[0] - s * 0.35, 0.75, a[1] * 1.03), [i / 4, 1.5], [(i + 1) / 4, 1.5], [(i + 1) / 4, 0], [i / 4, 0], C('#ffffff')); } };   // v falls with the water
+    shell(2.7, 4.2, 1.25); shell(3.75, 1.0, 0.35);
+    K.lathe(g, X(-0.9), 0, [[1.1, 0.4], [0.7, 0.9], [0.9, 1.5], [0.35, 1.6]], WH2, 16);
+    const basin = [[75.3, 8.5], [74.1, 7.9], [72.8, 7.4], [71.0, 6.4], [69.6, 5.0], [68.3, 2.6], [67.6, 0], [68.3, -2.8], [69.6, -5.3], [71.3, -6.9], [73.2, -7.9], [75.3, -8.6]].map(([a, b]) => [s * a, b]);
+    K.poly(wt, basin, 0.82, C('#ffffff'));
+    for (let i = 0; i + 1 < basin.length; i++) {                 // the rim of the basin
+      const a = basin[i], b = basin[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, nd = (b[0] - a[0]) / l, q = hw => [[a[0] + nx * hw, a[1] + nd * hw], [b[0] + nx * hw, b[1] + nd * hw], [b[0] - nx * hw, b[1] - nd * hw], [a[0] - nx * hw, a[1] - nd * hw]];
+      K.prism(g, q(0.3), -0.5, 0.85, WH2); K.prism(g, q(0.42), 0.85, 1.05, TRIM);
+    }
+  }
+
+  // ---- the twin churches (Rainaldi, Bernini, Fontana; 1662–79) ----
+  const twin = (O2, ang, ring2, tower, oval, name) => {
+    const T = kit(O2[0], O2[1], ang, L), c = Math.cos(ang), sn = Math.sin(ang);
+    const loc = ([x, y]) => [(x - O2[0]) * c + (y - O2[1]) * sn, -(x - O2[0]) * sn + (y - O2[1]) * c];
+    const foot = ring2.map(([a, b]) => loc(W(a, b)));
+    // keep the walls behind the portico: clip the outline at d = 4.4
+    const body = []; for (let i = 0; i < foot.length; i++) { const p = foot[i], q = foot[(i + 1) % foot.length], inP = p[1] >= 4.4, inQ = q[1] >= 4.4; if (inP) body.push(p); if (inP !== inQ) body.push([p[0] + (q[0] - p[0]) * (4.4 - p[1]) / (q[1] - p[1]), 4.4]); }
+    T.prism(g, body, -1, 12.3, CREAM, SLATE);
+    body.forEach((a, i) => { const b = body[(i + 1) % body.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.8) return; const nx = -(b[1] - a[1]) / l, nd = (b[0] - a[0]) / l, cx = (a[0] + b[0]) / 2, cd = (a[1] + b[1]) / 2;
+      for (const [hw, ya, yb] of [[0.35, 11.4, 12.4], [0.6, 12.0, 12.35]]) T.prism(g, [[a[0] + nx * hw, a[1] + nd * hw], [b[0] + nx * hw, b[1] + nd * hw], [b[0] - nx * hw, b[1] - nd * hw], [a[0] - nx * hw, a[1] - nd * hw]], ya, yb, TRIM);
+      T.balustrade(g, a, b, 12.4, 1.1, TRIM);
+      if (l > 5 && cd > 6) for (let t = 2.5; t < l - 2; t += 5) { const x = a[0] + (b[0] - a[0]) * t / l, d = a[1] + (b[1] - a[1]) * t / l, ux = (b[0] - a[0]) / l, ud = (b[1] - a[1]) / l;
+        for (const e of [-1, 1]) { const ox = nx * 0.06 * e, od = nd * 0.06 * e; T.quad(dk, [x - ux * 0.7 + ox, 6.4, d - ud * 0.7 + od], [x + ux * 0.7 + ox, 6.4, d + ud * 0.7 + od], [x + ux * 0.7 + ox, 9.4, d + ud * 0.7 + od], [x - ux * 0.7 + ox, 9.4, d - ud * 0.7 + od], GRILL); }
+        T.box(g, x - 0.2, x + 0.2, 0.8, 11.4, d - 0.2, d + 0.2, TRIM); } });
+    // steps, portico of Corinthian travertine columns, entablature with Cardinal Gastaldi's inscription, pediment
+    for (let i = 0; i < 4; i++) T.box(g, -7.2 + i * 0.35, 7.2 - i * 0.35, -0.4 + i * 0.3, -0.1 + i * 0.3 + 0.0, -2.6 + i * 0.38, 4.4, TRAV);
+    for (const x of [-4.6, -2.45, 2.45, 4.6]) T.column(g, x, 0, 0.8, 10.4, 0.52, WH, TRIM);
+    for (const x of [-4.6, 4.6]) T.column(g, x, 2.6, 0.8, 10.4, 0.5, WH, TRIM);
+    for (const x of [-7.9, -5.9, 5.9, 7.9]) T.pilaster(g, x, 4.4, 0.8, 10.4, 0.8, WH, TRIM, 0.22);
+    for (const x of [-4.6, -2.45, 2.45, 4.6]) T.pilaster(g, x, 4.4, 0.8, 10.4, 0.7, WH, TRIM, 0.2);
+    T.face(dk, [[-1.35, 0.8], [1.35, 0.8], [1.35, 5.4], [-1.35, 5.4]], 4.34, DARK); T.band(g, [[-1.55, 0.8], [-1.55, 5.6], [1.55, 5.6], [1.55, 0.8]], 0.35, 4.15, 4.4, TRIM);
+    T.archivolt(g, 0, 6.2, 1.5, 0.28, 4.15, 4.4, TRIM);
+    T.box(g, -5.4, 5.4, 10.4, 11.0, -0.55, 4.4, TRIM); T.box(g, -5.3, 5.3, 11.0, 11.75, -0.45, 4.4, WH); T.cornice(g, -5.35, 5.35, 11.75, 12.4, -0.5, 4.4, 0.55, TRIM);
+    T.text([name], 9.8, 0.62, 0, 11.38, -0.48, { px: 1536 });
+    T.pediment(g, -5.9, 5.9, 12.4, 2.7, -0.75, 0.5, TRIM, WH);
+    T.quad(rf, [-5.9, 12.45, 0.5], [0, 15.1, 0.5], [0, 15.1, 4.6], [-5.9, 12.45, 4.6], SLATE); T.quad(rf, [5.9, 12.45, 0.5], [0, 15.1, 0.5], [0, 15.1, 4.6], [5.9, 12.45, 4.6], SLATE);
+    for (const [x, y, d] of [[-5.9, 12.4, -0.2], [0, 15.15, 0.1], [5.9, 12.4, -0.2], [-7.9, 13.5, 4.6], [7.9, 13.5, 4.6]]) { T.box(g, x - 0.45, x + 0.45, y, y + 0.7, d - 0.45, d + 0.45, TRIM); T.figure(g, x, y + 0.7, d, 0, -1, G => FIG.statue(G, 0, 0, 0, 2.5, MARB, { robe: true, male: true })); }
+    // octagonal (Miracoli) or twelve-sided oval (Montesanto) drum, dome with ribs, lantern and cross
+    const dc = oval ? 18.5 : 18.0, n = oval ? 12 : 8, r = oval ? 7.6 : 8.4, zs = oval ? 1.14 : 1, turn = Math.PI / n;
+    const ringOf = (prof, k, G2 = g) => T.lathe(G2, 0, dc, prof, k, n, turn, zs);
+    ringOf([[r, 12.0], [r, 17.6]], CREAM); ringOf([[r, 17.6], [r + 0.55, 17.9], [r + 0.55, 18.3], [r - 0.1, 18.4], [r - 0.25, 19.0], [r - 0.5, 19.05]], TRIM);
+    for (let i = 0; i < n; i++) { const a = turn + i * 6.28319 / n, m = a + Math.PI / n, ap = r * Math.cos(Math.PI / n) + 0.06, px = a => [Math.cos(a) * r, dc + Math.sin(a) * r * zs];
+      T.box(g, px(a)[0] - 0.3, px(a)[0] + 0.3, 12.4, 17.6, px(a)[1] - 0.3, px(a)[1] + 0.3, TRIM);
+      const cx = Math.cos(m) * ap, cd = dc + Math.sin(m) * ap * zs, ux = -Math.sin(m), ud = Math.cos(m) * zs, w = (2 * Math.PI * r / n) * 0.2;
+      T.quad(dk, [cx - ux * w, 13.8, cd - ud * w], [cx + ux * w, 13.8, cd + ud * w], [cx + ux * w, 16.6, cd + ud * w], [cx - ux * w, 16.6, cd - ud * w], GRILL); }
+    const dome = Array.from({ length: 9 }, (_, i) => { const t = i / 8 * 1.30; return [(r - 0.5) * Math.cos(t), 19.0 + 7.4 * Math.sin(t)]; });
+    ringOf(dome, SLATE, ld);
+    for (let i = 0; i < n; i++) { const a = turn + i * 6.28319 / n; for (let j = 0; j + 1 < dome.length; j++) { const p = ([rr, y], o) => [Math.cos(a + o / Math.max(rr, 1)) * (rr + 0.12), y + 0.06, dc + Math.sin(a + o / Math.max(rr, 1)) * (rr + 0.12) * zs]; T.quad(g, p(dome[j], -0.17), p(dome[j], 0.17), p(dome[j + 1], 0.17), p(dome[j + 1], -0.17), WH2); } }
+    const y = dome[8][1];
+    T.lathe(g, 0, dc, [[2.6, y - 0.3], [2.6, y + 0.4], [2.15, y + 0.5]], TRIM, 8, turn);
+    T.lathe(dk, 0, dc, [[1.35, y + 0.5], [1.35, y + 3.4]], DARK, 8, turn);
+    for (let i = 0; i < 8; i++) { const a = turn + i * 0.7854; T.column(g, Math.cos(a) * 1.75, dc + Math.sin(a) * 1.75, y + 0.5, y + 3.3, 0.22, WH, TRIM); }
+    T.lathe(g, 0, dc, [[2.15, y + 3.3], [2.3, y + 3.55], [1.6, y + 3.8]], TRIM, 8, turn);
+    T.lathe(ld, 0, dc, [[1.6, y + 3.8], [1.45, y + 4.5], [0.85, y + 5.2], [0.3, y + 5.5], [0.35, y + 5.9], [0.08, y + 6.2]], SLATE, 16);
+    T.box(br, -0.06, 0.06, y + 6.1, y + 7.7, dc - 0.06, dc + 0.06, IRON); T.box(br, -0.45, 0.45, y + 7.0, y + 7.13, dc - 0.06, dc + 0.06, IRON);
+    // bell tower beside Via del Corso
+    const [tx, td] = loc(W(...tower)), h = 2.6;
+    T.box(g, tx - h, tx + h, -1, 17.0, td - h, td + h, CREAM); T.cornice(g, tx - h, tx + h, 17.0, 17.8, td - h, td + h, 0.45, TRIM);
+    for (const [ex, ed] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { T.box(g, tx + ex * (h - 0.55) - 0.45, tx + ex * (h - 0.55) + 0.45, 17.8, 23.0, td + ed * (h - 0.55) - 0.45, td + ed * (h - 0.55) + 0.45, TRIM); T.lathe(g, tx + ex * (h - 0.4), td + ed * (h - 0.4), [[0.3, 23.8], [0.36, 24.2], [0.1, 24.6], [0.2, 24.9], [0.02, 25.4]], TRIM, 8); }
+    for (const e of [-1, 1]) { const arch = Array.from({ length: 11 }, (_, i) => [tx - 1.2 * Math.cos(Math.PI * i / 10), 21.4 + 1.2 * Math.sin(Math.PI * i / 10)]);
+      T.band(g, arch, 0.35, td + e * (h - 0.5), td + e * (h - 0.1), TRIM);
+      for (let i = 0; i < 8; i++) { const a = -1.2 + 0.3 * i, b = a + 0.3, ya = 21.4 + Math.sqrt(Math.max(0, 1.44 - a * a)), yb = 21.4 + Math.sqrt(Math.max(0, 1.44 - b * b)); for (const side of [0, 1]) side ? T.quad(g, [tx + e * (h - 0.3), ya, td + a], [tx + e * (h - 0.3), yb, td + b], [tx + e * (h - 0.3), 23.0, td + b], [tx + e * (h - 0.3), 23.0, td + a], CREAM) : T.quad(g, [tx + a, ya, td + e * (h - 0.3)], [tx + b, yb, td + e * (h - 0.3)], [tx + b, 23.0, td + e * (h - 0.3)], [tx + a, 23.0, td + e * (h - 0.3)], CREAM); } }
+    T.lathe(br, tx, td, [[0.1, 21.9], [0.5, 21.6], [0.62, 20.7], [0.95, 19.9]], IRON, 12);
+    T.cornice(g, tx - h, tx + h, 23.0, 23.8, td - h, td + h, 0.45, TRIM);
+    T.lathe(g, tx, td, [[2.2, 23.8], [2.2, 24.8]], CREAM, 8, Math.PI / 8);
+    T.lathe(ld, tx, td, oval ? [[2.4, 24.8], [2.2, 26.0], [1.4, 27.0], [0.55, 27.5], [0.6, 28.3], [0.1, 29.0]] : [[2.5, 24.8], [1.5, 25.7], [1.0, 26.8], [1.35, 27.5], [0.7, 28.4], [0.15, 29.6]], SLATE, 12);
+    T.box(br, tx - 0.05, tx + 0.05, 28.9, 30.6, td - 0.05, td + 0.05, IRON); T.box(br, tx - 0.35, tx + 0.35, 29.8, 29.9, td - 0.05, td + 0.05, IRON);
+    T.footprint(body, -2, 20); T.footprint([[-r, dc - r], [r, dc - r], [r, dc + r], [-r, dc + r]], 19, 33); T.footprint([[tx - h, td - h], [tx + h, td - h], [tx + h, td + h], [tx - h, td + h]], -2, 31);
+  };
+  twin([-1286.6, 2178.85], (23.8 + 180) * Math.PI / 180, [[9.4, -81.5], [17.6, -81.1], [25.9, -80.6], [26.8, -89.1], [31.1, -92.5], [33.0, -92.6], [38.1, -106.0], [38.8, -108.3], [29.2, -109.1], [24.7, -114.0], [27.7, -126.5], [22.0, -127.9], [20.4, -124.4], [17.0, -124.3], [16.8, -117.0], [12.8, -117.2], [6.0, -117.3], [6.0, -111.1], [6.8, -92.5], [10.4, -91.9]], [10.2, -111.5], true, 'HIER·S·R·E·PR·CARD·GASTALDVS');
+  twin([-1323.35, 2167.85], (10.8 + 180) * Math.PI / 180, [[-28.3, -78.4], [-20.1, -79.7], [-11.9, -81.0], [-13.2, -89.7], [-11.7, -91.2], [-8.7, -92.1], [-7.8, -105.2], [-7.6, -111.8], [-7.1, -114.1], [-23.2, -115.1], [-24.4, -118.5], [-23.5, -121.7], [-31.0, -121.3], [-30.9, -113.8], [-39.8, -103.0], [-33.6, -87.7], [-30.1, -88.9]], [-11.0, -108.5], false, 'HIER·S·R·E·PR·CARD·GASTALDVS');
+
+  // ---- Porta del Popolo: inner front by Bernini (1655), outer front of 1562–65, side arches of 1879 ----
+  {
+    const [gx, gy] = W(1.0, 94.9), G_ = kit(gx, gy, 0.265, L);
+    const holes = [G_.arch(0, -0.5, 6.4, 8.0, 20), G_.arch(-10.2, -0.5, 4.0, 5.2), G_.arch(10.2, -0.5, 4.0, 5.2)];
+    for (const d of [-3.0, 3.0]) {
+      // the ground line runs below the paving, so the arches are real openings
+      const o2 = [[-15, -1], ...[-10.2, 0, 10.2].flatMap(cx => { const w = cx ? 4.0 : 6.4, ys = cx ? 5.2 : 8.0, r = w / 2; return [[cx - r, -1], ...Array.from({ length: 17 }, (_, i) => [cx - r * Math.cos(Math.PI * i / 16), ys + r * Math.sin(Math.PI * i / 16)]), [cx + r, -1]]; }), [15, -1], [15, 20.6], [-15, 20.6]];
+      G_.face(g, o2, d, WH);
+    }
+    holes.forEach(h => { G_.reveal(g, h.slice(1), -3.0, 3.0, WH2, false); for (const [x, y] of [h[2], h[h.length - 1]]) G_.quad(g, [x, -1, -3], [x, -1, 3], [x, y, 3], [x, y, -3], WH2); });   // soffit and jambs
+    G_.box(g, -15, 15, 20.2, 20.6, -3.0, 3.0, TRIM);
+    for (const s of [-1, 1]) { G_.box(br, s * 15, s * 18.8, -1, 20.4, -2.8, 2.8, BRICK); G_.box(g, s * 15, s * 19.0, 20.4, 20.9, -3.05, 3.05, TRAV); for (const x of [16.0, 18.0]) { G_.lathe(g, s * x, 0, [[0.5, 20.9], [0.3, 21.4], [0.55, 21.9], [0.15, 22.4], [0.25, 22.7], [0.02, 23.0]], TRAV, 10); } }
+    for (const [cx, ys, r] of [[0, 8.0, 3.2], [-10.2, 5.2, 2.0], [10.2, 5.2, 2.0]]) for (const [d0, d1] of [[-3.28, -3.0], [3.0, 3.28]]) { G_.archivolt(g, cx, ys, r + 0.3, 0.55, d0, d1, TRIM); for (const t of [-1, 1]) G_.box(g, cx + t * (r + 0.3) - 0.45, cx + t * (r + 0.3) + 0.45, ys - 0.45, ys, d0, d1, TRIM); G_.box(g, cx - 0.35, cx + 0.35, ys + r + 0.1, ys + r + 0.9, d0 - 0.05, d1, TRIM); }
+    for (let x = -3.0; x <= 3.01; x += 0.5) G_.box(br, x - 0.04, x + 0.04, 8.0, 8.0 + Math.sqrt(Math.max(0, 10.2 - x * x)), -0.05, 0.05, IRON);
+    G_.box(br, -3.2, 3.2, 7.9, 8.15, -0.08, 0.08, IRON);
+    // inner front (piazza): Doric pilasters, triglyph frieze, attic with the inscription, the Chigi mountains and star
+    for (const x of [-14.3, -13.0, -7.0, -5.0, 5.0, 7.0, 13.0, 14.3]) G_.pilaster(g, x, -3.0, 0.2, 12.8, 1.1, TRIM, TRIM, 0.35);
+    for (const s of [-1, 1]) G_.band(g, [[s * 8.2, 8.4], [s * 12.2, 8.4], [s * 12.2, 11.6], [s * 8.2, 11.6]], 0.25, -3.22, -3.0, TRIM, true);
+    for (const e of [-1, 1]) {
+      const f = e * 3.0, o = e * 3.3;
+      G_.box(g, -15.1, 15.1, 12.8, 13.35, Math.min(f, o), Math.max(f, o), TRIM);
+      for (let x = -14.6; x <= 14.7; x += 1.17) for (const t of [-0.2, 0, 0.2]) G_.box(g, x + t - 0.06, x + t + 0.06, 13.45, 14.75, Math.min(f, e * 3.14), Math.max(f, e * 3.14), TRIM);
+      G_.cornice(g, -15, 15, 14.85, 15.7, -3.0, 3.0, 0.55, TRIM);
+      for (const x of [-14.4, -10.4, -6.0, -4.4, 4.4, 6.0, 10.4, 14.4]) G_.box(g, x - 0.3, x + 0.3, 15.7, 19.7, Math.min(f, e * 3.16), Math.max(f, e * 3.16), TRIM);
+      for (const x of [-10.2, 10.2]) G_.band(g, [[x - 2.4, 16.7], [x + 2.4, 16.7], [x + 2.4, 18.9], [x - 2.4, 18.9]], 0.2, Math.min(f, e * 3.18), Math.max(f, e * 3.18), TRIM, true);
+      G_.band(g, [[-3.9, 16.7], [3.9, 16.7], [3.9, 18.9], [-3.9, 18.9]], 0.24, Math.min(f, e * 3.2), Math.max(f, e * 3.2), TRIM, true);
+      G_.cornice(g, -15, 15, 19.7, 20.3, -3.0, 3.0, 0.4, TRIM);
+    }
+    G_.text(['FELICI · FAVSTOQ · INGRESSVI', 'ANNO · DOM · MDCLV'], 7.4, 1.9, 0, 17.8, -3.08);
+    G_.text(['PIVS · IIII · PONTIFEX · MAX', 'PORTAM · IN · HANC · AMPLITVDINEM · EXTVLIT', 'VIAM · FLAMINIAM · STRAVIT · ANNO · III'], 7.4, 1.9, 0, 17.8, 3.08, { back: true });
+    const gable = [[-9, 20.6], [-8.4, 21.3], [-6.2, 21.9], [-4.4, 23.0], [-3.0, 24.3], [-2.3, 24.6], ...Array.from({ length: 13 }, (_, i) => { const t = Math.PI * (1.22 - i * 1.44 / 12); return [2.4 * Math.cos(t), 26.2 + 2.4 * Math.sin(t)]; }), [2.3, 24.6], [3.0, 24.3], [4.4, 23.0], [6.2, 21.9], [8.4, 21.3], [9, 20.6]];
+    G_.face(br, gable, -2.9, BRICK); G_.face(br, gable, -1.9, BRICK); G_.band(g, gable.slice(0), 0.55, -3.2, -1.7, TRIM);
+    G_.face(g, Array.from({ length: 16 }, (_, i) => { const t = i / 16 * 6.2832, r = i % 2 ? 0.38 : (i % 4 ? 1.05 : 1.5); return [r * Math.cos(t), 26.2 + r * Math.sin(t)]; }), -3.05, TRIM);
+    for (const [x, y, h] of [[-1.35, 21.0, 1.6], [0, 21.1, 1.7], [1.35, 21.0, 1.6], [-0.7, 21.9, 1.9], [0.7, 21.9, 1.9], [0, 23.0, 1.8]]) G_.lathe(g, x, -2.95, [[0.7, y], [0.66, y + h * 0.55], [0.48, y + h * 0.85], [0.05, y + h]], WH2, 12);
+    G_.figure(g, 0, 0, -3.3, 0, -1, G => { FIG.chain(G, [[-3.7, 23.2, 0], [-2.6, 21.6, -0.1], [-1.2, 20.9, -0.15], [0, 20.8, -0.15], [1.2, 20.9, -0.15], [2.6, 21.6, -0.1], [3.7, 23.2, 0]], 0.26, 0.26, WH2, 8); });
+    for (const s of [-1, 1]) { G_.band(g, [[s * 8.8, 20.75], [s * 6.5, 21.0], [s * 4.9, 21.9], [s * 4.2, 22.9], [s * 3.65, 23.45], [s * 3.2, 23.2], [s * 3.35, 22.8], [s * 3.75, 22.85]], 0.34, -3.35, -2.9, TRIM); }
+    // outer front: four granite columns on high pedestals with Saints Peter and Paul between them, the Medici arms
+    for (const x of [-13.6, -6.7, 6.7, 13.6]) { G_.box(g, x - 0.9, x + 0.9, -1, 2.6, 3.0, 4.5, TRAV); G_.column(g, x, 3.75, 2.6, 12.9, 0.55, ROSE, TRIM); G_.box(g, x - 0.8, x + 0.8, 12.9, 15.0, 3.0, 4.4, TRIM); }
+    for (const x of [-5.0, 5.0]) { G_.box(g, x - 0.95, x + 0.95, -1, 2.9, 3.0, 4.0, WH2); G_.face(dk, G_.arch(x, 2.9, 1.9, 6.6), 3.04, C('#6b645a')); G_.figure(g, x, 2.9, 3.55, 0, 1, G => FIG.statue(G, 0, 0, 0, 3.4, MARB, { robe: true, male: true, beard: true })); }
+    G_.face(g, G_.disk(0, 22.5, 1.5), 3.1, TRIM); G_.box(g, -2.2, 2.2, 20.6, 24.3, 2.2, 3.0, TRAV); G_.pediment(g, -2.5, 2.5, 24.3, 0.9, 2.3, 3.0, TRIM);
+    for (const [x, y] of [[0, 23.3], [-0.65, 22.8], [0.65, 22.8], [-0.65, 21.95], [0.65, 21.95], [0, 21.5]]) ell(g, ...G_.P(x, y, 3.2), 0.28, 0.28, 0.28, ROSE, 10);
+    G_.footprint([[-19, -3.5], [-3.2, -3.5], [-3.2, 3.5], [-19, 3.5]], -2, 22); G_.footprint([[3.2, -3.5], [19, -3.5], [19, 3.5], [3.2, 3.5]], -2, 22);
+  }
+
+  // ---- Santa Maria del Popolo: the Early Renaissance front of the 1470s next to the gate, dome and brick spire ----
+  {
+    const ax = Math.atan2(-0.98, -0.18) + R, [cx, cy] = W(11.6, 78.5), M = kit(cx, cy, ax, L), c = Math.cos(ax), sn = Math.sin(ax);
+    const loc = (a, b) => { const [x, y] = W(a, b); return [(x - cx) * c + (y - cy) * sn, -(x - cx) * sn + (y - cy) * c]; };
+    for (let i = 0; i < 7; i++) M.box(g, -12.5, 12.5, -0.5 + i * 0.25, -0.25 + i * 0.25, -3.2 + i * 0.4, 0.5, TRAV);
+    const F = 1.5;
+    M.box(g, -11.8, 11.8, -0.5, F + 11.5, 0, 1.6, WARM);
+    for (const x of [-11.3, -4.9, 4.9, 11.3]) M.pilaster(g, x, 0, F, F + 11.5, 1.1, WARM, TRIM, 0.24);
+    M.cornice(g, -11.8, 11.8, F + 11.5, F + 12.5, 0, 1.6, 0.45, TRIM);
+    for (const [x, w, h] of [[0, 3.0, 6.2], [-8.1, 2.2, 4.4], [8.1, 2.2, 4.4]]) {
+      M.face(dk, [[x - w / 2, F], [x + w / 2, F], [x + w / 2, F + h], [x - w / 2, F + h]], -0.04, x ? C('#8a6a2f') : DARK);
+      M.band(g, [[x - w / 2 - 0.2, F], [x - w / 2 - 0.2, F + h + 0.2], [x + w / 2 + 0.2, F + h + 0.2], [x + w / 2 + 0.2, F]], 0.36, -0.22, 0, TRIM);
+      M.pediment(g, x - w / 2 - 0.65, x + w / 2 + 0.65, F + h + 0.8, w * 0.36, -0.45, 0.1, TRIM, WARM);
+      if (x) { const o = M.arch(x, F + 6.8, 2.2, F + 9.3); M.face(dk, o, -0.04, GRILL); M.archivolt(g, x, F + 9.3, 1.28, 0.32, -0.2, 0, TRIM); for (const t of [-0.55, 0, 0.55]) M.band(g, [[x + t, F + 6.8], [x + t, F + 10]], 0.05, -0.08, -0.04, TRAV); }
+    }
+    M.box(g, -5.6, 5.6, F + 12.5, F + 18.6, 0.1, 1.6, WARM);
+    for (const x of [-5.1, 5.1]) M.pilaster(g, x, 0.1, F + 12.5, F + 18.6, 0.8, WARM, TRIM, 0.18);
+    M.face(dk, M.disk(0, F + 15.5, 1.85, 40), 0.06, C('#5d625c')); M.band(g, M.disk(0, F + 15.5, 2.1, 40), 0.5, -0.15, 0.1, TRIM, true); M.band(g, M.disk(0, F + 15.5, 0.75, 24), 0.12, 0, 0.06, TRAV, true);
+    for (let i = 0; i < 12; i++) { const t = i / 12 * 6.2832; M.band(g, [[0.75 * Math.cos(t), F + 15.5 + 0.75 * Math.sin(t)], [1.85 * Math.cos(t), F + 15.5 + 1.85 * Math.sin(t)]], 0.09, 0, 0.06, TRAV); }
+    M.cornice(g, -5.6, 5.6, F + 18.6, F + 19.4, 0.1, 1.6, 0.4, TRIM);
+    M.pediment(g, -5.9, 5.9, F + 19.4, 3.2, 0, 1.4, TRIM, WARM);
+    for (const s of [-1, 1]) {                                       // the segmental half gables over the side bays
+      const curve = Array.from({ length: 10 }, (_, i) => { const t = i / 9; return [s * (5.7 + 5.9 * t), F + 12.5 + 5.0 * (1 - Math.sin(t * 1.5708)) + 0.5]; });
+      M.face(g, [[s * 5.6, F + 12.5], ...curve, [s * 11.6, F + 12.5]], 0.4, WARM); M.band(g, curve, 0.45, 0.1, 0.9, TRIM);
+      M.lathe(g, s * 5.9, 0.7, [[0.25, F + 22.6 - 3.2], [0.4, F + 20.0], [0.12, F + 20.4], [0.26, F + 20.75], [0.03, F + 21.3]], TRIM, 10);
+    }
+    M.box(br, -0.07, 0.07, F + 22.5, F + 24.4, 0.5, 0.65, IRON); M.box(br, -0.55, 0.55, F + 23.5, F + 23.65, 0.5, 0.65, IRON); M.lathe(g, 0, 0.6, [[0.5, F + 22.3], [0.2, F + 22.9], [0.05, F + 23.0]], TRIM, 8);
+    const body = [[13.0, 57], [16, 54], [30.5, 52], [32.1, 64.0], [63.0, 58.9], [63.8, 64.0], [72.4, 62.6], [70.1, 75.0], [65.3, 75.7], [67.7, 92.4], [22.7, 100.1], [20.1, 94], [14.0, 89]].map(p => loc(...p)).map(([x, d]) => [x, Math.max(d, 1.5)]);
+    M.prism(g, body, -0.5, F + 12.0, BRICK, ROOF);
+    M.prism(g, [[-5.4, 1.6], [5.4, 1.6], [5.4, 44], [-5.4, 44]], F + 12.0, F + 17.5, BRICK);
+    for (const s of [-1, 1]) M.quad(rf, [s * 5.9, F + 17.5, 1.5], [0, F + 20.3, 1.5], [0, F + 20.3, 44], [s * 5.9, F + 17.5, 44], ROOF);
+    const [kx, kd] = loc(42, 75);                                   // octagonal dome over the crossing
+    M.lathe(g, kx, kd, [[6.6, F + 12], [6.6, F + 19.5]], BRICK, 8, Math.PI / 8); M.lathe(g, kx, kd, [[6.6, F + 19.5], [7.0, F + 19.8], [7.0, F + 20.2], [6.4, F + 20.3]], TRIM, 8, Math.PI / 8);
+    M.lathe(ld, kx, kd, [[6.4, F + 20.3], [6.0, F + 22.4], [4.8, F + 24.2], [3.0, F + 25.5], [1.2, F + 26.0]], SLATE, 8, Math.PI / 8);
+    M.lathe(g, kx, kd, [[1.3, F + 26.0], [1.1, F + 28.3], [1.35, F + 28.5]], TRIM, 8, Math.PI / 8); M.lathe(ld, kx, kd, [[1.35, F + 28.5], [0.8, F + 29.4], [0.1, F + 30.1], [0.05, F + 31.4]], SLATE, 12);
+    const [tx, td] = loc(43.6, 55.8);                               // brick bell tower with a conical spire
+    M.box(g, tx - 2.2, tx + 2.2, -0.5, F + 26, td - 2.2, td + 2.2, BRICK);
+    for (const y of [F + 16, F + 20.8]) { for (const e of [-1, 1]) { for (const t of [-0.85, 0.85]) { M.face(dk, M.arch(tx + t, y, 1.0, y + 2.2), td + e * 2.24, DARK); M.quad(dk, [tx + e * 2.24, y, td + t - 0.5], [tx + e * 2.24, y, td + t + 0.5], [tx + e * 2.24, y + 2.6, td + t + 0.5], [tx + e * 2.24, y + 2.6, td + t - 0.5], DARK); } } M.cornice(g, tx - 2.2, tx + 2.2, y - 0.9, y - 0.4, td - 2.2, td + 2.2, 0.3, TRAV); }
+    M.cornice(g, tx - 2.2, tx + 2.2, F + 25.4, F + 26.2, td - 2.2, td + 2.2, 0.4, TRAV);
+    M.lathe(g, tx, td, [[2.0, F + 26.2], [0.12, F + 34.0]], C('#b5704c'), 12);
+    for (const [ex, ed] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) M.lathe(g, tx + ex * 1.85, td + ed * 1.85, [[0.45, F + 26.2], [0.4, F + 27.8], [0.03, F + 29.6]], C('#b5704c'), 8);
+    M.box(br, tx - 0.05, tx + 0.05, F + 33.9, F + 35.4, td - 0.05, td + 0.05, IRON); M.box(br, tx - 0.35, tx + 0.35, F + 34.7, F + 34.8, td - 0.05, td + 0.05, IRON);
+    M.footprint(body, -2, F + 20); M.footprint([[-12, -0.2], [12, -0.2], [12, 1.6], [-12, 1.6]], -2, F + 23);
+  }
+
+  // ---- the front of the Pincio: three terraces above the Roma fountain, the rostral columns and the loggia at the top ----
+  {
+    const retain = (a, ya, yb, hw, k = BRICK, G2 = br) => { K.box(G2, a, a + 0.8, ya, yb, -hw, hw, k); K.cornice(g, a, a + 0.8, yb - 0.55, yb, -hw, hw, 0.35, TRIM); };
+    const deck = (a0, a1, y, hw) => { K.box(g, a0, a1, -1, y, -hw, hw, WH2); for (const s of [-1, 1]) K.box(br, a0, a1, -1, y - 0.05, s * hw, s * (hw + 0.6), BRICK); };
+    deck(79.6, 96, 4.4, 17); retain(79.2, -1, 4.5, 17.6);
+    for (const [d0, d1] of [[-17, -9], [9, 17]]) K.balustrade(g, [79.6, d0], [79.6, d1], 4.5, 1.1, TRIM);
+    // the two rostral columns with ships' prows and trophies
+    for (const s of [-1, 1]) {
+      const a = 84.5, d = s * 12.5;
+      K.box(g, a - 1.7, a + 1.7, 4.4, 5.4, d - 1.7, d + 1.7, TRAV); K.box(g, a - 1.3, a + 1.3, 5.4, 8.0, d - 1.3, d + 1.3, WH); K.cornice(g, a - 1.3, a + 1.3, 8.0, 8.6, d - 1.3, d + 1.3, 0.35, TRIM);
+      K.lathe(g, a, d, [[0.95, 8.6], [0.8, 9.1], [0.7, 12.5], [0.58, 17.2], [0.95, 17.7], [1.05, 18.1]], GRAN, 18);
+      K.box(g, a - 1.0, a + 1.0, 18.1, 18.5, d - 1.0, d + 1.0, TRIM);
+      for (const y of [10.4, 12.8, 15.2]) for (const e of [-1, 1]) { FIG.chain(g, [K.P(a - 0.1, y, d + e * 0.6), K.P(a - 0.1, y, d + e * 1.35), K.P(a - 0.1, y + 0.45, d + e * 1.85)], 0.3, 0.09, WH2, 8); ell(g, ...K.P(a - 0.1, y - 0.15, d + e * 1.0), 0.16, 0.16, 0.5, WH2, 8); }
+      K.figure(g, a, 18.5, d, -1, 0, G => { FIG.limb(G, [0, 0, 0], [0, 2.4, 0], 0.18, 0.12, GRAN, 8); ell(G, 0, 1.4, -0.1, 0.55, 0.75, 0.25, GRAN, 10); ell(G, 0, 2.55, 0, 0.3, 0.33, 0.3, GRAN, 10); for (const t of [-1, 1]) { ell(G, 0.75 * t, 1.1, -0.1, 0.5, 0.55, 0.1, GRAN, 12); FIG.limb(G, [0, 0.3, 0.05], [1.25 * t, 2.5, 0.05], 0.06, 0.03, GRAN, 5); } });
+    }
+    // first terrace: three niches with statues, balustrade and the captive Dacians
+    const A1 = 95.4, niche = [-8, 0, 8].flatMap(d => { const r = 2.2; return [[d - r, 4.4], ...Array.from({ length: 13 }, (_, i) => [d - r * Math.cos(Math.PI * i / 12), 7.2 + r * Math.sin(Math.PI * i / 12)]), [d + r, 4.4]]; });
+    const nf = [[-15, 4.35], ...niche, [15, 4.35], [15, 10.6], [-15, 10.6]];
+    // the wall faces the piazza: a face in the d–y plane at constant a
+    const faceA = (outl, a, k, G2 = g) => { const pts = outl.map(p => new THREE.Vector2(p[0], p[1])); for (const t of THREE.ShapeUtils.triangulateShape(pts, [])) { const [p, q, r] = t.map(i => outl[i]); G2.tri(K.P(a, p[1], p[0]), K.P(a, q[1], q[0]), K.P(a, r[1], r[0]), [p[0] / 3, p[1] / 3], [q[0] / 3, q[1] / 3], [r[0] / 3, r[1] / 3], k); } };
+    faceA(nf, A1, WH);
+    for (const d of [-8, 0, 8]) {
+      faceA(Array.from({ length: 13 }, (_, i) => [d - 2.2 * Math.cos(Math.PI * i / 12), 7.2 + 2.2 * Math.sin(Math.PI * i / 12)]).concat([[d + 2.2, 4.4], [d - 2.2, 4.4]]), A1 + 1.9, C('#8d8271'));
+      for (const e of [-1, 1]) K.box(g, A1, A1 + 1.9, 4.4, 7.2, d + e * 2.2 - 0.08, d + e * 2.2 + 0.08, WH2);
+      for (let i = 0; i < 12; i++) { const p = t => [d - 2.2 * Math.cos(Math.PI * t / 12), 7.2 + 2.2 * Math.sin(Math.PI * t / 12)], u = p(i), v = p(i + 1); K.quad(g, [A1, u[1], u[0]], [A1, v[1], v[0]], [A1 + 1.9, v[1], v[0]], [A1 + 1.9, u[1], u[0]], WH2); }
+      K.box(g, A1 + 0.3, A1 + 1.5, 4.4, 5.0, d - 0.8, d + 0.8, TRIM); fig(g, A1 + 0.9, 5.0, d, -1, 0, 3.1);
+    }
+    for (const d of [-13.2, -4, 4, 13.2]) K.box(g, A1 - 0.3, A1, 4.4, 9.9, d - 0.55, d + 0.55, TRIM);
+    K.cornice(g, A1, A1 + 0.6, 9.9, 10.7, -15.2, 15.2, 0.45, TRIM);
+    deck(97.4, 106.4, 10.6, 15);
+    K.balustrade(g, [95.7, -14.6], [95.7, 14.6], 10.7, 1.15, TRIM);
+    for (const d of [-12.5, -4.2, 4.2, 12.5]) { K.box(g, 96.2, 97.6, 10.6, 12.0, d - 0.7, d + 0.7, WH); fig(g, 96.9, 12.0, d, -1, 0, 3.2, MARB, { male: true, beard: true, robe: true, arms: { l: [[-0.2, 1.1, -0.2], [0.05, 0.95, -0.25]], r: [[0.2, 1.1, -0.2], [-0.05, 0.95, -0.25]] } }); }
+    // second terrace: the great relief
+    K.box(g, 106.4, 107.4, 10.6, 17.2, -13, 13, WH);
+    for (const e of [-1, 1]) K.box(g, 106.0, 106.4, 10.6, 16.4, e * 10.6 - 0.8, e * 10.6 + 0.8, TRIM);
+    K.box(g, 106.25, 106.4, 11.4, 15.8, -9.4, 9.4, WH2);
+    for (let i = 0; i < 70; i++) { const d = (lrng() - 0.5) * 17.5, y = 12.0 + lrng() * lrng() * 3.0, r = 0.25 + lrng() * 0.45; ell(g, ...K.P(106.25, y, d), 0.18, r * (1 + lrng()), r * 0.8, MARB, 7); }
+    for (const d of [-3.5, 3.5]) fig(g, 105.7, 11.6, d, -1, 0, 3.4, MARB, { robe: true, cloak: d > 0 ? 1 : -1 });
+    K.cornice(g, 106.2, 107.4, 16.4, 17.2, -13.2, 13.2, 0.5, TRIM);
+    deck(107.4, 124.6, 17.0, 13);
+    // top: the loggia of three arches with its columns, carrying the terrace and its balustrade
+    const A3 = 123.6, arches = [-7.4, 0, 7.4].flatMap(d => { const r = 2.7; return [[d - r, 17.0], ...Array.from({ length: 15 }, (_, i) => [d - r * Math.cos(Math.PI * i / 14), 21.6 + r * Math.sin(Math.PI * i / 14)]), [d + r, 17.0]]; });
+    for (const a of [A3, A3 + 2.2]) faceA([[-12.4, 16.95], ...arches, [12.4, 16.95], [12.4, 25.4], [-12.4, 25.4]], a, C('#dcc9a4'));
+    for (const d of [-7.4, 0, 7.4]) for (let i = 0; i < 14; i++) { const p = t => [d - 2.7 * Math.cos(Math.PI * t / 14), 21.6 + 2.7 * Math.sin(Math.PI * t / 14)], u = p(i), v = p(i + 1); K.quad(g, [A3, u[1], u[0]], [A3, v[1], v[0]], [A3 + 2.2, v[1], v[0]], [A3 + 2.2, u[1], u[0]], WH2); }
+    for (const d of [-7.4, 0, 7.4]) for (const e of [-1, 1]) K.box(g, A3, A3 + 2.2, 17, 21.6, d + e * 2.7 - 0.06, d + e * 2.7 + 0.06, WH2);
+    faceA([[-10.5, 17], [10.5, 17], [10.5, 24.8], [-10.5, 24.8]], A3 + 5.6, C('#7a5f48'), br);
+    for (const d of [-11.6, -10.4, -4.3, -3.1, 3.1, 4.3, 10.4, 11.6]) K.column(g, A3 - 0.65, d, 17.0, 24.2, 0.42, TRIM, TRIM);
+    K.cornice(g, A3 - 0.9, A3 + 5.8, 24.4, 25.6, -12.6, 12.6, 0.55, TRIM);
+    deck(124.6, 142, 25.5, 12.4); K.box(g, A3 - 0.5, 129.4, 25.4, 25.65, -12.6, 12.6, WH2);
+    for (const s of [-1, 1]) K.box(br, A3, 129.4, 17, 25.4, s * 12.4 - 0.4, s * 12.4 + 0.4, BRICK);
+    K.balustrade(g, [A3 - 0.5, -12.3], [A3 - 0.5, 12.3], 25.65, 1.2, TRIM);
+    for (const s of [-1, 1]) K.balustrade(g, [A3 - 0.5, s * 12.3], [141.5, s * 12.3], 25.65, 1.2, TRIM);
+    for (let i = 0; i < 90; i++) { const a = 80 + lrng() * 75, s = lrng() < 0.5 ? -1 : 1, d = s * (19 + lrng() * 24); cypress(a, d, 6 + lrng() * 11); }
+    K.footprint([[95, -15], [98, -15], [98, 15], [95, 15]], -2, 12); K.footprint([[106, -13], [108, -13], [108, 13], [106, 13]], -2, 18); K.footprint([[123, -13], [130, -13], [130, 13], [123, 13]], -2, 27);
+  }
+
+  // ---- the piazza's cast-iron lamp posts with four lanterns ----
+  const lantern = new Geo();
+  for (const [a, b] of [[-27, 22], [27, 22], [-27, -22], [27, -22], [-24, -62], [24, -62], [-34, 62], [34, 62]]) {
+    K.lathe(br, a, b, [[0.5, 0], [0.4, 0.9], [0.22, 1.3], [0.12, 8.6], [0.18, 8.8], [0.06, 9.8], [0.0, 10.2]], IRON, 10);
+    for (const [ex, ed] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const P2 = t => K.P(a + ex * t[0], t[1], b + ed * t[0]);
+      FIG.chain(br, [P2([0.1, 8.5]), P2([0.5, 9.25]), P2([1.0, 9.2]), P2([1.15, 8.7])], 0.05, 0.04, IRON, 5);
+      K.lathe(lantern, a + ex * 1.15, b + ed * 1.15, [[0.06, 8.7], [0.22, 8.55], [0.17, 8.05], [0.03, 7.98]], C('#fff1c9'), 8);
+    }
+  }
+  scene.add(g.mesh(LM.steps), br.mesh(PLAIN), dk.mesh(PLAIN), ld.mesh(LM.lead), rf.mesh(PLAIN), leaf.mesh(PLAIN), lantern.mesh(LM.lantern, false), wt.mesh(LM.water, false), fl.mesh(LM.fall, false));
+  const cob = tex(256, 256, (c, w, h) => { c.fillStyle = '#a9a49b'; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 16) for (let x = (y / 16 % 2) * 8; x < w; x += 16) { const v = lrng() * 50; c.fillStyle = `rgb(${158 + v},${153 + v},${145 + v})`; c.fillRect(x + 1, y + 1, 13, 13); } });
+  scene.add(pave.mesh(lam(cob, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), false));
+  KEEP_OUT.push((x, y) => { const dx = x - O[0], dy = y - O[1], a = dx * cr + dy * sr, b = -dx * sr + dy * cr; return (a > -90 && a < 145 && Math.abs(b) < 55) || (Math.abs(a) < 80 && b > -135 && b < 105); });
+}
 // ---------- Petersdom and Castel Sant'Angelo (procedural; frames from the OSM footprints) ----------
 // St Peter's: local origin at the dome (OSM cupola). The axis dome → obelisk (the piazza's centre line) is the front, −z
 // towards the piazza, +z to the apse; local x across the church. The site falls away towards the piazza (up to 28 m), so
@@ -3191,7 +4032,7 @@ const LABELS = [
   ['Palatin', 41.88905, 12.48740, 50], ['Tempel der Venus und Roma', 41.89085, 12.48895, 30], ['Circus Maximus', 41.88610, 12.48510, 20],
   ['Vittoriano', 41.89440, 12.48300, 88], ['Palazzo Venezia', 41.89625, 12.48170, 48], ['Colle Oppio / Domus Aurea', 41.89290, 12.49560, 30], ['San Clemente', 41.88940, 12.49760, 35],
   ['Kaiserforen', 41.89430, 12.48700, 30], ['Celio', 41.88570, 12.49380, 30],
-  ['Pantheon', 41.89861, 12.47687, 50], ['Trevi-Brunnen', 41.90089, 12.48331, 32], ['Petersdom', 41.90216, 12.45395, 140], ['Engelsburg', 41.90294, 12.46619, 58], ['Balkon des Palazzo Venezia', 41.89604, 12.48175, 16], ['Stazione Termini', 41.90100, 12.50160, 35], ['Santa Maria Maggiore', 41.89760, 12.49850, 80], ['Piazza della Repubblica', 41.90270, 12.49660, 30],
+  ['Pantheon', 41.89861, 12.47687, 50], ['Trevi-Brunnen', 41.90089, 12.48331, 32], ['Petersdom', 41.90216, 12.45395, 140], ['Engelsburg', 41.90294, 12.46619, 58], ['Balkon des Palazzo Venezia', 41.89604, 12.48175, 16], ['Spanische Treppe', 41.9061, 12.4828, 30], ['Trinità dei Monti', 41.90622, 12.48337, 42], ['Piazza del Popolo', 41.910708, 12.476343, 44], ['Porta del Popolo', 41.91152, 12.47600, 31], ['Pincio', 41.91109, 12.47789, 34], ['Stazione Termini', 41.90100, 12.50160, 35], ['Santa Maria Maggiore', 41.89760, 12.49850, 80], ['Piazza della Repubblica', 41.90270, 12.49660, 30],
 ].map(([name, lat, lon, h]) => {
   const [x, y] = ll(lat, lon), el = document.createElement('div');
   if (I18N.de['l.' + name]) setT(el, 'l.' + name); else el.textContent = name; document.getElementById('labels').appendChild(el);
@@ -3306,6 +4147,11 @@ for (const l of LABELS) if (!['Kolosseum', 'Konstantinsbogen'].includes(l.name))
 // the island: centred on San Bartolomeo all'Isola (OSM)
 // the balcony of Palazzo Venezia, seen from the piazza (camera 80 m out along the facade's normal, a little above)
 Object.assign(VIEWS, { 'Balkon des Palazzo Venezia': [255, 72, 80, -868.9, 644.4, 11.5], balkon: [255, 72, 80, -868.9, 644.4, 11.5], palazzo: [255, 70, 150, -869.9, 648.1, 14], mussolini: [255, 84, 9, -868.9, 644.4, 13.5] });
+// the Spanish Steps from the piazza, up the axis (#spagna)
+Object.assign(VIEWS, { 'Spanische Treppe': [64, 71, 135, -794.2, 1733.3, 5], spagna: [64, 71, 135, -794.2, 1733.3, 5] });
+// Trinità dei Monti from above the steps (#trinita); Piazza del Popolo from above the gate (#popolo), the twin churches
+// (#zwillinge), the gate's inner front (#porta) and the Pincio front (#pincio)
+for (const [names, v] of [[['Trinità dei Monti', 'trinita'], [74, 80, 78, -747.4, 1756.2, 19]], [['Piazza del Popolo', 'popolo'], [162, 66, 260, -1323.7, 2233.9, 6]], [['zwillinge'], [162, 79, 105, -1305, 2172, 14]], [['Porta del Popolo', 'porta'], [345, 82, 62, -1358.8, 2341, 12]], [['Pincio', 'pincio'], [72, 77, 135, -1232, 2285, 12]]]) for (const n of names) VIEWS[n] = v;
 Object.assign(VIEWS, { Tiberinsel: [40, 60, 230, -1151, 8, 10], Pantheon: [210, 70, 170, -1291, 940, 16], 'Trevi-Brunnen': [340.6, 70, 60, -756, 1184, 10], Petersdom: [270, 68, 330, -3216.8, 1322.1, 30], Engelsburg: [200, 66, 220, -2159.5, 1409, 20] });   // closer, from the piazza in front
 // flights (click navigation, view presets): a straight flight when it is clear of buildings, otherwise up above the roofs,
 // across and down. Camera positions are three.js coords (x, height, −north), so the data point is (x, −z) at height y.
@@ -3523,7 +4369,7 @@ function setNight(on) {
   hemi.color.setHex(on ? 0x3a4a78 : DAY.hemi[0]); hemi.groundColor.setHex(on ? 0x1a1612 : DAY.hemi[1]); hemi.intensity = on ? 0.6 : DAY.hemi[2];
   sun.color.setHex(on ? 0x9db2ff : DAY.sun[0]); sun.intensity = on ? 1.2 : DAY.sun[1];
   MAT.win.emissiveIntensity = MAT.shop.emissiveIntensity = on ? 1 : 0;
-  MAT.col.emissiveIntensity = on ? 0.6 : 0; MV.m.emissiveIntensity = on ? 0.15 : 0; LM.stone.emissiveIntensity = on ? 0.35 : 0; LM.brick.emissiveIntensity = on ? 0.3 : 0; LM.coffer.emissiveIntensity = on ? 0.35 : 0; LM.water.emissiveIntensity = on ? 0.6 : 0; MV.g.emissiveIntensity = on ? 5 : 1;
+  MAT.col.emissiveIntensity = on ? 0.6 : 0; MV.m.emissiveIntensity = on ? 0.15 : 0; LM.stone.emissiveIntensity = on ? 0.35 : 0; LM.brick.emissiveIntensity = on ? 0.3 : 0; LM.coffer.emissiveIntensity = on ? 0.35 : 0; LM.lantern.emissiveIntensity = on ? 1 : 0; LM.steps.emissiveIntensity = on ? 0.16 : 0; for (const m of [...LM.tablets, ...LM.panels]) m.emissiveIntensity = on ? 0.16 : 0; LM.water.emissiveIntensity = on ? 0.6 : 0; MV.g.emissiveIntensity = on ? 5 : 1;
   NIGHT.frame = 0; renderer.shadowMap.needsUpdate = true;
   document.getElementById('nightBtn').classList.toggle('on', on);
 }
