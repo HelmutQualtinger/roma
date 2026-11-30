@@ -122,17 +122,55 @@ Der Live-Modus misst die echte Trittleistung an einem angeschlossenen Ergometer 
 
 ### Voraussetzungen
 
-Der Live-Modus funktioniert nur, wenn der Ergometer-Server die Seite ausliefert. Im Projektordner `~/Ergometer` starten:
+- Ein Mac mit Bluetooth, wenige Meter vom Ergometer entfernt. Das Handy oder der Browser verbindet sich nicht selbst mit dem Ergometer; das übernimmt der Mac.
+- Ein Ergometer mit Bluetooth Low Energy. Erprobt ist der Christopeit AX 4000, der sich als FitShow-Modul meldet (Name wie `FS-1837D8`). Andere Geräte mit dem Fitness-Standard FTMS werden ebenfalls gesucht, sind aber nicht erprobt; die Zuordnung der Widerstandsstufen 7 bis 15 ist auf den AX 4000 abgestimmt.
+- Das Programm [Ergometer](https://github.com/HelmutQualtinger/Ergometer) und [uv](https://docs.astral.sh/uv/).
 
-```
-uv run ergometer.py --panel --site ~/roma
-```
+Ein Bluetooth-Pairing in den Systemeinstellungen ist nicht nötig und nicht sinnvoll: Das Programm sucht das Gerät selbst.
 
-Danach im Browser öffnen:
+### Einmalig einrichten
 
-```
-http://127.0.0.1:8050/site/roma3d.html
-```
+1. uv installieren, falls es fehlt: `brew install uv`
+2. Programm holen: `git clone https://github.com/HelmutQualtinger/Ergometer.git ~/Ergometer`
+3. Das Ergometer wecken (ein paar Umdrehungen treten) und prüfen, ob der Mac es sieht:
+
+   ```
+   cd ~/Ergometer
+   uv run ergometer.py --scan
+   ```
+
+   Die Liste zeigt Adresse, Signalstärke und Name; Fitnessgeräte sind mit `[fitness machine]` markiert.
+4. Beim ersten Mal fragt macOS, ob das Terminal Bluetooth verwenden darf. **Erlauben.** Wurde die Frage abgelehnt: Systemeinstellungen → Datenschutz & Sicherheit → Bluetooth.
+
+### Verbinden und starten
+
+1. Andere Apps auf Handy, Tablet oder Computer vom Ergometer trennen (z. B. Kinomap, Rouvy). Es nimmt nur **eine** Bluetooth-Verbindung gleichzeitig an.
+2. Das Ergometer wecken (ein paar Umdrehungen treten).
+3. Den Server im Projektordner `~/Ergometer` starten:
+
+   ```
+   uv run ergometer.py --panel --site ~/roma
+   ```
+
+   Er sucht das Ergometer, verbindet sich und meldet „Connected to …“. Findet er es nicht, sucht er alle 30 Sekunden erneut; er muss dafür nicht neu gestartet werden.
+4. Im Browser auf demselben Mac öffnen:
+
+   ```
+   http://127.0.0.1:8050/site/roma3d.html
+   ```
+
+   Mit `…/roma3d.html?live` startet der Live-Modus sofort.
+
+Beenden mit `Ctrl+C`; eine laufende Aufzeichnung wird dabei gespeichert. Es kann nur ein Server laufen (sonst „Address already in use“).
+
+Wird nicht das richtige Gerät gefunden, lässt es sich festlegen:
+
+| Option | Wirkung |
+|---|---|
+| `--name TEXT` | Sucht ein Gerät, dessen Name `TEXT` enthält, z. B. `--name FS-1837`. |
+| `--address ID` | Verbindet mit genau diesem Gerät (auf dem Mac eine UUID aus `--scan`). |
+| `--timeout S` | Suchdauer in Sekunden (Standard 10). |
+| `--port N` | Anderer Port; die Adresse im Browser ändert sich entsprechend. |
 
 Auf GitHub Pages, einem anderen Webserver oder direkt über `file://` läuft die Seite im Demo-Modus; ein rotes Band über der Statuszeile meldet „Ergometer-Server nicht erreichbar“.
 
@@ -168,7 +206,7 @@ Solange keine Verbindung besteht, zeigt ein rotes Band über der Statuszeile den
 - Sternenhimmel mit Mond
 - beleuchtete Fenster und Schaufenster; einzelne Fenster gehen nach und nach an und aus
 - Straßenlaternen mit Lichtkegeln
-- angestrahltes Kolosseum, Vittoriano, Pantheon, Trevi-Brunnen, Spanische Treppe mit Trinità dei Monti und Piazza del Popolo
+- angestrahltes Kolosseum, Vittoriano, Pantheon, Trevi-Brunnen, Spanische Treppe mit Trinità dei Monti, Piazza del Popolo und Santa Maria Maggiore
 
 Die Radfahrt funktioniert im Nachtmodus wie am Tag. Ein Scheinwerfer an der Kamera leuchtet dabei den Radfahrer und den Löwen an.
 
@@ -189,6 +227,9 @@ Die Radfahrt funktioniert im Nachtmodus wie am Tag. Ein Scheinwerfer an der Kame
 | Die Bildrate ist niedrig | Die Ansicht „Kolosseum nah“ oder den Nachtmodus ausschalten. Die Auflösung passt sich automatisch an. |
 | Die Radfahrt startet nicht oder hängt | Die Fahrt mit **Radfahrt** stoppen und neu starten. |
 | Der Live-Modus läuft als Demo | Prüfen, ob der Ergometer-Server läuft und die Seite über `http://127.0.0.1:8050/site/roma3d.html` geöffnet wurde. |
+| „Ergometer nicht verbunden“ oder „Ergometer not found“ | Ein paar Umdrehungen treten, andere Apps vom Ergometer trennen, Bluetooth am Mac einschalten, Abstand verringern; mit `--scan` prüfen, ob das Gerät erscheint. |
+| `--scan` findet nichts | In den Systemeinstellungen unter Datenschutz & Sicherheit → Bluetooth dem Terminal den Zugriff erlauben. |
+| Verbunden, aber die Werte stehen still | Das Ergometer ist eingeschlafen. Server beenden, treten und neu starten. |
 | Die Schrift ist nicht in der richtigen Sprache | Im Auswahlfeld die Sprache wechseln oder `?lang=` in der Adresse setzen. |
 
 ---
