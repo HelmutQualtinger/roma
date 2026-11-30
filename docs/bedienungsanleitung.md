@@ -28,6 +28,7 @@ Beim ersten Aufruf richtet sich die Sprache nach dem Browser; ohne passende Spra
 | Verschieben | Rechte Taste ziehen | Mit zwei Fingern ziehen |
 | Zoomen | Mausrad oder Trackpad-Geste | Zwei Finger zusammen- oder auseinanderziehen |
 | Hinfliegen | Kurz auf einen Punkt klicken: Die Kamera fliegt dorthin und kommt mit jedem Klick näher (bis 80 m) | Kurz tippen |
+| Google Earth öffnen | Rechtsklick ohne Ziehen (auch Ctrl-Klick): Ein kleines Fenster zeigt den Link zu ungefähr derselben Ansicht in Google Earth, auch während der Fahrt | — |
 
 - Die Kamera lässt sich bis unter die Horizontale drehen, um in den Himmel zu schauen (nachts sichtbar: Sterne und Mond).
 - Der Zoom ist begrenzt: näher als 25 m oder weiter als 5 km geht es nicht.
@@ -206,7 +207,7 @@ Solange keine Verbindung besteht, zeigt ein rotes Band über der Statuszeile den
 - Sternenhimmel mit Mond
 - beleuchtete Fenster und Schaufenster; einzelne Fenster gehen nach und nach an und aus
 - Straßenlaternen mit Lichtkegeln
-- angestrahltes Kolosseum, Vittoriano, Pantheon, Trevi-Brunnen, Spanische Treppe mit Trinità dei Monti, Piazza del Popolo und Santa Maria Maggiore
+- angestrahltes Kolosseum, Vittoriano, Pantheon, Trevi-Brunnen, Spanische Treppe mit Trinità dei Monti, Piazza del Popolo, Santa Maria Maggiore und die Città Universitaria der Sapienza
 
 Die Radfahrt funktioniert im Nachtmodus wie am Tag. Ein Scheinwerfer an der Kamera leuchtet dabei den Radfahrer und den Löwen an.
 

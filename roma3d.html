@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://helmutqualtinger.github.io/roma/">
 <meta property="og:title" content="Kolosseum 3D – Rom in Three.js">
-<meta property="og:description" content="5,8 × 4 km Rom rund um das Kolosseum bis zum Petersdom: prozedurales Kolosseum und Vittoriano, Radfahrt mit Steigung, Leistung und Höhe, Nachtmodus. DE · EN · IT · FR.">
+<meta property="og:description" content="6,8 × 4 km Rom rund um das Kolosseum bis zum Petersdom: prozedurales Kolosseum und Vittoriano, Radfahrt mit Steigung, Leistung und Höhe, Nachtmodus. DE · EN · IT · FR.">
 <meta property="og:image" content="https://helmutqualtinger.github.io/roma/docs/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -51,6 +51,12 @@
   body.live #ride, body.live #spd { display: none; } body.live.demo #spd { display: flex; }
   #ui label.lv, #ui label.pc { font-size: 13px; align-items: center; gap: 6px; padding: 0 10px; border-radius: 6px; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.15); }
   #ui label.lv input, #ui label.pc input { width: 52px; font: 13px -apple-system, system-ui, sans-serif; }
+  /* right click on the scene: link to the same view in Google Earth */
+  #gepop { position: fixed; z-index: 30; background: #fff; padding: 9px 13px; border-radius: 8px; box-shadow: 0 3px 14px rgba(0,0,0,.35); font-size: 13px; white-space: nowrap; }
+  #gepop[hidden] { display: none; }
+  #gepop a { display: block; font-weight: 700; color: #1a56c4; text-decoration: none; }
+  #gepop a:hover { text-decoration: underline; }
+  #gepop span { display: block; margin-top: 3px; font-size: 11px; color: #667; font-variant-numeric: tabular-nums; }
   #load { position: fixed; inset: 0; display: grid; place-items: center; font-size: 15px; color: #333; }
 </style>
 <script src="scene.js"></script>
@@ -93,6 +99,7 @@
   <select id="lang" aria-label="Sprache / Language"><option value="de" title="Deutsch">🇩🇪</option><option value="en" title="English">🇬🇧</option><option value="it" title="Italiano">🇮🇹</option><option value="fr" title="Français">🇫🇷</option></select>
 </div>
 <div id="labels"></div>
+<div id="gepop" hidden><a id="gelink" target="_blank" rel="noopener" data-i18n="ge.link">In Google Earth öffnen ↗</a><span id="gepos"></span></div>
 <div id="hud" style="display:none"></div>
 <div id="conn" style="display:none"></div>
 <div id="fps">– fps</div>
@@ -112,7 +119,7 @@
   <canvas id="prof" width="236" height="64"></canvas>
   <canvas id="mini" width="236" height="120"></canvas>
 </div>
-<div id="info" data-i18n="info">Kolosseum, Rom · Ausschnitt 5,8 × 4 km · Gebäude, Straßen, Grünflächen © OpenStreetMap-Mitwirkende (ODbL)</div>
+<div id="info" data-i18n="info">Kolosseum, Rom · Ausschnitt 6,8 × 4 km · Gebäude, Straßen, Grünflächen © OpenStreetMap-Mitwirkende (ODbL)</div>
 
 <script>
 // ---------- UI languages ----------
@@ -120,64 +127,72 @@
 const I18N = {
   de: {
     title: 'Kolosseum 3D', place: 'Orte …', load: 'Szene wird aufgebaut …',
+    'ge.link': 'In Google Earth öffnen ↗',
     'v.ge': 'Google-Earth-Ansicht', 'v.close': 'Kolosseum nah', 'v.arco': 'Konstantinsbogen', 'v.top': 'Draufsicht',
     rot: 'Rundflug', lab: 'Beschriftung', 'ride.play': 'Radfahrt ▶', 'ride.pause': 'Radfahrt ❚❚', 'ride.again': 'Radfahrt ↻',
     route: 'Route', 'mode.bike': 'Rad 🚴', 'mode.run': 'Laufen 🏃', 'mode.tip': 'Radfahrer oder Läufer (Geist und Pacemaker wechseln mit)', night: 'Nacht', fish: 'Fischauge', tour: 'Tour ▶', 'tour.stop': 'Tour ■', 'mob.ui': 'Menü ein/aus', 'mob.stats': 'Werte ein/aus', 'mob.map': 'Karte ein/aus', music: 'Musik ♪', 'music.tip': 'Hintergrundmusik in Schleife; Shift-Klick wählt eine andere Datei', 'cam.chase': 'Kamera: hinter Rad', 'cam.drone': 'Kamera: Drohne', speed: 'Tempo',
     's.grade': 'Steigung', 's.speed': 'Geschwindigkeit', 's.power': 'Leistung', 's.alt': 'Höhe',
-    info: 'Kolosseum, Rom · Ausschnitt 5,8 × 4 km · Gebäude, Straßen, Grünflächen © OpenStreetMap-Mitwirkende (ODbL)',
+    info: 'Kolosseum, Rom · Ausschnitt 6,8 × 4 km · Gebäude, Straßen, Grünflächen © OpenStreetMap-Mitwirkende (ODbL)',
     live: 'Live-Ergometer', 'live.pause': 'Pause ❚❚', 'live.go': 'Weiter ▶', 'live.paused': 'Pause', 'live.nodata': 'keine Daten vom Ergometer', 'live.noconn': 'Ergometer nicht verbunden', 'live.noserver': 'Ergometer-Server nicht erreichbar', 'live.demo': 'Demo – kein Ergometer', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Bereit – das Rennen startet mit dem ersten Tritt', 'live.save': 'Speichern ⤓', 'live.nothing': 'Noch keine Fahrt aufgezeichnet – das Rennen startet mit dem ersten Tritt.',
     weight: 'Gewicht (Fahrer + Rad)', 's.cad': 'Trittfrequenz', 's.res': 'Widerstand', 's.lap': 'Runde', 's.ghost': 'Last Round', 's.dist': 'Strecke', 's.kcal': 'Energie', rpm: 'U/min', lap: 'Runde', 'lap.last': 'letzte Runde',
     'where.col': 'Rund um das Kolosseum', timelapse: 'Zeitraffer',
     'l.Kolosseum': 'Kolosseum', 'l.Konstantinsbogen': 'Konstantinsbogen', 'l.Forum Romanum': 'Forum Romanum', 'l.Palatin': 'Palatin',
     'l.Tempel der Venus und Roma': 'Tempel der Venus und Roma', 'l.Circus Maximus': 'Circus Maximus', 'l.Kaiserforen': 'Kaiserforen', 'l.Celio': 'Celio', 'l.Trevi-Brunnen': 'Trevi-Brunnen', 'l.Balkon des Palazzo Venezia': 'Balkon des Palazzo Venezia', 'l.Spanische Treppe': 'Spanische Treppe', 'l.Pantheon': 'Pantheon',
+    'l.La Sapienza': 'Universität La Sapienza',
     'l.Vittoriano': 'Vittoriano', 'l.Palazzo Venezia': 'Palazzo Venezia', 'l.Colle Oppio / Domus Aurea': 'Colle Oppio / Domus Aurea', 'l.San Clemente': 'San Clemente', 'l.Petersdom': 'Petersdom', 'l.Engelsburg': 'Engelsburg', 'l.Trinità dei Monti': 'Trinità dei Monti', 'l.Piazza del Popolo': 'Piazza del Popolo', 'l.Porta del Popolo': 'Porta del Popolo', 'l.Pincio': 'Pincio', 'l.Stazione Termini': 'Bahnhof Termini', 'l.Santa Maria Maggiore': 'Santa Maria Maggiore', 'l.Piazza della Repubblica': 'Piazza della Repubblica', 'l.Tiberinsel': 'Tiberinsel',
     // runner mode: tr() prefers key + '.run' (no word of a bike while running)
     'ride.play.run': 'Lauf ▶', 'ride.pause.run': 'Lauf ❚❚', 'ride.again.run': 'Lauf ↻', 'cam.chase.run': 'Kamera: hinter Läufer', 'weight.run': 'Gewicht (Läufer)', 's.cad.run': 'Schrittfrequenz', 'rpm.run': 'Schritte/min', 'live.ready.run': 'Bereit – das Rennen startet mit dem ersten Schritt', 'live.nothing.run': 'Noch nichts aufgezeichnet – das Rennen startet mit dem ersten Schritt.', 'mode.tip.run': 'Läufer (Geist und Pacemaker laufen mit); Klick wechselt den Modus',
   },
   en: {
     title: 'Colosseum 3D', place: 'Places …', load: 'Building scene …',
+    'ge.link': 'Open in Google Earth ↗',
     'v.ge': 'Google Earth view', 'v.close': 'Colosseum close-up', 'v.arco': 'Arch of Constantine', 'v.top': 'Top view',
     rot: 'Orbit', lab: 'Labels', 'ride.play': 'Bike ride ▶', 'ride.pause': 'Bike ride ❚❚', 'ride.again': 'Bike ride ↻',
     route: 'Route', 'mode.bike': 'Bike 🚴', 'mode.run': 'Run 🏃', 'mode.tip': 'Cyclist or runner (ghost and pacemaker follow)', night: 'Night', fish: 'Fisheye', tour: 'Tour ▶', 'tour.stop': 'Tour ■', 'mob.ui': 'Show/hide the menu', 'mob.stats': 'Show/hide the metrics', 'mob.map': 'Show/hide the map', music: 'Music ♪', 'music.tip': 'Background music in a loop; Shift-click picks another file', 'cam.chase': 'Camera: behind bike', 'cam.drone': 'Camera: drone', speed: 'Speed',
     's.grade': 'Gradient', 's.speed': 'Speed', 's.power': 'Power', 's.alt': 'Altitude',
-    info: 'Colosseum, Rome · 5.8 × 4 km area · Buildings, roads, green spaces © OpenStreetMap contributors (ODbL)',
+    info: 'Colosseum, Rome · 6.8 × 4 km area · Buildings, roads, green spaces © OpenStreetMap contributors (ODbL)',
     live: 'Live ergometer', 'live.pause': 'Pause ❚❚', 'live.go': 'Resume ▶', 'live.paused': 'Paused', 'live.nodata': 'no data from the ergometer', 'live.noconn': 'ergometer not connected', 'live.noserver': 'ergometer server not reachable', 'live.demo': 'Demo – no ergometer', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Ready – the race starts with your first pedal stroke', 'live.save': 'Save ⤓', 'live.nothing': 'Nothing recorded yet – the race starts with your first pedal stroke.',
     weight: 'Weight (rider + bike)', 's.cad': 'Cadence', 's.res': 'Resistance', 's.lap': 'Lap', 's.ghost': 'Last Round', 's.dist': 'Distance', 's.kcal': 'Energy', rpm: 'rpm', lap: 'Lap', 'lap.last': 'last lap',
     'where.col': 'Around the Colosseum', timelapse: 'Time-lapse',
     'l.Kolosseum': 'Colosseum', 'l.Konstantinsbogen': 'Arch of Constantine', 'l.Forum Romanum': 'Roman Forum', 'l.Palatin': 'Palatine Hill',
     'l.Tempel der Venus und Roma': 'Temple of Venus and Roma', 'l.Circus Maximus': 'Circus Maximus', 'l.Kaiserforen': 'Imperial Fora', 'l.Celio': 'Caelian Hill', 'l.Trevi-Brunnen': 'Trevi Fountain', 'l.Balkon des Palazzo Venezia': 'Balcony of Palazzo Venezia', 'l.Spanische Treppe': 'Spanish Steps', 'l.Pantheon': 'Pantheon',
+    'l.La Sapienza': 'Sapienza University',
     'l.Vittoriano': 'Victor Emmanuel II Monument', 'l.Palazzo Venezia': 'Palazzo Venezia', 'l.Colle Oppio / Domus Aurea': 'Oppian Hill / Domus Aurea', 'l.San Clemente': 'Basilica of San Clemente', 'l.Petersdom': 'St Peter’s Basilica', 'l.Engelsburg': 'Castel Sant’Angelo', 'l.Trinità dei Monti': 'Trinità dei Monti', 'l.Piazza del Popolo': 'Piazza del Popolo', 'l.Porta del Popolo': 'Porta del Popolo', 'l.Pincio': 'Pincian Hill', 'l.Stazione Termini': 'Termini Station', 'l.Santa Maria Maggiore': 'Basilica of St Mary Major', 'l.Piazza della Repubblica': 'Piazza della Repubblica', 'l.Tiberinsel': 'Tiber Island',
     // runner mode: tr() prefers key + '.run' (no word of a bike while running)
     'ride.play.run': 'Run ▶', 'ride.pause.run': 'Run ❚❚', 'ride.again.run': 'Run ↻', 'cam.chase.run': 'Camera: behind runner', 'weight.run': 'Weight (runner)', 's.cad.run': 'Step rate', 'rpm.run': 'steps/min', 'live.ready.run': 'Ready – the race starts with your first step', 'live.nothing.run': 'Nothing recorded yet – the race starts with your first step.', 'mode.tip.run': 'Runner (ghost and pacemaker run too); click to switch mode',
   },
   it: {
     title: 'Colosseo 3D', place: 'Luoghi …', load: 'Costruzione della scena …',
+    'ge.link': 'Apri in Google Earth ↗',
     'v.ge': 'Vista Google Earth', 'v.close': 'Colosseo da vicino', 'v.arco': 'Arco di Costantino', 'v.top': 'Vista dall’alto',
     rot: 'Volo circolare', lab: 'Etichette', 'ride.play': 'Giro in bici ▶', 'ride.pause': 'Giro in bici ❚❚', 'ride.again': 'Giro in bici ↻',
     route: 'Percorso', 'mode.bike': 'Bici 🚴', 'mode.run': 'Corsa 🏃', 'mode.tip': 'Ciclista o corridore (fantasma e pacemaker seguono)', night: 'Notte', fish: 'Fisheye', tour: 'Tour ▶', 'tour.stop': 'Tour ■', 'mob.ui': 'Mostra/nascondi il menu', 'mob.stats': 'Mostra/nascondi i valori', 'mob.map': 'Mostra/nascondi la mappa', music: 'Musica ♪', 'music.tip': 'Musica di sottofondo in loop; Maiusc-clic sceglie un altro file', 'cam.chase': 'Camera: dietro la bici', 'cam.drone': 'Camera: drone', speed: 'Velocità',
     's.grade': 'Pendenza', 's.speed': 'Velocità', 's.power': 'Potenza', 's.alt': 'Altitudine',
-    info: 'Colosseo, Roma · Area di 5,8 × 4 km · Edifici, strade, aree verdi © Collaboratori di OpenStreetMap (ODbL)',
+    info: 'Colosseo, Roma · Area di 6,8 × 4 km · Edifici, strade, aree verdi © Collaboratori di OpenStreetMap (ODbL)',
     live: 'Ergometro live', 'live.pause': 'Pausa ❚❚', 'live.go': 'Riprendi ▶', 'live.paused': 'In pausa', 'live.nodata': 'nessun dato dall’ergometro', 'live.noconn': 'ergometro non collegato', 'live.noserver': 'server dell’ergometro non raggiungibile', 'live.demo': 'Demo – nessun ergometro', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Pronti – la gara parte con la prima pedalata', 'live.save': 'Salva ⤓', 'live.nothing': 'Ancora nessuna corsa registrata – la gara parte con la prima pedalata.',
     weight: 'Peso (ciclista + bici)', 's.cad': 'Cadenza', 's.res': 'Resistenza', 's.lap': 'Giro', 's.ghost': 'Last Round', 's.dist': 'Distanza', 's.kcal': 'Energia', rpm: 'giri/min', lap: 'Giro', 'lap.last': 'ultimo giro',
     'where.col': 'Intorno al Colosseo', timelapse: 'Accelerazione',
     'l.Kolosseum': 'Colosseo', 'l.Konstantinsbogen': 'Arco di Costantino', 'l.Forum Romanum': 'Foro Romano', 'l.Palatin': 'Palatino',
     'l.Tempel der Venus und Roma': 'Tempio di Venere e Roma', 'l.Circus Maximus': 'Circo Massimo', 'l.Kaiserforen': 'Fori Imperiali', 'l.Celio': 'Celio', 'l.Trevi-Brunnen': 'Fontana di Trevi', 'l.Balkon des Palazzo Venezia': 'Balcone di Palazzo Venezia', 'l.Spanische Treppe': 'Scalinata di Trinità dei Monti', 'l.Pantheon': 'Pantheon',
+    'l.La Sapienza': 'La Sapienza – Città Universitaria',
     'l.Vittoriano': 'Vittoriano', 'l.Palazzo Venezia': 'Palazzo Venezia', 'l.Colle Oppio / Domus Aurea': 'Colle Oppio / Domus Aurea', 'l.San Clemente': 'Basilica di San Clemente', 'l.Petersdom': 'Basilica di San Pietro', 'l.Engelsburg': 'Castel Sant’Angelo', 'l.Trinità dei Monti': 'Trinità dei Monti', 'l.Piazza del Popolo': 'Piazza del Popolo', 'l.Porta del Popolo': 'Porta del Popolo', 'l.Pincio': 'Pincio', 'l.Stazione Termini': 'Stazione Termini', 'l.Santa Maria Maggiore': 'Santa Maria Maggiore', 'l.Piazza della Repubblica': 'Piazza della Repubblica', 'l.Tiberinsel': 'Isola Tiberina',
     // runner mode: tr() prefers key + '.run' (no word of a bike while running)
     'ride.play.run': 'Corsa ▶', 'ride.pause.run': 'Corsa ❚❚', 'ride.again.run': 'Corsa ↻', 'cam.chase.run': 'Camera: dietro il corridore', 'weight.run': 'Peso (corridore)', 's.cad.run': 'Frequenza dei passi', 'rpm.run': 'passi/min', 'live.ready.run': 'Pronti – la gara parte con il primo passo', 'live.nothing.run': 'Ancora nessuna corsa registrata – la gara parte con il primo passo.', 'mode.tip.run': 'Corridore (fantasma e pacemaker corrono anche loro); clic per cambiare modalità',
   },
   fr: {
     title: 'Colisée 3D', place: 'Lieux …', load: 'Construction de la scène …',
+    'ge.link': 'Ouvrir dans Google Earth ↗',
     'v.ge': 'Vue Google Earth', 'v.close': 'Colisée de près', 'v.arco': 'Arc de Constantin', 'v.top': 'Vue de dessus',
     rot: 'Survol', lab: 'Étiquettes', 'ride.play': 'Balade à vélo ▶', 'ride.pause': 'Balade à vélo ❚❚', 'ride.again': 'Balade à vélo ↻',
     route: 'Itinéraire', 'mode.bike': 'Vélo 🚴', 'mode.run': 'Course 🏃', 'mode.tip': 'Cycliste ou coureur (fantôme et pacemaker suivent)', night: 'Nuit', fish: 'Fisheye', tour: 'Tour ▶', 'tour.stop': 'Tour ■', 'mob.ui': 'Afficher/masquer le menu', 'mob.stats': 'Afficher/masquer les valeurs', 'mob.map': 'Afficher/masquer la carte', music: 'Musique ♪', 'music.tip': 'Musique de fond en boucle ; Maj-clic choisit un autre fichier', 'cam.chase': 'Caméra : derrière le vélo', 'cam.drone': 'Caméra : drone', speed: 'Vitesse',
     's.grade': 'Pente', 's.speed': 'Vitesse', 's.power': 'Puissance', 's.alt': 'Altitude',
-    info: 'Colisée, Rome · Zone de 5,8 × 4 km · Bâtiments, routes, espaces verts © Contributeurs d’OpenStreetMap (ODbL)',
+    info: 'Colisée, Rome · Zone de 6,8 × 4 km · Bâtiments, routes, espaces verts © Contributeurs d’OpenStreetMap (ODbL)',
     live: 'Ergomètre en direct', 'live.pause': 'Pause ❚❚', 'live.go': 'Reprendre ▶', 'live.paused': 'En pause', 'live.nodata': 'aucune donnée de l’ergomètre', 'live.noconn': 'ergomètre non connecté', 'live.noserver': 'serveur de l’ergomètre injoignable', 'live.demo': 'Démo – pas d’ergomètre', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Prêt – la course démarre au premier coup de pédale', 'live.save': 'Enregistrer ⤓', 'live.nothing': 'Rien d’enregistré pour l’instant – la course démarre au premier coup de pédale.',
     weight: 'Poids (cycliste + vélo)', 's.cad': 'Cadence', 's.res': 'Résistance', 's.lap': 'Tour', 's.ghost': 'Last Round', 's.dist': 'Distance', 's.kcal': 'Énergie', rpm: 'tr/min', lap: 'Tour', 'lap.last': 'dernier tour',
     'where.col': 'Autour du Colisée', timelapse: 'Accéléré',
     'l.Kolosseum': 'Colisée', 'l.Konstantinsbogen': 'Arc de Constantin', 'l.Forum Romanum': 'Forum romain', 'l.Palatin': 'Mont Palatin',
     'l.Tempel der Venus und Roma': 'Temple de Vénus et de Rome', 'l.Circus Maximus': 'Cirque Maxime', 'l.Kaiserforen': 'Forums impériaux', 'l.Celio': 'Mont Cælius', 'l.Trevi-Brunnen': 'Fontaine de Trevi', 'l.Balkon des Palazzo Venezia': 'Balcon du palais de Venise', 'l.Spanische Treppe': 'Escalier de la Trinité-des-Monts', 'l.Pantheon': 'Panthéon',
+    'l.La Sapienza': 'Université La Sapienza',
     'l.Vittoriano': 'Monument à Victor-Emmanuel II', 'l.Palazzo Venezia': 'Palais de Venise', 'l.Colle Oppio / Domus Aurea': 'Colline Oppius / Domus Aurea', 'l.San Clemente': 'Basilique Saint-Clément', 'l.Petersdom': 'Basilique Saint-Pierre', 'l.Engelsburg': 'Château Saint-Ange', 'l.Trinità dei Monti': 'La Trinité-des-Monts', 'l.Piazza del Popolo': 'Place du Peuple', 'l.Porta del Popolo': 'Porte du Peuple', 'l.Pincio': 'Pincio', 'l.Stazione Termini': 'Gare de Termini', 'l.Santa Maria Maggiore': 'Basilique Sainte-Marie-Majeure', 'l.Piazza della Repubblica': 'Place de la République', 'l.Tiberinsel': 'Île Tibérine',
     // runner mode: tr() prefers key + '.run' (no word of a bike while running)
     'ride.play.run': 'Course ▶', 'ride.pause.run': 'Course ❚❚', 'ride.again.run': 'Course ↻', 'cam.chase.run': 'Caméra : derrière le coureur', 'weight.run': 'Poids (coureur)', 's.cad.run': 'Fréquence de pas', 'rpm.run': 'pas/min', 'live.ready.run': 'Prêt – la course démarre au premier pas', 'live.nothing.run': 'Rien d’enregistré pour l’instant – la course démarre au premier pas.', 'mode.tip.run': 'Coureur (fantôme et pacemaker courent aussi) ; clic pour changer de mode',
@@ -251,7 +266,7 @@ renderer.shadowMap.autoUpdate = false;
 const SUN_DIR = sun.position.clone().normalize();
 const L_F = SUN_DIR.clone().negate(), L_R = new THREE.Vector3().crossVectors(L_F, new THREE.Vector3(0, 1, 0)).normalize(), L_U = new THREE.Vector3().crossVectors(L_R, L_F);
 const SHADOW = {
-  overview: { size: Math.min(8192, renderer.capabilities.maxTextureSize), half: 3000, dist: 2200, depth: 2200, normalBias: 0.5 },
+  overview: { size: Math.min(8192, renderer.capabilities.maxTextureSize), half: 3450, dist: 2200, depth: 2200, normalBias: 0.5 },
   ride: { size: 4096, half: 220, dist: 900, depth: 450, normalBias: 0.08 },
 };
 let shadowMode = null;
@@ -495,6 +510,14 @@ const SPF = (() => {
     for (let k = 0; k < n; k++) if (f.inArm(p.x + (q.x - p.x) * k / n, p.y + (q.y - p.y) * k / n)) return true; return false; });
   return f;
 })();
+// La Sapienza's Città Universitaria: the buildings inside its OSM outline are drawn by its own section further down
+const CAMPUS = (() => {
+  const O = [1843, 1391], A = 20.7 * Math.PI / 180, c = Math.cos(A), s = Math.sin(A);
+  const ring = [[1549, 1507], [1932, 1668], [2208, 1385], [2150, 1287], [1845, 1149], [1809, 1200], [1789, 1187], [1733, 1151], [1662, 1206], [1653, 1229], [1685, 1241], [1670, 1278], [1663, 1276], [1633, 1356], [1642, 1360], [1629, 1396], [1598, 1384]];
+  const inside = (x, y) => { let r = false; ring.forEach(([x1, y1], i) => { const [x2, y2] = ring[(i + 1) % ring.length]; if ((y1 > y) !== (y2 > y) && x < (x2 - x1) * (y - y1) / (y2 - y1) + x1) r = !r; }); return r; };
+  const W = (u, v) => [O[0] + u * c - v * s, O[1] + u * s + v * c], local = (x, y) => [(x - O[0]) * c + (y - O[1]) * s, -(x - O[0]) * s + (y - O[1]) * c];
+  return { O, A, W, local, inside, list: [], mats: [] };
+})();
 const BLD = new Map(), BC = 40;
 const bldAdd = (ring, zb, zt) => {
   const xs = ring.map(p => p.x), ys = ring.map(p => p.y), e = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
@@ -518,6 +541,7 @@ for (const b of S.buildings) {
     if ((u / 118) ** 2 + (v / 134) ** 2 < 1 || (u < 0 && u > -200 && Math.abs(v) < 74)) continue;   // the oval with its colonnades, and the Piazza Retta
     if (Math.abs(u) < 260 && Math.abs(v) < 220 && SPF.hits(outer)) continue;                         // any OSM outline reaching into an arm
   }
+  if (CAMPUS.inside(cx, cy)) { CAMPUS.list.push({ b, outer, holes, cx, cy }); continue; }
   // modelled further down: Trinità dei Monti, Piazza del Popolo's churches and gate, and the Pincio loggia (an unnamed outline)
   if (['Chiesa di Trinità dei Monti', 'Basilica di Santa Maria del Popolo', 'Santa Maria in Montesanto', 'Chiesa di Santa Maria dei Miracoli', 'Porta del Popolo', 'Basilica di Santa Maria Maggiore', 'Colonna della Pace a Santa Maria Maggiore'].includes(b.n) || Math.hypot(cx - 423.6, cy - 867.3) < 3 || Math.hypot(cx + 1195.5, cy - 2295.5) < 9) continue;
   const pv = b.n === 'Palazzo Venezia', T = kind => pv ? PVG[kind] ||= new Geo() : G[kind].at(cx, cy);
@@ -2906,6 +2930,263 @@ const SCULPT = {
   scene.add(g.mesh(LM.steps), dk.mesh(PLAIN), ld.mesh(PLAIN), rf.mesh(PLAIN), iron.mesh(PLAIN));
   floodlit(scene.children.slice(n0), [0.77, -0.64], { gain: 0.7 });
 }
+// ---------- Città Universitaria of La Sapienza (Marcello Piacentini and others, 1932–35; chapel 1948–50) ----------
+// Frame (CAMPUS): origin at the Minerva statue, u along the main axis from the entrance to the Rettorato (20.7° north of
+// east), v to its left. Footprints from OSM; heights, facades, statue and inscriptions after Wikimedia Commons photos
+// (heights are estimates). The propylaea with their six travertine pillars, the Rettorato with portico, stairs and frieze
+// inscriptions, the Minerva (Arturo Martini) and her basin, the chapel of the Divina Sapienza and the fronts of Lettere and
+// Giurisprudenza are modelled; the other institutes are their OSM footprints with the campus's three kinds of facade
+// (travertine, ochre brick, dark brick with ribbon windows), roofs and cornices.
+{
+  const { A, W, local } = CAMPUS;
+  const G = gh(...W(-9, 0));                                       // the piazza's level
+  const K = kit(CAMPUS.O[0], CAMPUS.O[1], A, G);                   // x = u, d = v
+  const R = kit(CAMPUS.O[0], CAMPUS.O[1], A - Math.PI / 2, G);     // facades looking back along the axis: x = −v, d = u
+  const gl = (u, v) => gh(...W(u, v)) - G;
+  const low = (u0, u1, v0, v1) => { let m = Infinity; for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) m = Math.min(m, gl(u0 + (u1 - u0) * i / 6, v0 + (v1 - v0) * j / 6)); return m - 0.8; };
+  const st = new Geo(), br = new Geo(), dk = new Geo(), bz = new Geo(), rf = new Geo(), wt = new Geo(), iron = new Geo();
+  const TRAV = C('#e6dcc4'), TRAV2 = C('#d6ccb2'), TRIM = C('#efe8d6'), DARK = C('#1f2427'), BLIND = C('#9a5a3c'), OCHRE = C('#d2a36c'), CHAPEL = C('#cb9a80'), GRAN = C('#4d3f3b'), BRONZE = C('#34473f'), ROOF = C('#b9b0a0'), DOMET = C('#b5a993'), IRON = C('#2b2f31');
+  // textures: plain travertine slabs and ochre brick; three facades of 4 × 4 window cells (one cell = a 4 m bay, 4.5 m high)
+  const slabs = (g, w, h, base, joint, n) => { g.fillStyle = base; g.fillRect(0, 0, w, h); lspeck(g, w, h, n, 0.09); g.fillStyle = joint; for (let y = 0; y < h; y += 16) { g.fillRect(0, y, w, 1); for (let x = (y / 16) % 2 * 24; x < w; x += 48) g.fillRect(x, y, 1, 16); } };
+  const bricks = (g, w, h, base, joint, n) => { g.fillStyle = base; g.fillRect(0, 0, w, h); lspeck(g, w, h, n, 0.16); g.fillStyle = joint; for (let y = 0; y < h; y += 6) { g.fillRect(0, y, w, 1); for (let x = (y / 6) % 2 * 9; x < w; x += 18) g.fillRect(x, y, 1, 6); } };
+  const travM = lam(tex(256, 256, (g, w, h) => slabs(g, w, h, '#f4efe2', 'rgba(120,105,80,.22)', 2500)));
+  const brickM = lam(tex(256, 256, (g, w, h) => bricks(g, w, h, '#f2e7d8', 'rgba(110,80,50,.28)', 3000)));
+  const facade = (ground, paint, win) => {
+    const draw = (g, lit) => {
+      g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512);
+      if (!lit) ground(g, 512, 512, paint[0], paint[1], 5000);
+      for (let r = 0; r < 4; r++) for (let q = 0; q < 4; q++) win(g, q * 128, r * 128, lit, lrng());
+    };
+    const m = lam(tex(512, 512, g => draw(g, false)));
+    CAMPUS.mats.push({ m, lit: tex(512, 512, g => draw(g, true)) });
+    return m;
+  };
+  const sash = (frame, w) => (g, x, y, lit, r) => {                // upright window; canvas y runs downwards
+    if (lit) { g.fillStyle = r < 0.12 ? '#a9bfff' : `hsl(${34 + r * 12},80%,${56 + r * 14}%)`; g.fillRect(x + 64 - w / 2, y + 28, w, 70); return; }
+    g.fillStyle = frame; g.fillRect(x + 64 - w / 2 - 5, y + 23, w + 10, 82);
+    g.fillStyle = '#232a2e'; g.fillRect(x + 64 - w / 2, y + 28, w, 70);
+    if (r < 0.3) { g.fillStyle = '#9c5b3c'; g.fillRect(x + 64 - w / 2, y + 28, w, 18 + r * 130); }
+    g.fillStyle = 'rgba(230,225,210,.55)'; g.fillRect(x + 63, y + 28, 2, 70); g.fillRect(x + 64 - w / 2, y + 54, w, 2);
+    g.fillStyle = '#f3eddd'; g.fillRect(x + 64 - w / 2 - 8, y + 103, w + 16, 5);
+  };
+  const FAC = {
+    trav: facade(slabs, ['#e4dac2', 'rgba(110,95,70,.25)'], sash('#efe9da', 48)),
+    brick: facade(bricks, ['#c8965c', 'rgba(240,225,200,.45)'], sash('#e6dcc4', 54)),
+    ribbon: facade(bricks, ['#86503a', 'rgba(220,195,170,.35)'], (g, x, y, lit, r) => {
+      if (lit) { g.fillStyle = `hsl(${40 + r * 150},45%,${55 + r * 15}%)`; g.fillRect(x, y + 40, 128, 50); return; }
+      g.fillStyle = '#e4ded0'; g.fillRect(x, y + 35, 128, 60); g.fillStyle = '#27323a'; g.fillRect(x, y + 40, 128, 50);
+      g.fillStyle = '#cfd3d2'; for (let k = 0; k < 128; k += 32) g.fillRect(x + k, y + 40, 3, 50); g.fillRect(x, y + 58, 128, 2);
+    }),
+  };
+  const walls_ = { trav: new Geo(), brick: new Geo(), ribbon: new Geo() }, mon = { trav: new Geo() };
+  const WHITE1 = new THREE.Color(1, 1, 1);
+  // a block over a footprint (data coords): windowed walls up to the attic, plinth and cornice bands, flat roof
+  let hsh = 0;
+  const block = (geo, trim, outer, holes, floor, floors, attic = 1.4) => {
+    const zt = floor + floors * 4.5, top = zt + attic, zb = Math.min(...outer.map(p => gh(p.x, p.y))) - 0.8;
+    for (const ring of [outer, ...holes]) {
+      let a2 = 0; ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length]; a2 += p.x * q.y - q.x * p.y; });
+      const sg = (a2 > 0 ? 1 : -1) * (ring === outer ? 1 : -1);
+      ring.forEach((a, i) => {
+        const b = ring[(i + 1) % ring.length], len = a.distanceTo(b); if (len < 0.3) return;
+        const nx = sg * (b.y - a.y) / len, ny = -sg * (b.x - a.x) / len;
+        const strip = (g, o, ya, yb, k, du = 3) => g.quad(P3(a.x + nx * o, a.y + ny * o, ya), P3(b.x + nx * o, b.y + ny * o, ya), P3(b.x + nx * o, b.y + ny * o, yb), P3(a.x + nx * o, a.y + ny * o, yb), [0, ya / du], [len / du, ya / du], [len / du, yb / du], [0, yb / du], k);
+        const n = Math.round(len / 4);
+        hsh = Math.imul(hsh + 1, 2654435761) >>> 0; const uo = hsh % 1024, vo = (hsh >>> 10) % 64;
+        if (n) geo.quad(P3(a.x, a.y, floor), P3(b.x, b.y, floor), P3(b.x, b.y, zt), P3(a.x, a.y, zt), [uo, vo], [uo + n / 4, vo], [uo + n / 4, vo + floors / 4], [uo, vo + floors / 4], WHITE1);
+        else strip(trim, 0, floor, zt, TRAV);
+        strip(trim, 0, zb, floor, TRAV2);                                            // plinth down to the ground
+        strip(trim, 0.12, floor - 0.2, floor + 0.5, TRAV2);
+        strip(trim, 0, zt, top, TRAV);                                                // attic
+        strip(trim, 0.28, top - 0.45, top + 0.2, TRIM);                               // cornice
+      });
+    }
+    try {
+      const all = outer.concat(...holes);
+      for (const t of THREE.ShapeUtils.triangulateShape(outer, holes)) { const [p, q, r] = t.map(i => all[i]); rf.tri(P3(p.x, p.y, top), P3(q.x, q.y, top), P3(r.x, r.y, top), Z, Z, Z, ROOF); }
+    } catch { }
+    bldAdd(outer, zb, top + 0.2);
+  };
+  const ringOf = pts => pts.map(([u, v]) => new THREE.Vector2(...W(u, v)));
+  const generic = [];                                              // everything else inside the campus
+  const n0 = scene.children.length;                                // from here: the floodlit monuments
+
+  // ---- the propylaea: six travertine pillars under the inscribed architrave, between two brick blocks ----
+  {
+    const h = Math.max(gl(-212, -20), gl(-212, 0), gl(-212, 20)), lo = low(-212, -198, -46, 46);
+    for (const [x0, x1] of [[-42.1, -31.7], [31.7, 44.6]]) { R.box(br, x0, x1, lo, h + 18.5, -209, -199.4, OCHRE); R.box(st, x0 - 0.1, x1 + 0.1, lo, h + 1.1, -209.1, -199.3, TRAV2); R.footprint([[x0, -209], [x1, -209], [x1, -199.4], [x0, -199.4]], lo, h + 22); }
+    for (const x of [-22.5, -13.5, -4.5, 4.5, 13.5, 22.5]) { R.box(st, x - 1.15, x + 1.15, lo, h + 18.5, -208.6, -204.6, TRAV); R.footprint([[x - 1.2, -208.6], [x + 1.2, -208.6], [x + 1.2, -204.6], [x - 1.2, -204.6]], lo, h + 18.5); }
+    R.box(st, -42.4, 44.9, h + 18.5, h + 22, -209.25, -204.2, TRAV); R.box(st, -42.6, 45.1, h + 21.75, h + 22.15, -209.45, -204, TRIM);
+    const ins = ['VETVS · STVDIVM · VRBIS · QVOD · PER · TOT · HOMINVM · SAECVLA · MAGNA · GLORIA · FLORVIT', 'ANNO · MDCCCCXXXV · IN · HANC · SEDEM · ROMANA · MAGNIFICENTIA · DIGNAM · TRANSLATVM · EST'];
+    R.text(ins, 58, 2.6, 1.25, h + 20.15, -209.32, { base: null, ink: '#5f5440', px: 2048 });
+    R.text(ins, 58, 2.6, 1.25, h + 20.15, -204.12, { base: null, ink: '#5f5440', px: 2048, back: true });
+    for (const x of [-35.5, 38.5]) R.panel(3.2, 2.6, x, h + 20.2, -209.33, (g, w, hh) => {          // the carved arms near both ends
+      g.fillStyle = '#b3a587'; g.beginPath(); g.ellipse(w / 2, hh * 0.55, w * 0.16, hh * 0.34, 0, 0, 7); g.fill();
+      for (const s of [-1, 1]) { g.beginPath(); g.moveTo(w / 2, hh * 0.3); g.quadraticCurveTo(w / 2 + s * w * 0.5, 0, w / 2 + s * w * 0.42, hh * 0.75); g.quadraticCurveTo(w / 2 + s * w * 0.25, hh * 0.45, w / 2 + s * w * 0.1, hh * 0.6); g.fill(); }
+    }, 256);
+    R.box(st, -31.7, 31.7, h + 5.4, h + 6.1, -207.4, -205.4, TRAV2);                               // the bridge between the pillars
+    for (const d of [-207.35, -205.45]) { R.box(iron, -31.7, 31.7, h + 7.1, h + 7.2, d - 0.05, d + 0.05, IRON); for (let x = -31.2; x < 31.5; x += 0.8) R.box(iron, x - 0.03, x + 0.03, h + 6.1, h + 7.1, d - 0.03, d + 0.03, IRON); }
+    [-18, -9, 0, 9, 18].forEach((x, i) => {                        // banners: burgundy with the seal, white with the name
+      const draw = (g, w, hh) => {
+        const wine = '#73213a'; g.fillStyle = i % 2 ? '#f4f1ea' : wine; g.fillRect(0, 0, w, hh);
+        if (i % 2) { g.fillStyle = wine; g.save(); g.translate(w * 0.5, hh * 0.5); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${Math.round(w * 0.38)}px "Times New Roman", serif`; g.fillText('SAPIENZA', 0, -w * 0.13, hh * 0.9); g.font = `${Math.round(w * 0.19)}px "Times New Roman", serif`; g.fillText('UNIVERSITÀ DI ROMA', 0, w * 0.22, hh * 0.9); g.restore(); }
+        else { g.strokeStyle = '#f4f1ea'; g.lineWidth = 5; for (const r of [0.34, 0.27]) { g.beginPath(); g.arc(w / 2, hh * 0.42, w * r, 0, 7); g.stroke(); } g.fillStyle = '#f4f1ea'; g.beginPath(); g.moveTo(w * 0.5, hh * 0.35); g.quadraticCurveTo(w * 0.72, hh * 0.37, w * 0.68, hh * 0.47); g.lineTo(w * 0.5, hh * 0.44); g.lineTo(w * 0.32, hh * 0.47); g.quadraticCurveTo(w * 0.28, hh * 0.37, w * 0.5, hh * 0.35); g.fill(); g.textAlign = 'center'; g.font = `${Math.round(w * 0.12)}px "Times New Roman", serif`; g.fillText('STVDIVM VRBIS', w / 2, hh * 0.64, w * 0.9); }
+      };
+      R.panel(3.7, 10.2, x, h + 12.6, -206.7, draw, 256); R.panel(3.7, 10.2, x, h + 12.6, -206.55, draw, 256, true);
+    });
+    // the wall fountain on the left-hand block
+    R.box(st, -40.6, -33.4, h + 0.9, h + 5.2, -209.35, -209, TRIM); R.box(dk, -39.9, -34.1, h + 1.5, h + 4.5, -209.45, -209.35, C('#8d8369'));
+    R.box(st, -40.8, -33.2, h - 0.2, h + 0.9, -210.6, -209, TRAV2); R.quad(wt, [-40.4, h + 0.93, -210.3], [-33.6, h + 0.93, -210.3], [-33.6, h + 0.93, -209.4], [-40.4, h + 0.93, -209.4], WHITE1);
+    KEEP_OUT.push((x, y) => { const [u, v] = local(x, y); return u > -216 && u < -196 && Math.abs(v) < 48; });
+  }
+
+  // ---- the Rettorato with the Aula Magna ----
+  const h0 = Math.max(gl(22, -20), gl(22, 0), gl(22, 20)), F = h0 + 4, lo = low(20, 100, -52, 52);
+  {
+    for (const s of [-1, 1]) {                                     // the two wings: s = −1 on the viewer's left (north)
+      const x0 = Math.min(13.8 * s, 50 * s), x1 = Math.max(13.8 * s, 50 * s);
+      R.box(st, x0, x1, lo, h0 + 23.4, 42, 54.8, TRAV); R.box(st, x0, x1 + 0.0, h0 + 23.4, h0 + 24, 41.75, 55, TRIM); R.box(st, x0, x1, lo, h0 + 1.2, 41.85, 42, TRAV2);
+      for (let k = 0; k < 7; k++) {
+        const x = s * (17.4 + k * 4.75);
+        for (const [i, y] of [4.3, 9.5, 14.7].entries()) {
+          R.box(dk, x - 0.95, x + 0.95, h0 + y - 1.5, h0 + y + 1.5, 41.9, 42, DARK);
+          if (lrng() < 0.4) R.box(dk, x - 0.93, x + 0.93, h0 + y + 1.5 - 0.6 - lrng() * 1.4, h0 + y + 1.48, 41.86, 41.9, BLIND);
+          R.box(st, x - 1.2, x + 1.2, h0 + y - 1.74, h0 + y - 1.5, 41.75, 42, TRIM); R.box(dk, x - 0.04, x + 0.04, h0 + y - 1.5, h0 + y + 1.5, 41.84, 41.9, C('#b9b4a6'));
+          if (i === 2) R.box(st, x - 1.1, x + 1.1, h0 + y + 1.5, h0 + y + 1.75, 41.8, 42, TRIM);
+        }
+      }
+      R.footprint([[x0, 42], [x1, 42], [x1, 54.8], [x0, 54.8]], lo, h0 + 24);
+    }
+    R.text(['IN · PRIMIS · HOMINIS · EST · PROPRIA · VERI · INQVISITIO · ATQVE · INVESTIGATIO'], 35, 1.35, -31.8, h0 + 21.4, 41.9, { base: null, ink: '#5f5440', px: 2048 });
+    R.text(['DOCTRINA · EADEM · VIDETVR · ET · RECTE · FACIENDI · ET · BENE · DICENDI · MAGISTRA'], 35, 1.35, 31.8, h0 + 21.4, 41.9, { base: null, ink: '#5f5440', px: 2048 });
+    // the frontispiece: two travertine piers, four square pillars, the attic with STVDIVM VRBIS, the glazed wall behind
+    for (const s of [-1, 1]) { const x0 = Math.min(8.8 * s, 13.8 * s), x1 = Math.max(8.8 * s, 13.8 * s); R.box(st, x0, x1, lo, h0 + 28.4, 37, 54.8, TRAV); R.box(st, x0 - 0.15, x1 + 0.15, h0 + 28.4, h0 + 29, 36.75, 55, TRIM); R.footprint([[x0, 37], [x1, 37], [x1, 54.8], [x0, 54.8]], lo, h0 + 29); }
+    R.box(st, -8.8, 8.8, h0 + 25.4, h0 + 28.4, 35.4, 54.8, TRAV); R.box(st, -9, 9, h0 + 28.4, h0 + 29, 35.15, 55, TRIM);
+    R.text(['STVDIVM · VRBIS'], 15, 1.7, 0, h0 + 26.9, 35.33, { base: null, ink: '#4f4535' });
+    for (const x of [-7.9, -3.4, 3.4, 7.9]) { R.box(st, x - 0.85, x + 0.85, F, h0 + 25.4, 35.4, 37.2, TRAV); R.footprint([[x - 0.9, 35.4], [x + 0.9, 35.4], [x + 0.9, 37.2], [x - 0.9, 37.2]], F, h0 + 25.4); }
+    R.box(st, -8.8, 8.8, F, h0 + 25.4, 40.6, 54.8, TRAV2);
+    for (const [x0, x1] of [[-6.8, -4.4], [-2.5, 2.5], [4.4, 6.8]]) for (const [y0, y1] of [[F + 0.05, F + 8.2], [F + 12.6, h0 + 23.6]]) {
+      R.box(dk, x0, x1, y0, y1, 40.45, 40.6, DARK);
+      for (let x = x0; x <= x1 + 0.01; x += (x1 - x0) / (x1 - x0 > 3 ? 4 : 2)) R.box(iron, x - 0.06, x + 0.06, y0, y1, 40.38, 40.45, C('#4a4436'));
+      for (let y = y0; y <= y1 + 0.01; y += 1.9) R.box(iron, x0, x1, y - 0.05, y + 0.05, 40.38, 40.45, C('#4a4436'));
+    }
+    R.text(['RETTORATO', 'AULA MAGNA', 'BIBLIOTECA'], 4.8, 3.2, 0, F + 10.4, 40.5, { ink: '#3c3426', base: '#d9cfb4' });
+    R.box(st, -13.8, 13.8, lo, F, 34.4, 42, TRAV2);                // the portico floor
+    const N = 24; for (let i = 0; i < N; i++) { const d0 = 22 + i * 12.4 / N, hw = 21 - i * 0.2; R.box(st, -hw, hw, lo, h0 + (i + 1) * 4 / N, d0, 34.5, i % 2 ? TRAV : TRAV2); }
+    // the Aula Magna behind, with its curved back (OSM outline)
+    const am = [[54.4, 30.2], [94.8, 30.2], [94.9, 18.9], [97.6, 8.7], [98.5, 1.1], [98, -5.9], [95.1, -19.1], [95.2, -30.5], [54.4, -30.6]];
+    block(mon.trav, st, ringOf(am), [], G + h0, 4, 5);
+    KEEP_OUT.push((x, y) => { const [u, v] = local(x, y); return u > 18 && u < 106 && Math.abs(v) < 52; });
+  }
+
+  // ---- Lettere e Filosofia (south) and Giurisprudenza (north), with the reliefs on their fronts ----
+  const relief = (v, y, w, h, seed) => R.panel(w, h, -v, y, 24.45, (g, tw, th) => {
+    let q = seed; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
+    slabs(g, tw, th, '#ded3ba', 'rgba(110,95,70,.2)', 800);
+    for (let i = 0; i < 3; i++) {
+      const x = tw * (0.22 + i * 0.28) + (r() - 0.5) * 18, top = th * (0.08 + r() * 0.12);
+      for (const [dx, col] of [[5, 'rgba(95,80,55,.55)'], [0, '#efe7d4']]) {
+        g.fillStyle = g.strokeStyle = col; g.lineCap = 'round';
+        g.beginPath(); g.arc(x + dx, top + th * 0.08, th * 0.05, 0, 7); g.fill();
+        g.beginPath(); g.moveTo(x + dx - tw * 0.07, top + th * 0.16); g.lineTo(x + dx + tw * 0.07, top + th * 0.16); g.lineTo(x + dx + tw * 0.05, top + th * 0.5); g.lineTo(x + dx - tw * 0.05, top + th * 0.5); g.fill();
+        g.lineWidth = tw * 0.035; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x + dx + s * tw * 0.025, top + th * 0.48); g.lineTo(x + dx + s * tw * 0.06, th * 0.93); g.stroke(); g.beginPath(); g.moveTo(x + dx + s * tw * 0.06, top + th * 0.19); g.lineTo(x + dx + s * tw * (0.1 + r() * 0.06), top + th * (r() < 0.4 ? 0.02 : 0.38)); g.stroke(); }
+      }
+    }
+  }, 512);
+  const FRONT = { 'Facoltà di Lettere e Filosofia': -71.5, 'Giurisprudenza Scienze Politiche Statistica': 74 };
+
+  // ---- the Minerva and her basin ----
+  {
+    const bh = Math.max(gl(-15.6, -14), gl(-15.6, 14), gl(-1.6, -14), gl(-1.6, 14), gl(-8, 0)), bl = low(-17, 4, -16, 16);
+    for (const [u0, u1, v0, v1] of [[-16.2, -15.2, -14.8, 14.4], [-2, -1, -14.8, -3], [-2, -1, 3, 14.4], [-15.2, -2, -14.8, -13.8], [-15.2, -2, 13.4, 14.4]]) { K.box(st, u0, u1, bl, bh + 0.85, v0, v1, TRAV); K.box(st, u0 - 0.1, u1 + 0.1, bh + 0.75, bh + 0.95, v0 - 0.1, v1 + 0.1, TRIM); }
+    K.box(st, -15.2, -2, bl, bh + 0.1, -13.8, 13.4, TRAV2);
+    K.quad(wt, [-15.2, bh + 0.6, -13.8], [-2, bh + 0.6, -13.8], [-2, bh + 0.6, 13.4], [-15.2, bh + 0.6, 13.4], WHITE1);
+    K.box(st, -2.6, 2.4, bl, bh + 1.5, -3.2, 3.2, TRAV); K.box(st, -2.9, 2.7, bh + 1.5, bh + 1.75, -3.5, 3.5, TRIM);
+    K.box(dk, -1.15, 1.15, bh + 1.75, bh + 7.5, -1.25, 1.25, GRAN); K.box(dk, -1.35, 1.35, bh + 7.2, bh + 7.55, -1.45, 1.45, GRAN);
+    const y = bh + 7.55;
+    K.figure(bz, 0, y, 0, -1, 0, T => FIG.statue(T, 0, 0, 0, 5.2, BRONZE, { robe: true, arms: { l: [[-0.34, 1.72, -0.04], [-0.3, 2.04, -0.08]], r: [[0.34, 1.72, -0.02], [0.3, 2.04, -0.06]] } }));
+    K.box(bz, -0.3, -0.14, y + 5.8, y + 5.96, -2.3, 2.1, BRONZE);                                  // the lance held overhead
+    const disc = R.disk(0.85, y + 5.45, 1.45, 36);                                                // the round shield on her left
+    R.face(bz, disc, 0.28, BRONZE); R.face(bz, disc, 0.5, BRONZE); R.reveal(bz, disc, 0.28, 0.5, BRONZE);
+    R.archivolt(bz, 0.85, y + 5.45, 1.2, 0.14, 0.2, 0.28, C('#4d6355'), 24);
+    K.lathe(bz, 0.05, 0, [[0.34, y + 4.75], [0.2, y + 5.1], [0.03, y + 5.25]], BRONZE, 10);       // helmet
+    K.footprint([[-3, -3.5], [3, -3.5], [3, 3.5], [-3, 3.5]], bl, y + 7);
+    KEEP_OUT.push((x, y_) => { const [u, v] = local(x, y_); return u > -19 && u < 6 && Math.abs(v) < 18; });
+  }
+
+  // ---- the chapel of the Divina Sapienza: an oval brick drum with round windows, inscription band, tiled dome and lantern ----
+  {
+    const cu = -139.5, cv = 125.3, ru = 15.4, rv = 14.4, zs = rv / ru, b = gl(cu, cv - rv - 2), bl = low(cu - 20, cu + 27, cv - 17, cv + 17);
+    K.lathe(br, cu, cv, [[ru, bl], [ru, b + 15]], CHAPEL, 64, 0, zs);
+    K.lathe(st, cu, cv, [[ru + 0.1, bl], [ru + 0.1, b + 1.4]], TRAV2, 64, 0, zs);
+    K.lathe(st, cu, cv, [[ru, b + 14.6], [ru + 0.5, b + 14.8], [ru + 0.3, b + 16.2], [ru + 0.65, b + 16.4], [ru - 0.8, b + 16.6]], TRIM, 64, 0, zs);
+    K.lathe(br, cu, cv, [[14.2, b + 16.5], [14.2, b + 17.4]], CHAPEL, 64, 0, zs);
+    K.lathe(rf, cu, cv, [[14.6, b + 17.4], [13.6, b + 18.2], [11.2, b + 19.9], [8, b + 21.3], [4.5, b + 22.2], [2.4, b + 22.5]], DOMET, 64, 0, zs);
+    for (let i = 1; i < 6; i++) { const r = 14.2 - i * 2; K.lathe(st, cu, cv, [[r + 0.12, b + 17.75 + [0, 0.75, 2, 3.05, 3.8, 4.3][i]], [r - 0.1, b + 17.95 + [0, 0.75, 2, 3.05, 3.8, 4.3][i]]], C('#9d917c'), 64, 0, zs); }
+    K.lathe(st, cu, cv, [[2.7, b + 22.4], [2.7, b + 23.1], [1.9, b + 23.2]], TRIM, 20);
+    for (let i = 0; i < 8; i++) { const t = i / 8 * 6.2832; K.box(st, cu + 1.75 * Math.cos(t) - 0.14, cu + 1.75 * Math.cos(t) + 0.14, b + 23.1, b + 25.6, cv + 1.75 * Math.sin(t) - 0.14, cv + 1.75 * Math.sin(t) + 0.14, TRIM); }
+    K.lathe(st, cu, cv, [[2.3, b + 25.5], [2.3, b + 25.9], [1.1, b + 26.7], [0.2, b + 27.1]], TRIM, 20);
+    K.box(iron, cu - 0.07, cu + 0.07, b + 27, b + 29, cv - 0.07, cv + 0.07, IRON); K.box(iron, cu - 0.07, cu + 0.07, b + 28.2, b + 28.4, cv - 0.6, cv + 0.6, IRON);
+    // inscription once round the band, centred on the front (towards −v)
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(ru + 0.52, ru + 0.52, 1.1, 96, 1, true), new THREE.MeshLambertMaterial({ map: tex(4096, 48, (g, w, h) => {
+      g.fillStyle = '#e8e0cc'; g.fillRect(0, 0, w, h); g.fillStyle = '#453b2b'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 36px "Times New Roman", serif';
+      g.fillText('OMNIS · SAPIENTIA · A · DEO · EST · ET · CVM · ILLO · FVIT · SEMPER · ET · EST · ANTE · AEVVM', w / 2, h / 2, w * 0.7);
+    }) }));
+    band.position.set(...P3(...W(cu, cv), G + b + 15.5)); band.rotation.y = A + Math.PI; band.scale.z = zs; scene.add(band);
+    for (let i = 0; i < 20; i++) { const t = (i + 0.5) / 20 * 6.2832, x = cu + (ru + 0.1) * Math.cos(t), d = cv + (rv + 0.1) * Math.sin(t); K.lathe(br, x, d, [[0.45, bl], [0.45, b + 14.7]], C('#bd8d73'), 8); }
+    const onDrum = (deg, y, w, h, draw) => {                       // a panel lying on the drum at the angle deg (−90° = front)
+      const t = deg * Math.PI / 180, nu = Math.cos(t) / ru, nv = Math.sin(t) / rv, n = Math.hypot(nu, nv), x = cu + ru * Math.cos(t) + nu / n * 0.62, d = cv + rv * Math.sin(t) + nv / n * 0.62;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tex(256, Math.round(256 * h / w), draw), transparent: true, alphaTest: 0.5 }));
+      m.position.set(...P3(...W(x, d), G + y)); const [dx, dy] = [nu * Math.cos(A) - nv * Math.sin(A), nu * Math.sin(A) + nv * Math.cos(A)]; m.rotation.y = Math.atan2(dx, -dy); scene.add(m);
+    };
+    for (const deg of [-135, -90, -45, 45, 90, 135]) onDrum(deg, b + 11.2, 4, 4, (g, w) => {
+      const c = w / 2; for (const [r, f] of [[0.5, '#e8dfc9'], [0.38, '#b8834f'], [0.32, '#e8dfc9'], [0.28, '#2b3438']]) { g.fillStyle = f; g.beginPath(); g.arc(c, c, w * r, 0, 7); g.fill(); }
+      g.strokeStyle = '#cfc6ae'; g.lineWidth = 5; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(c - w * 0.27 * Math.cos(k * 0.785), c - w * 0.27 * Math.sin(k * 0.785)); g.lineTo(c + w * 0.27 * Math.cos(k * 0.785), c + w * 0.27 * Math.sin(k * 0.785)); g.stroke(); } g.beginPath(); g.arc(c, c, w * 0.12, 0, 7); g.stroke();
+    });
+    onDrum(-90, b + 4.8, 5.4, 9.2, (g, w, h) => {                  // the main door: travertine frame, Christ in the lunette
+      g.fillStyle = '#e9e1cd'; g.fillRect(0, 0, w, h); g.fillStyle = '#463c2c'; g.textAlign = 'center'; g.font = 'bold 17px "Times New Roman", serif'; g.fillText('A · DOMINI · MDCCCCXLVIII', w / 2, 26, w * 0.94);
+      g.fillStyle = '#6a5f4c'; g.beginPath(); g.arc(w / 2, h * 0.36, w * 0.27, Math.PI, 0); g.fill(); g.fillStyle = '#efe9da'; g.beginPath(); g.arc(w / 2, h * 0.27, w * 0.07, 0, 7); g.fill(); g.beginPath(); g.moveTo(w * 0.34, h * 0.36); g.lineTo(w / 2, h * 0.29); g.lineTo(w * 0.66, h * 0.36); g.fill();
+      g.fillStyle = '#5b6f6a'; g.fillRect(w * 0.24, h * 0.41, w * 0.52, h * 0.59); g.strokeStyle = '#41524e'; g.lineWidth = 3; g.strokeRect(w * 0.27, h * 0.43, w * 0.22, h * 0.55); g.strokeRect(w * 0.51, h * 0.43, w * 0.22, h * 0.55);
+    });
+    for (let i = 0; i < 5; i++) K.box(st, cu - 6.5 - (4 - i) * 0.3, cu + 6.5 + (4 - i) * 0.3, bl, b - 0.8 + i * 0.22, cv - rv - 2.9 + i * 0.4, cv - rv + 0.5, TRAV);
+    for (const [u0, u1] of [[-158.6, -153], [-126, -113.5]]) {      // the two side blocks
+      K.box(br, u0, u1, bl, b + 14, 118.4, 132, CHAPEL); K.box(st, u0 - 0.3, u1 + 0.3, b + 14, b + 14.7, 118.1, 132.3, TRIM); K.footprint([[u0, 118.4], [u1, 118.4], [u1, 132], [u0, 132]], bl, b + 15);
+    }
+    R.panel(5, 11.4, -125.2, b + 5.7, -158.72, (g, w, h) => {     // the side door with Pius XII's tablet and the figure above
+      g.fillStyle = '#d9cfba'; g.fillRect(w * 0.2, 0, w * 0.6, h * 0.2); g.fillStyle = '#5d6a62'; g.fillRect(w * 0.25, h * 0.01, w * 0.5, h * 0.18); g.fillStyle = '#efe9da'; g.beginPath(); g.arc(w / 2, h * 0.055, w * 0.07, 0, 7); g.fill(); g.beginPath(); g.moveTo(w * 0.3, h * 0.19); g.lineTo(w / 2, h * 0.07); g.lineTo(w * 0.7, h * 0.19); g.fill();
+      g.fillStyle = '#e6ddc8'; g.fillRect(0, h * 0.23, w, h * 0.77); g.fillStyle = '#463c2c'; g.textAlign = 'center'; g.font = 'bold 30px "Times New Roman", serif'; ['PIVS · XII · P · M', 'DIVINAE · SAPIENTIAE', 'EXCITAVIT', 'A · MDCCCCXLVIII'].forEach((t, i) => g.fillText(t, w / 2, h * 0.28 + i * 34, w * 0.82));
+      g.fillStyle = '#24423a'; g.fillRect(w * 0.2, h * 0.5, w * 0.6, h * 0.5); g.fillStyle = '#7c2230'; g.fillRect(w * 0.26, h * 0.62, w * 0.48, h * 0.38);
+    }, 512);
+    bldAdd(ringOf(Array.from({ length: 24 }, (_, i) => [cu + ru * Math.cos(i / 24 * 6.2832), cv + rv * Math.sin(i / 24 * 6.2832)])), G + bl, G + b + 27);
+    KEEP_OUT.push((x, y) => { const [u, v] = local(x, y); return u > -162 && u < -110 && v > 104 && v < 144; });
+  }
+
+  // ---- the other buildings inside the campus ----
+  for (const { b, outer, holes, cx, cy } of CAMPUS.list) {
+    const n = b.n || '', [u, v] = local(cx, cy);
+    if (n === 'Aula Magna' || n === 'Chiesa della Divina Sapienza' || Math.hypot(u + 204, v) < 8 || (Math.abs(u - 49) < 4 && Math.abs(Math.abs(v) - 37.5) < 4)) continue;   // modelled above
+    if (n !== 'Facoltà di Lettere e Filosofia' && u > 25 && u < 104 && v > -136 && v < -49) continue;   // museum rooms mapped inside Lettere
+    if (n in FRONT) {
+      const fl = G + Math.max(gl(24, FRONT[n] - 18), gl(24, FRONT[n] + 18));
+      block(mon.trav, st, outer, holes, fl, 4, 2.6); relief(FRONT[n], fl - G + 11.5, 11, 12.5, n.length * 977);
+      continue;
+    }
+    generic.push({ b, outer, holes, cx, cy });
+  }
+  scene.add(mon.trav.mesh(FAC.trav), st.mesh(travM), br.mesh(brickM), dk.mesh(PLAIN), bz.mesh(PLAIN), rf.mesh(PLAIN), iron.mesh(PLAIN), wt.mesh(LM.water, false));
+  floodlit(scene.children.slice(n0), [-Math.cos(A), -Math.sin(A)], { gain: 0.75 });
+  // the institutes keep lit windows at night instead of floodlights
+  const trim = new Geo(); rf.p.length = rf.uv.length = rf.c.length = 0;
+  for (const { b, outer, holes, cx, cy } of generic) {
+    const n = b.n || '';
+    const kind = /Genetica/.test(n) ? 'ribbon' : /Matematica|Statistic|Geologia|Segreterie/.test(n) ? 'trav' : 'brick';
+    const big = /Chimica|Fisica|Matematica|Ortopedia|Igiene|Farmacia|Fisiologia|Geologia|Zoologia/.test(n);
+    const floors = big ? 4 : /Genetica|Segreterie/.test(n) ? 3 : THREE.MathUtils.clamp(Math.floor((b.z - 1) / 4.5), 1, 4);
+    block(walls_[kind], trim, outer, holes, gh(cx, cy), floors);
+  }
+  for (const k in walls_) scene.add(walls_[k].mesh(FAC[k]));
+  scene.add(trim.mesh(travM), rf.mesh(PLAIN));
+}
 // ---------- Petersdom and Castel Sant'Angelo (procedural; frames from the OSM footprints) ----------
 // St Peter's: local origin at the dome (OSM cupola). The axis dome → obelisk (the piazza's centre line) is the front, −z
 // towards the piazza, +z to the apse; local x across the church. The site falls away towards the piazza (up to 28 m), so
@@ -4352,7 +4633,7 @@ const LABELS = [
   ['Palatin', 41.88905, 12.48740, 50], ['Tempel der Venus und Roma', 41.89085, 12.48895, 30], ['Circus Maximus', 41.88610, 12.48510, 20],
   ['Vittoriano', 41.89440, 12.48300, 88], ['Palazzo Venezia', 41.89625, 12.48170, 48], ['Colle Oppio / Domus Aurea', 41.89290, 12.49560, 30], ['San Clemente', 41.88940, 12.49760, 35],
   ['Kaiserforen', 41.89430, 12.48700, 30], ['Celio', 41.88570, 12.49380, 30],
-  ['Pantheon', 41.89861, 12.47687, 50], ['Trevi-Brunnen', 41.90089, 12.48331, 32], ['Petersdom', 41.90216, 12.45395, 140], ['Engelsburg', 41.90294, 12.46619, 58], ['Balkon des Palazzo Venezia', 41.89604, 12.48175, 16], ['Spanische Treppe', 41.9061, 12.4828, 30], ['Trinità dei Monti', 41.90622, 12.48337, 42], ['Piazza del Popolo', 41.910708, 12.476343, 44], ['Porta del Popolo', 41.91152, 12.47600, 31], ['Pincio', 41.91109, 12.47789, 34], ['Stazione Termini', 41.90100, 12.50160, 35], ['Santa Maria Maggiore', 41.89760, 12.49850, 80], ['Piazza della Repubblica', 41.90270, 12.49660, 30],
+  ['Pantheon', 41.89861, 12.47687, 50], ['Trevi-Brunnen', 41.90089, 12.48331, 32], ['Petersdom', 41.90216, 12.45395, 140], ['Engelsburg', 41.90294, 12.46619, 58], ['Balkon des Palazzo Venezia', 41.89604, 12.48175, 16], ['Spanische Treppe', 41.9061, 12.4828, 30], ['Trinità dei Monti', 41.90622, 12.48337, 42], ['Piazza del Popolo', 41.910708, 12.476343, 44], ['Porta del Popolo', 41.91152, 12.47600, 31], ['Pincio', 41.91109, 12.47789, 34], ['Stazione Termini', 41.90100, 12.50160, 35], ['Santa Maria Maggiore', 41.89760, 12.49850, 80], ['Piazza della Repubblica', 41.90270, 12.49660, 30], ['La Sapienza', 41.90306, 12.51514, 44],
 ].map(([name, lat, lon, h]) => {
   const [x, y] = ll(lat, lon), el = document.createElement('div');
   if (I18N.de['l.' + name]) setT(el, 'l.' + name); else el.textContent = name; document.getElementById('labels').appendChild(el);
@@ -4474,6 +4755,9 @@ Object.assign(VIEWS, { 'Spanische Treppe': [64, 71, 135, -794.2, 1733.3, 5], spa
 for (const [names, v] of [[['Trinità dei Monti', 'trinita'], [74, 80, 78, -747.4, 1756.2, 19]], [['Piazza del Popolo', 'popolo'], [162, 66, 260, -1323.7, 2233.9, 6]], [['zwillinge'], [162, 79, 105, -1305, 2172, 14]], [['Porta del Popolo', 'porta'], [345, 82, 62, -1358.8, 2341, 12]], [['Pincio', 'pincio'], [72, 77, 135, -1232, 2285, 12]]]) for (const n of names) VIEWS[n] = v;
 // Santa Maria Maggiore: the main front (#maggiore, also the entry in the places list) and the apse front (#esquilino)
 VIEWS['Santa Maria Maggiore'] = VIEWS.maggiore = [310, 75, 125, 537, 778, 22]; VIEWS.esquilino = [130, 77, 135, 470, 832, 20];
+// La Sapienza: along the axis over the campus (#sapienza), the entrance (#propilei), the Minerva before the Rettorato
+// (#minerva) and the chapel (#cappella)
+VIEWS['La Sapienza'] = VIEWS.sapienza = [69, 64, 330, 1786.9, 1369.8, 8]; Object.assign(VIEWS, { propilei: [69, 81, 125, 1650.3, 1318.2, 11], minerva: [66, 82, 85, 1857.0, 1396.3, 12], cappella: [345, 78, 85, 1669.4, 1455.8, 10] });
 Object.assign(VIEWS, { Tiberinsel: [40, 60, 230, -1151, 8, 10], Pantheon: [210, 70, 170, -1291, 940, 16], 'Trevi-Brunnen': [340.6, 70, 60, -756, 1184, 10], Petersdom: [270, 68, 330, -3216.8, 1322.1, 30], Engelsburg: [200, 66, 220, -2159.5, 1409, 20] });   // closer, from the piazza in front
 // flights (click navigation, view presets): a straight flight when it is clear of buildings, otherwise up above the roofs,
 // across and down. Camera positions are three.js coords (x, height, −north), so the data point is (x, −z) at height y.
@@ -4504,6 +4788,39 @@ function alongPath(f) {
   for (let i = 1; i < f.path.length; i++) if (d <= f.lens[i]) return new THREE.Vector3().lerpVectors(f.path[i - 1], f.path[i], (d - f.lens[i - 1]) / (f.lens[i] - f.lens[i - 1] || 1));
   return f.path.at(-1).clone();
 }
+// right click (or Ctrl-click) without dragging, which pans: a pop-up with a Google Earth link to roughly the current view.
+// Google Earth takes the look target (lat, lon, metres above sea level), the distance, the field of view, the heading
+// (clockwise from north) and the tilt (0 = straight down). swallow: the click that only closes the pop-up doesn't navigate
+const GEPOP = { swallow: false };
+{
+  const pop = document.getElementById('gepop'), down = { x: 0, y: 0, on: false };
+  const show = (cx, cy) => {
+    const t = ride.on ? look : controls.target, o = camera.position.clone().sub(t), d = o.length();
+    const lat = (LAT0 - t.z / KY).toFixed(6), lon = (LON0 + t.x / KX).toFixed(6);
+    const heading = (THREE.MathUtils.radToDeg(Math.atan2(-o.x, o.z)) + 360) % 360;
+    const tilt = Math.min(90, THREE.MathUtils.radToDeg(Math.acos(THREE.MathUtils.clamp(o.y / d, -1, 1))));
+    document.getElementById('gelink').href = `https://earth.google.com/web/@${lat},${lon},${(t.y + BASE).toFixed(1)}a,${d.toFixed(1)}d,${camera.fov.toFixed(0)}y,${heading.toFixed(1)}h,${tilt.toFixed(1)}t,0r`;
+    document.getElementById('gepos').textContent = `${lat}, ${lon}`;
+    pop.hidden = false;
+    pop.style.left = `${Math.max(8, Math.min(cx, innerWidth - pop.offsetWidth - 8))}px`;
+    pop.style.top = `${Math.max(8, Math.min(cy, innerHeight - pop.offsetHeight - 8))}px`;
+  };
+  const hide = () => { pop.hidden = true; };
+  addEventListener('pointerdown', e => {                           // capture: runs before the canvas handlers
+    if (pop.contains(e.target)) return;
+    GEPOP.swallow = !pop.hidden; hide();
+  }, true);
+  addEventListener('wheel', hide, { capture: true, passive: true });
+  addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+  document.getElementById('gelink').onclick = () => setTimeout(hide, 0);
+  renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+  renderer.domElement.addEventListener('pointerdown', e => { down.on = e.button === 2 || (e.button === 0 && e.ctrlKey); down.x = e.clientX; down.y = e.clientY; });
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (down.on && Math.hypot(e.clientX - down.x, e.clientY - down.y) <= 6) show(e.clientX, e.clientY);
+    down.on = false;
+  });
+}
+
 // click navigation (overview only): a click (not a drag) flies to the clicked point, keeping the viewing direction;
 // each click brings the camera closer (0.6 × the distance, 80…600 m). The click goes through the inverse fisheye warp.
 {
@@ -4512,7 +4829,7 @@ function alongPath(f) {
     const m = Array.isArray(o.material) ? o.material[0] : o.material; return !m || (m.transparent && !m.depthWrite); };
   renderer.domElement.addEventListener('pointerdown', e => { down.x = e.clientX; down.y = e.clientY; down.t = performance.now(); });
   renderer.domElement.addEventListener('pointerup', e => {
-    if (ride.on || e.button !== 0 || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6 || performance.now() - down.t > 450) return;
+    if (ride.on || e.button !== 0 || e.ctrlKey || GEPOP.swallow || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6 || performance.now() - down.t > 450) return;
     const r = renderer.domElement.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width * 2 - 1, ny = 1 - (e.clientY - r.top) / r.height * 2;
     if (FISH.on) {                                                // screen -> scene NDC: the shader's forward mapping
       const a = r.width / r.height, px = nx * a, f = (1 - FISH.cur) + FISH.cur * (px * px + ny * ny), ov = (1 - FISH.cur) + FISH.cur * (a * a + 1);
@@ -4584,6 +4901,7 @@ function winStep(dt) {
     for (let q = 0; q < 4; q++) if (rnd() < 0.55) { c.fillStyle = warm(); c.beginPath(); c.moveTo(q * 128 + 24, 128); c.lineTo(q * 128 + 24, 52); c.arc(q * 128 + 64, 52, 40, Math.PI, 2 * Math.PI); c.lineTo(q * 128 + 104, 128); c.fill(); }
   });
   for (const m of [MAT.win, MAT.shop]) { m.emissive = new THREE.Color(1, 1, 1); m.emissiveIntensity = 0; m.needsUpdate = true; }
+  for (const { m, lit } of CAMPUS.mats) { m.emissiveMap = lit; m.emissive = new THREE.Color(1, 1, 1); m.emissiveIntensity = 0; m.onBeforeCompile = MAT.win.onBeforeCompile; m.needsUpdate = true; }
 
   // night sky: gradient with city glow at the horizon, stars and moon on a dome that travels with the camera
   const ns = document.createElement('canvas'); ns.width = 2; ns.height = 256;
@@ -4769,6 +5087,7 @@ function setNight(on) {
   hemi.color.setHex(on ? 0x3a4a78 : DAY.hemi[0]); hemi.groundColor.setHex(on ? 0x1a1612 : DAY.hemi[1]); hemi.intensity = on ? 0.6 : DAY.hemi[2];
   sun.color.setHex(on ? 0x9db2ff : DAY.sun[0]); sun.intensity = on ? 1.2 : DAY.sun[1];
   MAT.win.emissiveIntensity = MAT.shop.emissiveIntensity = on ? 1 : 0;
+  for (const { m } of CAMPUS.mats) m.emissiveIntensity = on ? 1 : 0;
   LM.lantern.emissiveIntensity = on ? 1 : 0; LM.water.emissiveIntensity = on ? 0.6 : 0; MV.g.emissiveIntensity = on ? 5 : 1;
   NIGHT.frame = 0; renderer.shadowMap.needsUpdate = true;
   document.getElementById('nightBtn').classList.toggle('on', on);

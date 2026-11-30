@@ -1,4 +1,4 @@
-"""Build a smoothed heightmap (8 m grid, square of half-width 2900 m centred at x = CX) from Terrarium elevation tiles in tiles/ and add it to scene.json/scene.js."""
+"""Build a smoothed heightmap (8 m grid, square of half-width 3380 m centred at x = CX) from Terrarium elevation tiles in tiles/ and add it to scene.json/scene.js."""
 import json, math, base64
 import numpy as np
 from PIL import Image
@@ -6,8 +6,8 @@ from PIL import Image
 sc = json.load(open('scene.json')); LAT0, LON0 = sc['origin']
 KX = 111320 * math.cos(math.radians(41.8902)); KY = 110574
 Z, N = 15, 2 ** 15
-HALF, STEP = 2900, 8
-CX = -1400                                  # x of the terrain's centre: the square runs from x = -4300 (Vatican) to x = 1500
+HALF, STEP = 3380, 8
+CX = -920                                   # x of the terrain's centre: the square runs from x = -4300 (Vatican) to x = 2460 (La Sapienza)
 tiles = [l.strip() for l in open('tiles/list.txt')]
 xs = sorted({int(t.split('/')[1]) for t in tiles}); ys = sorted({int(t.split('/')[2]) for t in tiles})
 mosaic = np.zeros((len(ys) * 256, len(xs) * 256))
@@ -69,7 +69,7 @@ for el in osm['elements']:
     t = el.get('tags', {}); w = WID.get(t.get('highway'))
     if el['type'] != 'way' or not w or t.get('area') == 'yes' or t.get('tunnel') == 'yes' or t.get('layer', '0').startswith('-'): continue
     xy = [((g['lon'] - LON0) * KX, (g['lat'] - LAT0) * KY) for g in el['geometry']]
-    if not any(-4300 < x < 1500 and -1500 < y < 2520 for x, y in xy): continue   # the OSM box (process.py BOX)
+    if not any(-4300 < x < 2460 and -1500 < y < 2520 for x, y in xy): continue   # the OSM box (process.py BOX)
     prev = pid(el['nodes'][0], xy[0])
     for k in range(1, len(xy)):
         (x0, y0), (x1, y1) = xy[k - 1], xy[k]; m = max(1, int(math.hypot(x1 - x0, y1 - y0) / 8))

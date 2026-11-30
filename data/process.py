@@ -2,7 +2,7 @@
 import json, math, hashlib
 
 LAT0, LON0 = 41.8902, 12.4922          # approx. Colosseum centre (refined below)
-BOX = (-4300, -1500, 1500, 2520)       # x0, y0, x1, y1 in metres: from the Vatican colonnade (west) to Termini and Piazza della Repubblica (east), north to Porta del Popolo
+BOX = (-4300, -1500, 2460, 2520)       # x0, y0, x1, y1 in metres: from the Vatican colonnade (west) to the Città Universitaria of La Sapienza (east), north to Porta del Popolo
 def inbox(x, y): return BOX[0] < x < BOX[2] and BOX[1] < y < BOX[3]
 KX = 111320 * math.cos(math.radians(LAT0))
 KY = 110574
