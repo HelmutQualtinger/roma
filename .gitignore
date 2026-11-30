@@ -1,0 +1,6 @@
+# MP3 audio, in any folder
+*.mp3
+**/*.mp3
+
+# Ausnahme: erpiu.mp3 wird bewusst committet
+!data/erpiu.mp3
