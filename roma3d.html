@@ -26,6 +26,15 @@
   #stats #mini { display: block; width: 100%; height: auto; margin-top: 8px; border-radius: 6px; background: rgba(255,255,255,.04); }
   #prof { display: block; margin-top: 6px; width: 236px; height: 64px; }
   @media (max-width: 640px) { #ui { max-width: calc(100% - 24px); } #stats { top: auto; bottom: 84px; } }
+  /* mobile: round toggles bottom left collapse the toolbar, the metrics and the overview map (body classes, saved as roma.mob) */
+  #mob { position: fixed; left: 12px; bottom: 96px; z-index: 11; display: none; flex-direction: column; gap: 8px; }
+  #mob button { width: 42px; height: 42px; border-radius: 21px; border: 1px solid rgba(0,0,0,.15); background: rgba(255,255,255,.92); font-size: 19px; line-height: 1; padding: 0; cursor: pointer; }
+  #mob button.off { background: rgba(47,59,72,.88); color: #fff; }
+  @media (max-width: 900px), (pointer: coarse) { #mob { display: flex; } }
+  body.hideUi #ui { display: none !important; }   /* the OSM attribution (#info) stays */
+  body.hideStats #stats .st, body.hideStats #prof { display: none !important; }
+  body.hideMap #mini { display: none !important; }
+  body.hideStats.hideMap #stats { display: none !important; }
   #ui button { font: 13px/1 -apple-system, system-ui, sans-serif; padding: 8px 11px; border: 1px solid rgba(0,0,0,.15); border-radius: 6px; background: rgba(255,255,255,.88); color: #222; cursor: pointer; }
   #ui select { height: 31px; font: 13px/1 -apple-system, system-ui, sans-serif; padding: 0 6px; border: 1px solid rgba(0,0,0,.15); border-radius: 6px; background: rgba(255,255,255,.88); color: #222; cursor: pointer; }
   #lang { font-size: 18px !important; }
@@ -87,6 +96,7 @@
 <div id="hud" style="display:none"></div>
 <div id="conn" style="display:none"></div>
 <div id="fps">– fps</div>
+<div id="mob"><button id="mobUi">☰</button><button id="mobStats">📊</button><button id="mobMap">🗺</button></div>
 <div id="stats" style="display:none">
   <div class="st"><span data-i18n="s.grade">Steigung</span><b id="sGrade">0,0 %</b></div>
   <div class="st"><span data-i18n="s.speed">Geschwindigkeit</span><b id="sSpeed">0,0 km/h</b></div>
@@ -112,7 +122,7 @@ const I18N = {
     title: 'Kolosseum 3D', place: 'Orte …', load: 'Szene wird aufgebaut …',
     'v.ge': 'Google-Earth-Ansicht', 'v.close': 'Kolosseum nah', 'v.arco': 'Konstantinsbogen', 'v.top': 'Draufsicht',
     rot: 'Rundflug', lab: 'Beschriftung', 'ride.play': 'Radfahrt ▶', 'ride.pause': 'Radfahrt ❚❚', 'ride.again': 'Radfahrt ↻',
-    route: 'Route', 'mode.bike': 'Rad 🚴', 'mode.run': 'Laufen 🏃', 'mode.tip': 'Radfahrer oder Läufer (Geist und Pacemaker wechseln mit)', night: 'Nacht', fish: 'Fischauge', tour: 'Tour ▶', 'tour.stop': 'Tour ■', music: 'Musik ♪', 'music.tip': 'Hintergrundmusik in Schleife; Shift-Klick wählt eine andere Datei', 'cam.chase': 'Kamera: hinter Rad', 'cam.drone': 'Kamera: Drohne', speed: 'Tempo',
+    route: 'Route', 'mode.bike': 'Rad 🚴', 'mode.run': 'Laufen 🏃', 'mode.tip': 'Radfahrer oder Läufer (Geist und Pacemaker wechseln mit)', night: 'Nacht', fish: 'Fischauge', tour: 'Tour ▶', 'tour.stop': 'Tour ■', 'mob.ui': 'Menü ein/aus', 'mob.stats': 'Werte ein/aus', 'mob.map': 'Karte ein/aus', music: 'Musik ♪', 'music.tip': 'Hintergrundmusik in Schleife; Shift-Klick wählt eine andere Datei', 'cam.chase': 'Kamera: hinter Rad', 'cam.drone': 'Kamera: Drohne', speed: 'Tempo',
     's.grade': 'Steigung', 's.speed': 'Geschwindigkeit', 's.power': 'Leistung', 's.alt': 'Höhe',
     info: 'Kolosseum, Rom · Ausschnitt 5,8 × 3 km · Gebäude, Straßen, Grünflächen © OpenStreetMap-Mitwirkende (ODbL)',
     live: 'Live-Ergometer', 'live.pause': 'Pause ❚❚', 'live.go': 'Weiter ▶', 'live.paused': 'Pause', 'live.nodata': 'keine Daten vom Ergometer', 'live.noconn': 'Ergometer nicht verbunden', 'live.noserver': 'Ergometer-Server nicht erreichbar', 'live.demo': 'Demo – kein Ergometer', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Bereit – das Rennen startet mit dem ersten Tritt', 'live.save': 'Speichern ⤓', 'live.nothing': 'Noch keine Fahrt aufgezeichnet – das Rennen startet mit dem ersten Tritt.',
@@ -127,7 +137,7 @@ const I18N = {
     title: 'Colosseum 3D', place: 'Places …', load: 'Building scene …',
     'v.ge': 'Google Earth view', 'v.close': 'Colosseum close-up', 'v.arco': 'Arch of Constantine', 'v.top': 'Top view',
     rot: 'Orbit', lab: 'Labels', 'ride.play': 'Bike ride ▶', 'ride.pause': 'Bike ride ❚❚', 'ride.again': 'Bike ride ↻',
-    route: 'Route', 'mode.bike': 'Bike 🚴', 'mode.run': 'Run 🏃', 'mode.tip': 'Cyclist or runner (ghost and pacemaker follow)', night: 'Night', fish: 'Fisheye', tour: 'Tour ▶', 'tour.stop': 'Tour ■', music: 'Music ♪', 'music.tip': 'Background music in a loop; Shift-click picks another file', 'cam.chase': 'Camera: behind bike', 'cam.drone': 'Camera: drone', speed: 'Speed',
+    route: 'Route', 'mode.bike': 'Bike 🚴', 'mode.run': 'Run 🏃', 'mode.tip': 'Cyclist or runner (ghost and pacemaker follow)', night: 'Night', fish: 'Fisheye', tour: 'Tour ▶', 'tour.stop': 'Tour ■', 'mob.ui': 'Show/hide the menu', 'mob.stats': 'Show/hide the metrics', 'mob.map': 'Show/hide the map', music: 'Music ♪', 'music.tip': 'Background music in a loop; Shift-click picks another file', 'cam.chase': 'Camera: behind bike', 'cam.drone': 'Camera: drone', speed: 'Speed',
     's.grade': 'Gradient', 's.speed': 'Speed', 's.power': 'Power', 's.alt': 'Altitude',
     info: 'Colosseum, Rome · 5.8 × 3 km area · Buildings, roads, green spaces © OpenStreetMap contributors (ODbL)',
     live: 'Live ergometer', 'live.pause': 'Pause ❚❚', 'live.go': 'Resume ▶', 'live.paused': 'Paused', 'live.nodata': 'no data from the ergometer', 'live.noconn': 'ergometer not connected', 'live.noserver': 'ergometer server not reachable', 'live.demo': 'Demo – no ergometer', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Ready – the race starts with your first pedal stroke', 'live.save': 'Save ⤓', 'live.nothing': 'Nothing recorded yet – the race starts with your first pedal stroke.',
@@ -142,7 +152,7 @@ const I18N = {
     title: 'Colosseo 3D', place: 'Luoghi …', load: 'Costruzione della scena …',
     'v.ge': 'Vista Google Earth', 'v.close': 'Colosseo da vicino', 'v.arco': 'Arco di Costantino', 'v.top': 'Vista dall’alto',
     rot: 'Volo circolare', lab: 'Etichette', 'ride.play': 'Giro in bici ▶', 'ride.pause': 'Giro in bici ❚❚', 'ride.again': 'Giro in bici ↻',
-    route: 'Percorso', 'mode.bike': 'Bici 🚴', 'mode.run': 'Corsa 🏃', 'mode.tip': 'Ciclista o corridore (fantasma e pacemaker seguono)', night: 'Notte', fish: 'Fisheye', tour: 'Tour ▶', 'tour.stop': 'Tour ■', music: 'Musica ♪', 'music.tip': 'Musica di sottofondo in loop; Maiusc-clic sceglie un altro file', 'cam.chase': 'Camera: dietro la bici', 'cam.drone': 'Camera: drone', speed: 'Velocità',
+    route: 'Percorso', 'mode.bike': 'Bici 🚴', 'mode.run': 'Corsa 🏃', 'mode.tip': 'Ciclista o corridore (fantasma e pacemaker seguono)', night: 'Notte', fish: 'Fisheye', tour: 'Tour ▶', 'tour.stop': 'Tour ■', 'mob.ui': 'Mostra/nascondi il menu', 'mob.stats': 'Mostra/nascondi i valori', 'mob.map': 'Mostra/nascondi la mappa', music: 'Musica ♪', 'music.tip': 'Musica di sottofondo in loop; Maiusc-clic sceglie un altro file', 'cam.chase': 'Camera: dietro la bici', 'cam.drone': 'Camera: drone', speed: 'Velocità',
     's.grade': 'Pendenza', 's.speed': 'Velocità', 's.power': 'Potenza', 's.alt': 'Altitudine',
     info: 'Colosseo, Roma · Area di 5,8 × 3 km · Edifici, strade, aree verdi © Collaboratori di OpenStreetMap (ODbL)',
     live: 'Ergometro live', 'live.pause': 'Pausa ❚❚', 'live.go': 'Riprendi ▶', 'live.paused': 'In pausa', 'live.nodata': 'nessun dato dall’ergometro', 'live.noconn': 'ergometro non collegato', 'live.noserver': 'server dell’ergometro non raggiungibile', 'live.demo': 'Demo – nessun ergometro', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Pronti – la gara parte con la prima pedalata', 'live.save': 'Salva ⤓', 'live.nothing': 'Ancora nessuna corsa registrata – la gara parte con la prima pedalata.',
@@ -157,7 +167,7 @@ const I18N = {
     title: 'Colisée 3D', place: 'Lieux …', load: 'Construction de la scène …',
     'v.ge': 'Vue Google Earth', 'v.close': 'Colisée de près', 'v.arco': 'Arc de Constantin', 'v.top': 'Vue de dessus',
     rot: 'Survol', lab: 'Étiquettes', 'ride.play': 'Balade à vélo ▶', 'ride.pause': 'Balade à vélo ❚❚', 'ride.again': 'Balade à vélo ↻',
-    route: 'Itinéraire', 'mode.bike': 'Vélo 🚴', 'mode.run': 'Course 🏃', 'mode.tip': 'Cycliste ou coureur (fantôme et pacemaker suivent)', night: 'Nuit', fish: 'Fisheye', tour: 'Tour ▶', 'tour.stop': 'Tour ■', music: 'Musique ♪', 'music.tip': 'Musique de fond en boucle ; Maj-clic choisit un autre fichier', 'cam.chase': 'Caméra : derrière le vélo', 'cam.drone': 'Caméra : drone', speed: 'Vitesse',
+    route: 'Itinéraire', 'mode.bike': 'Vélo 🚴', 'mode.run': 'Course 🏃', 'mode.tip': 'Cycliste ou coureur (fantôme et pacemaker suivent)', night: 'Nuit', fish: 'Fisheye', tour: 'Tour ▶', 'tour.stop': 'Tour ■', 'mob.ui': 'Afficher/masquer le menu', 'mob.stats': 'Afficher/masquer les valeurs', 'mob.map': 'Afficher/masquer la carte', music: 'Musique ♪', 'music.tip': 'Musique de fond en boucle ; Maj-clic choisit un autre fichier', 'cam.chase': 'Caméra : derrière le vélo', 'cam.drone': 'Caméra : drone', speed: 'Vitesse',
     's.grade': 'Pente', 's.speed': 'Vitesse', 's.power': 'Puissance', 's.alt': 'Altitude',
     info: 'Colisée, Rome · Zone de 5,8 × 3 km · Bâtiments, routes, espaces verts © Contributeurs d’OpenStreetMap (ODbL)',
     live: 'Ergomètre en direct', 'live.pause': 'Pause ❚❚', 'live.go': 'Reprendre ▶', 'live.paused': 'En pause', 'live.nodata': 'aucune donnée de l’ergomètre', 'live.noconn': 'ergomètre non connecté', 'live.noserver': 'serveur de l’ergomètre injoignable', 'live.demo': 'Démo – pas d’ergomètre', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Prêt – la course démarre au premier coup de pédale', 'live.save': 'Enregistrer ⤓', 'live.nothing': 'Rien d’enregistré pour l’instant – la course démarre au premier coup de pédale.',
@@ -3436,6 +3446,15 @@ const setFish = (on, save = true) => {
 };
 setFish(!new URLSearchParams(location.search).has('nofisheye') && localStorage.getItem('roma.fisheye') !== '0', false);
 fishBtn.onclick = () => setFish(!FISH.on);
+// mobile: collapse the toolbar, the metrics and the overview map; each round button toggles a body class (saved as roma.mob)
+{
+  const st = JSON.parse(localStorage.getItem('roma.mob') || '{}');
+  for (const [id, k, tip] of [['mobUi', 'hideUi', 'mob.ui'], ['mobStats', 'hideStats', 'mob.stats'], ['mobMap', 'hideMap', 'mob.map']]) {
+    const b = document.getElementById(id), apply = on => { document.body.classList.toggle(k, on); b.classList.toggle('off', on); };
+    b.title = tr(tip); b.setAttribute('aria-label', tr(tip)); apply(!!st[k]);
+    b.onclick = () => { st[k] = !document.body.classList.contains(k); apply(st[k]); localStorage.setItem('roma.mob', JSON.stringify(st)); };
+  }
+}
 
 // ---------- background music in a loop ----------
 // Default: MUSIC.def, a local file next to the page (git-ignored: *.mp3 is never committed, so GitHub Pages has none).
