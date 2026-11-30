@@ -4,7 +4,7 @@ d = json.load(open(sys.argv[1])); sc = json.load(open(sys.argv[2]))
 LAT0, LON0 = sc['origin']; KX = 111320 * math.cos(math.radians(41.8902)); KY = 110574
 CAR = {'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service', 'primary_link', 'secondary_link', 'tertiary_link', 'trunk'}
 SOFT = {'pedestrian': 2.5, 'cycleway': 1.5, 'footway': 3.5, 'path': 4}
-pos, adj, asph, names = {}, {}, {}, {}
+pos, adj, asph, names, against = {}, {}, {}, {}, set()   # against: directed edges against a one-way street
 for e in d['elements']:
     t = e.get('tags', {}); hw = t.get('highway')
     if e['type'] != 'way' or not hw or t.get('area') == 'yes' or t.get('tunnel') == 'yes' or t.get('layer', '0').startswith('-'): continue
@@ -19,6 +19,8 @@ for e in d['elements']:
         L = math.dist(pos[a], pos[b]) * w
         adj.setdefault(a, []).append((b, L)); adj.setdefault(b, []).append((a, L))
         asph[(a, b)] = asph[(b, a)] = hw in CAR
+        if t.get('oneway') == '-1': against.add((a, b))
+        elif t.get('oneway') == 'yes' or t.get('junction') == 'roundabout': against.add((b, a))
 # St Peter's Square is an OSM area without ways: link the end of the footway from Piazza Pio XII (in front of the obelisk)
 # straight across the square to the footway at its south exit (Piazza del Sant'Uffizio), so the loop crosses the square
 # and leaves it to the south instead of turning back on Via della Conciliazione
@@ -39,29 +41,28 @@ def near(p, car=True):
     car = car and (p[3] if len(p) > 3 else True)
     cands = [n for n in adj if (not car or any(asph[(n, m)] for m, _ in adj[n])) and (not name or name in names.get(n, ()))]
     return min(cands, key=lambda n: math.dist(pos[n], p[:2]))
-def path(a, b):
+def path(a, b, g):
     dist, prev, q = {a: 0}, {}, [(0, a)]
     while q:
         du, u = heapq.heappop(q)
         if u == b: break
         if du > dist[u]: continue
-        for v, w in adj[u]:
+        for v, w in g[u]:
             if du + w < dist.get(v, 1e18): dist[v] = du + w; prev[v] = u; heapq.heappush(q, (du + w, v))
     out = [b]
     while out[-1] != a: out.append(prev[out[-1]])
     return out[::-1]
 # Piazza Venezia -> Via del Teatro di Marcello -> Circo Massimo (Via dei Cerchi) -> Porta Capena -> Via di San Gregorio
-# -> around the Colosseum (south, east, north on Piazza del Colosseo) -> Via degli Annibaldi -> Via Cavour
+# -> through the Arch of Constantine and close round the Colosseum (south, east, north) -> Via degli Annibaldi -> Via Cavour
 # -> Piazza dei Cinquecento (Termini) -> Viale Luigi Einaudi -> Piazza della Repubblica -> Via Nazionale
 # -> Largo Magnanapoli -> Via Quattro Novembre -> Piazza Venezia. No leg doubles back, so there are no U-turns
-COL = 'Piazza del Colosseo'
 # the big loop: Piazza Venezia -> Castel Sant'Angelo -> St Peter's -> Tiber island -> Colosseum -> Trevi -> Piazza Venezia.
 # Waypoints without a street snap to the nearest node of the car network (path cost prefers asphalt)
 # The extra waypoints on footways keep the leg on the (partly pedestrian) Via della Conciliazione: with the map reaching further north
 # the car streets through Prati would otherwise be cheaper
 # start/finish at the west end of the Vittoriano's front. From Trevi the last leg runs along Via Nazionale, once round the
-# fountain on Piazza della Repubblica (counterclockwise, as the traffic goes), along Viale Luigi Einaudi and across Piazza dei
-# Cinquecento in front of Termini, down Via Cavour and up Via dei Fori
+# fountain on Piazza della Repubblica (counterclockwise, as the traffic goes), out to La Sapienza and back (below), across
+# Piazza dei Cinquecento in front of Termini, down Via Cavour and up Via dei Fori
 # Imperiali onto the carriageway right in front of the monument (~40 m from it), then west to the start; the first leg
 # turns north from there. (The front is a single carriageway reached only from Via dei Fori Imperiali, so coming from
 # Piazza Venezia would turn back on itself.)
@@ -72,16 +73,77 @@ WP = [(-834, 575), (-1147, 1084, 'Via in Aquiro'), (-1310, 1150, 'Via della Madd
       (-1300, 973, 'Piazza della Rotonda', False), (-1345, 959, "Salita de' Crescenzi"),
       (-2120, 1340), (-2071, 1358, None, False), (-2103, 1350, None, False), (-2153, 1346.7, None, False), (-2234.6, 1337.7, None, False),
       (-2297.9, 1334.4, None, False), (-2383.4, 1345.5, None, False), (-2517.5, 1344.3, None, False), (-2600, 1342, 'Via della Conciliazione'), (-2877, 1332, None, False),
-      (-2943, 1228, None, False), (-1100, 40), (86, -123, COL), (155, 0, COL), (141, 51, COL),
-      (-800, 1133, 'Via delle Muratte', False), (-770, 1153, 'Piazza di Trevi', False), (-760, 1158, 'Piazza di Trevi', False), (-748, 1162, 'Piazza di Trevi', False), (-737, 1165, 'Piazza di Trevi', False), (-735, 1167, 'Piazza di Trevi', False), (-705, 1170, 'Via del Lavatore', False),
+      (-2943, 1228, None, False), (-1100, 40), (-174, -211, 'Via di San Gregorio')]
+WP_TREVI = [(-800, 1133, 'Via delle Muratte', False), (-770, 1153, 'Piazza di Trevi', False), (-760, 1158, 'Piazza di Trevi', False), (-748, 1162, 'Piazza di Trevi', False), (-737, 1165, 'Piazza di Trevi', False), (-735, 1167, 'Piazza di Trevi', False), (-705, 1170, 'Via del Lavatore', False),
       (-150, 920, 'Via Nazionale'), (150, 1200, 'Via Nazionale'),
       (322, 1341, 'Piazza della Repubblica'), (347, 1369, 'Piazza della Repubblica'), (319, 1395, 'Piazza della Repubblica'), (293, 1371, 'Piazza della Repubblica'),
-      (312, 1342, 'Piazza della Repubblica'), (420, 1336, 'Viale Luigi Einaudi'), (529, 1288, 'Piazza dei Cinquecento'), (567, 1201, 'Piazza dei Cinquecento'),
+      (312, 1342, 'Piazza della Repubblica')]
+# the detour to La Sapienza, between Piazza della Repubblica and Termini; up to Via Solferino it keeps to the one-way
+# directions.
+# Out: Viale Luigi Einaudi -> Via Marsala (north side of Termini) -> Viale Pretoriano -> Viale Piero Gobetti, straight at the
+# university's entrance. Back: Viale Piero Gobetti's other carriageway -> Via dei Mille -> Piazza dell'Indipendenza ->
+# Via Solferino -> Piazza dei Cinquecento
+UNI_OUT = [(420, 1336, 'Viale Luigi Einaudi'), (997, 1190, 'Via Marsala'), (1599, 1292, 'Viale Piero Gobetti')]
+UNI_BACK = [(1600, 1307, 'Viale Piero Gobetti'), (781, 1516, 'Via Solferino')]
+# inside the campus: given as a line in the campus frame (as CAMPUS in roma3d.html: u along the axis from the Minerva
+# statue to the Rettorato, v to its left), following the OSM lanes: in through the propylaea right of the axis (between the
+# pillars at v = -4.5 and -13.5), counterclockwise round the basin in front of the Rettorato, out left of the axis
+def campus(u, v, a=math.radians(20.7)): return (1843 + u * math.cos(a) - v * math.sin(a), 1391 + u * math.sin(a) + v * math.cos(a))
+UNI_LINE = [campus(*p) for p in [
+    (-240, -8.5), (-222, -8.8), (-196, -8.8), (-176, -10.3), (-161, -11.6), (-148, -12.8), (-141, -10.5), (-134, -5), (-127, -2.7),
+    (-105, -2.5), (-85, -2.5), (-64, -2.6), (-44, -2.7), (-37.8, -4.8), (-32, -9), (-28.8, -13), (-28.1, -20), (-28.1, -26),
+    (-25.8, -28.4), (-22.4, -29.8), (-19.6, -30.2), (-9, -30.2), (1.4, -30.1), (6.3, -28.9), (10.4, -25.8), (12.1, -23.8), (12, -12),
+    (12, 0), (11.9, 12), (11.9, 22.8), (11.2, 27), (8.5, 29.4), (4, 30.1), (-10, 30.2), (-22, 30.3), (-26.5, 29), (-28.8, 25.5),
+    (-29.2, 21), (-29.2, 17), (-30.5, 11.5), (-33.5, 8), (-37.3, 4), (-43.3, 2.2), (-63, 2), (-83, 1.9), (-105, 1.7), (-125.6, 1.5),
+    (-133.8, 3.7), (-141, 7.5), (-148, 9.5), (-163, 9.8), (-178, 9.4), (-196, 8.8), (-222, 8.8), (-240, 8.3)]]
+# from Via di San Gregorio through the central passage of the Arch of Constantine and close round the Colosseum: given as
+# a line, because it crosses the pedestrian area. A curve leads up to the arch, straight through it along its axis (the
+# same position and angle as the model in roma3d.html), a curve onto an oval 8 m outside the facade (semi-axes 94 x 78 m,
+# turned by the colosseum angle), counterclockwise past the south, east and north side, and a curve out to the street
+# that leads on north-west
+ARCH, ARCH_N = (-142.9, -63.2), (0.2250, 0.9744)             # centre of the arch, direction of its passage (northwards)
+def bezier(p0, d0, p1, d1, h0, h1, n):                       # from p0 heading d0 to p1 heading d1 (unit vectors, handle lengths)
+    B = [p0, (p0[0] + d0[0] * h0, p0[1] + d0[1] * h0), (p1[0] - d1[0] * h1, p1[1] - d1[1] * h1), p1]
+    return [tuple(sum(w * B[k][j] for k, w in enumerate(((1 - q) ** 3, 3 * q * (1 - q) ** 2, 3 * q * q * (1 - q), q ** 3))) for j in (0, 1))
+            for q in (i / n for i in range(n + 1))]
+def unit(x, y): return (x / math.hypot(x, y), y / math.hypot(x, y))
+def col_line(start, heading, end, end_heading):
+    c, s_ = math.cos(sc['colosseum']['angle']), math.sin(sc['colosseum']['angle'])
+    def turned(u, v): return (u * c - v * s_, u * s_ + v * c)
+    def oval(deg, a=94 + 8, b=78 + 8):
+        t = math.radians(deg)
+        return turned(a * math.cos(t), b * math.sin(t)), unit(*turned(-a * math.sin(t), b * math.cos(t)))
+    def arch(d): return (ARCH[0] + ARCH_N[0] * d, ARCH[1] + ARCH_N[1] * d)
+    return (bezier(start, heading, arch(-24), ARCH_N, 40, 30, 30) + [arch(d) for d in range(-21, 19, 3)]
+            + bezier(arch(18), ARCH_N, *oval(-95), 48, 34, 36) + [oval(d)[0] for d in range(-92, 90, 3)]
+            + bezier(*oval(90), end, end_heading, 36, 54, 30))
+WP_END = [(567, 1201, 'Piazza dei Cinquecento'),
       (594, 1133, 'Via Cavour'), (480, 1040, 'Via Cavour'), (300, 790, 'Via Cavour'), (100, 560, 'Via Cavour'), (-313, 347, 'Via Cavour'),
       (-526, 392, 'Via dei Fori Imperiali'), (-755, 573, 'Piazza Venezia'), (-834, 575)]
-nodes = [near(p) for p in WP]
-full = [nodes[0]]
-for a, b in zip(nodes, nodes[1:]): full += path(a, b)[1:]
+oneway = {u: [(v, w) for v, w in e if (u, v) not in against] for u, e in adj.items()}
+nodes, full = [], []
+def road(wps, g):                   # append the shortest paths through the waypoints, starting from where the route is
+    ns = [near(p) for p in wps]
+    for n in ns:
+        full.extend(path(full[-1], n, g)[1:] if full else [n])
+        nodes.append(n)
+def line(xy):                       # append a given polyline (on asphalt); its first and last point join the road legs
+    for i, p in enumerate(xy):
+        key = ('line', len(pos)); pos[key] = p
+        if i: asph[(full[-1], key)] = True
+        full.append(key)
+road(WP, adj)
+gate = near((-43, 175), car=False)                            # where the line round the Colosseum meets the street again
+col = col_line(pos[full[-1]], unit(pos[full[-1]][0] - pos[full[-2]][0], pos[full[-1]][1] - pos[full[-2]][1]),
+               pos[gate], unit(-11.7, 38.6))
+line(col)
+full.append(gate); nodes.append(gate)
+road(WP_TREVI, adj)
+road(UNI_OUT, oneway)
+line(UNI_LINE)
+first = near(UNI_BACK[0]); full.append(first); nodes.append(first)   # straight from the gate onto the street
+road(UNI_BACK[1:], oneway)
+road(WP_END, adj)
 pts = [pos[n] for n in full]
 clean = [pts[0]]
 for p in pts[1:]:

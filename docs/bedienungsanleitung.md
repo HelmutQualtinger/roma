@@ -81,7 +81,7 @@ Beim ersten Aufruf richtet sich die Sprache nach dem Browser; ohne passende Spra
 
 ## 4. Radfahrt
 
-Die Radfahrt (13,6 km) beginnt vor dem Vittoriano und führt über die Via del Corso und die Via del Pantheon frontal auf die Vorhalle des Pantheons zu, dann über die Engelsburg und die Via della Conciliazione quer über den Petersplatz, die Tiberinsel, das Kolosseum und den Trevi-Brunnen, dann über die Via Nazionale einmal rund um den Brunnen auf der Piazza della Repubblica, am Bahnhof Termini vorbei und über die Via Cavour und die Via dei Fori Imperiali direkt am Vittoriano vorbei zurück zum Start. Die Route ist als Neonlinie am Boden markiert. Die Fahrt geht Runde um Runde weiter, bis sie gestoppt wird.
+Die Radfahrt (17,3 km) beginnt vor dem Vittoriano und führt über die Via del Corso und die Via del Pantheon frontal auf die Vorhalle des Pantheons zu, dann über die Engelsburg und die Via della Conciliazione quer über den Petersplatz, die Tiberinsel, durch den mittleren Durchgang des Konstantinsbogens und dicht um das Kolosseum, zum Trevi-Brunnen, dann über die Via Nazionale einmal rund um den Brunnen auf der Piazza della Repubblica, entlang der Via Marsala zur Universität La Sapienza (durch die Propyläen und um das Wasserbecken vor dem Rektorat), zurück zum Bahnhof Termini und über die Via Cavour und die Via dei Fori Imperiali direkt am Vittoriano vorbei zurück zum Start. Die Route ist als Neonlinie am Boden markiert. Die Fahrt geht Runde um Runde weiter, bis sie gestoppt wird.
 
 ### Starten und Stoppen
 
@@ -208,6 +208,12 @@ Solange keine Verbindung besteht, zeigt ein rotes Band über der Statuszeile den
 - beleuchtete Fenster und Schaufenster; einzelne Fenster gehen nach und nach an und aus
 - Straßenlaternen mit Lichtkegeln
 - angestrahltes Kolosseum, Vittoriano, Pantheon, Trevi-Brunnen, Spanische Treppe mit Trinità dei Monti, Piazza del Popolo, Santa Maria Maggiore und die Città Universitaria der Sapienza
+- Lasershow über dem Kolosseum (Ansicht `roma3d.html?night#laser`)
+- Feuerwerk über der Universität La Sapienza (Ansicht `roma3d.html?night#fireworks`; auch während der Radfahrt am Campus zu sehen). Dazu spielt Händels *Feuerwerksmusik* (Orgelaufnahme von Paul Ayres, CC0, von Wikimedia Commons; Internetverbindung nötig). Sie startet erst nach einem ersten Klick in die Seite; **Musik** schaltet sie aus und ein
+
+Am Tag steht dafür je ein Regenbogen über der Universität La Sapienza (Ansicht `roma3d.html#rainbow`) und über dem Kolosseum (`roma3d.html#laser`).
+
+**Hymne am Vittoriano:** Ist das Vittoriano im Bild (bis 700 m, freie Sicht), spielt die italienische Nationalhymne *Fratelli d'Italia* (U.S. Navy Band, gemeinfrei, von Wikimedia Commons; Internetverbindung nötig), bei Tag und Nacht. Sie startet erst nach einem ersten Klick in die Seite; **Musik** schaltet sie aus und ein. Näher als 150 m am Balkon des Palazzo Venezia hat dessen Musik Vorrang.
 
 Die Radfahrt funktioniert im Nachtmodus wie am Tag. Ein Scheinwerfer an der Kamera leuchtet dabei den Radfahrer und den Löwen an.
 

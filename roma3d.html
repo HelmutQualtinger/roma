@@ -563,8 +563,18 @@ const bldAdd = (ring, zb, zt) => {
 };
 let bIdx = 0;
 const PVG = {};                                                  // Palazzo Venezia's walls and roof: a model of their own (floodlit)
+// the route's line through the Arch of Constantine and round the Colosseum is no OSM road: trees and the narrow ruin
+// walls north of the arch must not stand on it
+const COL_LINE = []; for (let i = 0; i < S.route.length; i += 2) if (Math.hypot(S.route[i], S.route[i + 1]) < 250) COL_LINE.push([S.route[i], S.route[i + 1]]);
+const onColLine = (x, y) => COL_LINE.some(([ax, ay], i) => {      // within 6 m of the line
+  const [bx, by] = COL_LINE[i + 1] ?? [ax, ay], vx = bx - ax, vy = by - ay;
+  if (Math.hypot(vx, vy) > 20) return Math.hypot(ax - x, ay - y) < 6;   // a jump between two parts of the route
+  const t = THREE.MathUtils.clamp(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy || 1), 0, 1);
+  return Math.hypot(ax + vx * t - x, ay + vy * t - y) < 6;
+});
 for (const b of S.buildings) {
   if (b.o.length < 6) continue;
+  if (b.k === 1 && b.o.some((x, i) => i % 2 === 0 && onColLine(x, b.o[i + 1]))) continue;
   const outer = pts2(b.o), holes = b.h.filter(h => h.length >= 6).map(pts2);
   const rings = [outer, ...holes];
   const cx = outer.reduce((s, p) => s + p.x, 0) / outer.length, cy = outer.reduce((s, p) => s + p.y, 0) / outer.length;
@@ -648,8 +658,23 @@ lg.fillStyle = '#cfc4aa'; lg.fillRect(0, 0, 4096, 4096); speckle(lg, 4096, 4096,
   for (let i = 0; i < pos.count; i++) pos.setY(i, gh(pos.getX(i), -pos.getZ(i)));
   tg.computeVertexNormals();
   const landTex = new THREE.CanvasTexture(LAND); landTex.colorSpace = THREE.SRGBColorSpace; landTex.anisotropy = ANISO;
-  const terrain = new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ map: landTex }));
-  terrain.receiveShadow = true; scene.add(terrain);
+  // cut into chunks of 96 × 96 cells (768 m), so only the ground in view is drawn; each chunk copies its vertices from the
+  // whole grid, normals included, so there are no seams
+  const tm = new THREE.MeshLambertMaterial({ map: landTex }), CH = 96;
+  for (let i0 = 0; i0 < TN - 1; i0 += CH) for (let j0 = 0; j0 < TN - 1; j0 += CH) {
+    const ni = Math.min(CH, TN - 1 - i0), nj = Math.min(CH, TN - 1 - j0), g = new THREE.BufferGeometry(), idx = [];
+    for (const [name, a] of Object.entries(tg.attributes)) {
+      const w = a.itemSize, b = new Float32Array((ni + 1) * (nj + 1) * w);
+      for (let i = 0; i <= ni; i++) { const from = ((i0 + i) * TN + j0) * w; b.set(a.array.subarray(from, from + (nj + 1) * w), i * (nj + 1) * w); }
+      g.setAttribute(name, new THREE.BufferAttribute(b, w));
+    }
+    for (let i = 0; i < ni; i++) for (let j = 0; j < nj; j++) {      // the same two triangles per cell as PlaneGeometry
+      const a = i * (nj + 1) + j, b = a + nj + 1;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+    g.setIndex(idx);
+    const chunk = new THREE.Mesh(g, tm); chunk.receiveShadow = true; scene.add(chunk);
+  }
   window.__landTex = landTex;
   const outer = new THREE.Shape([[-9000, -9000], [9000, -9000], [9000, 9000], [-9000, 9000]].map(([x, y]) => new THREE.Vector2(x, y)));
   outer.holes.push(new THREE.Path([[TR.cx - TR.half, -TR.half], [TR.cx - TR.half, TR.half], [TR.cx + TR.half, TR.half], [TR.cx + TR.half, -TR.half]].map(([x, y]) => new THREE.Vector2(x, y))));
@@ -697,7 +722,7 @@ for (const a of S.areas) {
       const pa = (x + 1329.9) * 0.95 + (y - 2252.9) * 0.312, pb = -(x + 1329.9) * 0.312 + (y - 2252.9) * 0.95;   // not on Piazza del Popolo, the Pincio front,
       const su = (x + 840.9) * 0.899 + (y - 1710.5) * 0.4376, sv = -(x + 840.9) * 0.4376 + (y - 1710.5) * 0.899;  // the Spanish Steps or in Trinità dei Monti
       const modelled = (Math.abs(pa) < 80 && pb > -135 && pb < 105) || (pa >= 76 && pa < 146 && Math.abs(pb) < 18) || (su > 8 && su < 166 && sv > -30 && sv < 28);
-      if (x > -4250 && x < 1450 && y > -1450 && y < 2470 && !modelled && !inCol(x, y) && !onRoad(x, y)) trees.push([x, y]);
+      if (x > -4250 && x < 1450 && y > -1450 && y < 2470 && !modelled && !inCol(x, y) && !onRoad(x, y) && !onColLine(x, y)) trees.push([x, y]);
     }
   }
 }
@@ -1143,8 +1168,9 @@ floodlit([vit], [-0.3, 0.954], { lights: [[-56, 25, 0.5], [32, 17.5, 0.16]] }); 
 
 mark('Arch of Constantine');
 // ---------- Arch of Constantine (local: x along the facade, y up, z through the passages) ----------
+const ARCH_C = { x: -142.9, y: -63.2, rot: Math.atan2(-5.7, 24.7) };   // from the OSM footprint (25.4 × 6.9 m); as ARCH in route.py
 {
-  const AC = { x: -142.9, y: -63.2, rot: Math.atan2(-5.7, 24.7) };   // from the OSM footprint (25.4 × 6.9 m)
+  const AC = ARCH_C;
   const W = 25.4, D = 6.9, HB = 12.3, HA = 21, P = 1.3;             // width, depth, body/attic height, column projection
   const ARCH = [{ cx: -8.23, w: 3.36, top: 7.4 }, { cx: 0, w: 6.5, top: 11.45 }, { cx: 8.23, w: 3.36, top: 7.4 }];
   const COLS = [-11.3, -4.9, 4.9, 11.3];
@@ -4280,11 +4306,21 @@ function placeBike(dt) {
 }
 const look = new THREE.Vector3();
 // ride camera collision: is the point (x, y data coords, render height h) inside a building, closer than CAM_PAD to a facade,
-// inside the Colosseum or the Vittoriano? camClear() walks from the orbit centre outwards and stops before the first hit,
+// inside the Colosseum, the Arch of Constantine or the Vittoriano? During the ride the Colosseum counts up to CAM_PAD from
+// its outer wall (the route runs 8 m beside it), otherwise with the wide oval inCol(). camClear() walks from the orbit centre outwards and stops before the first hit,
 // so the camera neither enters a facade nor looks at the rider through one.
 const CAM_PAD = 1.2;
+function atColWall(x, y) { const u = x * colU + y * colV, v = -x * colV + y * colU; return (u / (94 + CAM_PAD)) ** 2 + (v / (78 + CAM_PAD)) ** 2 < 1; }
+const ARCH_COS = Math.cos(ARCH_C.rot), ARCH_SIN = Math.sin(ARCH_C.rot);
+function inArch(x, y, h) {                                       // the piers and the attic; the central passage stays free
+  const dx = x - ARCH_C.x, dy = y - ARCH_C.y, a = Math.abs(dx * ARCH_COS + dy * ARCH_SIN), d = Math.abs(dx * ARCH_SIN - dy * ARCH_COS);
+  if (a > 13.9 || d > 5.5) return false;
+  const up = h - gh(ARCH_C.x, ARCH_C.y);
+  return up < 22 && !(a < 2.7 && up < 9.5);
+}
 function camBlocked(x, y, h) {
-  if (inCol(x, y) && h < 50) return true;
+  if ((ride.on ? atColWall(x, y) : inCol(x, y)) && h < 50) return true;
+  if (inArch(x, y, h)) return true;
   const [vx, vd] = vitLocal(x, y);
   if (Math.abs(vx) < 58 && vd > -10 && vd < 100 && h - gh(x, y) < 70) return true;
   for (const [ring, zb, zt, e] of BLD.get(Math.floor(x / BC) * 4096 + Math.floor(y / BC)) || []) {
@@ -4351,11 +4387,12 @@ function updateStats(grade, v, P, alt) {
 // Massimo (Via dei Cerchi) -> Porta Capena -> Via di San Gregorio -> around the Colosseum -> Via degli Annibaldi -> Via Cavour
 // -> Termini (Piazza dei Cinquecento) -> Piazza della Repubblica -> Via Nazionale -> Via Quattro Novembre -> Piazza Venezia.
 // The legs are told apart by the route distance where the rider first reaches the Colosseum and Termini
-const routeS = (test) => { for (let d = 0; d <= ROUTE_LEN; d += 5) { const q = route.getPointAt(d / ROUTE_LEN); if (test(q.x, -q.z)) return d; } return ROUTE_LEN; };
+const routeS = (test, from = 0) => { for (let d = from; d <= ROUTE_LEN; d += 5) { const q = route.getPointAt(d / ROUTE_LEN); if (test(q.x, -q.z)) return d; } return ROUTE_LEN; };
 // the big loop's stops, in route order; the HUD names the leg between two stops (route distances from the stop positions)
 const STOPS = [['Piazza Venezia', -805, 585, 200], ['Engelsburg', -2003, 1378, 150], ['Petersdom', -2995, 1236, 200],
-  ['Tiberinsel', -1089, 52, 120], ['Kolosseum', 150, 5, 190], ['Trevi-Brunnen', -784, 1179, 120], ['Termini', 560, 1230, 120]];
-const S_STOP = STOPS.map(([n, x, y, r]) => routeS((qx, qy) => Math.hypot(qx - x, qy - y) < r));
+  ['Tiberinsel', -1089, 52, 120], ['Kolosseum', 150, 5, 190], ['Trevi-Brunnen', -784, 1179, 120], ['La Sapienza', 1835, 1388, 200], ['Termini', 560, 1230, 120]];
+// each stop is searched from the one before: the way out to La Sapienza already passes Termini
+const S_STOP = STOPS.reduce((a, [, x, y, r]) => (a.push(routeS((qx, qy) => Math.hypot(qx - x, qy - y) < r, a.at(-1))), a), []);
 function placeName(p, dCol, vx, vd) {
   if (dCol < 190) return tr('where.col');
   if (vd < 40 && Math.abs(vx) < 160) return 'Piazza Venezia · Altare della Patria';
@@ -4404,7 +4441,8 @@ function rideStep(dt) {
   else ride.orbit -= Math.atan2(Math.sin(ride.orbit), Math.cos(ride.orbit)) * kz;   // unwind back behind the rider
   const sy = Math.sin(ride.camYaw), cy = Math.cos(ride.camYaw), ahead = 6 * (1 - ride.dr);
   ride.sweepT += dt;
-  const yaw = ride.camYaw + ride.orbit + (1 - ride.dr) * 0.44 * Math.sin(ride.sweepT * 2 * Math.PI / 18) * Math.min(1, ride.sweepT / 4);
+  const calm = THREE.MathUtils.smoothstep(Math.hypot(p.x - ARCH_C.x, -p.z - ARCH_C.y), 18, 45);   // no sweep near the arch: the camera follows through the passage
+  const yaw = ride.camYaw + ride.orbit + (1 - ride.dr) * 0.44 * calm * Math.sin(ride.sweepT * 2 * Math.PI / 18) * Math.min(1, ride.sweepT / 4);
   const ox = p.x - t.x * 2 * ride.dr, oz = p.z - t.z * 2 * ride.dr;   // orbit centre between rider and lion
   // pull in at once in front of a facade (no frame inside a building), let out again slowly once the view is free
   const free = camClear(ox, oz, yaw, ride.camD, p.y + ride.camH);
@@ -4738,9 +4776,10 @@ mark('fisheye');
 // the scene is rendered with a wider field of view (overscan ov), so the warp always finds scene to sample
 // and the frame has no black border. ?nofisheye turns it off.
 // during the ride the warp is stronger (kRide), so the race in the centre appears larger; the target is then rendered
-// ss times larger so that the magnified centre stays sharp. FISH.cur eases between the two strengths.
+// ss times larger so that the magnified centre stays sharp. At night both are weaker (kNight, kRideNight), so the
+// frame is rendered with a narrower field of view and faster. FISH.cur eases between the strengths.
 const PR_FISH = 1.25;   // with the fisheye on, the adaptive pixel ratio does not go below this (the warp then magnifies a sharp image)
-const FISH = { k: 0.12, kRide: 0.4, cur: 0.12, on: false };   // set below: ?nofisheye, then the saved choice (roma.fisheye)
+const FISH = { k: 0.12, kRide: 0.4, kNight: 0.06, kRideNight: 0.2, cur: 0.12, on: false };   // set below: ?nofisheye, then the saved choice (roma.fisheye)
 const fishRT = new THREE.WebGLRenderTarget(1, 1, { samples: 2 });   // 4 samples cost ~40 % of the frame rate on a Retina screen
 const fishMat = new THREE.ShaderMaterial({
   uniforms: { tex: { value: fishRT.texture }, k: { value: FISH.k }, aspect: { value: 1 }, ov: { value: 1 } },
@@ -4762,7 +4801,8 @@ const overCam = new THREE.PerspectiveCamera();
 let sceneInfo = {};
 function drawFrame() {
   if (!FISH.on) { renderer.render(scene, camera); sceneInfo = { ...renderer.info.render }; return; }
-  FISH.cur += ((ride.on ? FISH.kRide : FISH.k) - FISH.cur) * 0.06; if (Math.abs(FISH.cur - (ride.on ? FISH.kRide : FISH.k)) < 1e-3) FISH.cur = ride.on ? FISH.kRide : FISH.k;
+  const goal = ride.on ? (NIGHT.on ? FISH.kRideNight : FISH.kRide) : (NIGHT.on ? FISH.kNight : FISH.k);
+  FISH.cur += (goal - FISH.cur) * 0.06; if (Math.abs(FISH.cur - goal) < 1e-3) FISH.cur = goal;
   const k = FISH.cur, w = renderer.domElement.width, h = renderer.domElement.height, a = w / h;
   // the warp magnifies the centre by 1/(1−k); the target is rendered at that density so the centre is sampled 1:1 (sharp)
   const ss = Math.min(1 / (1 - k), renderer.capabilities.maxTextureSize / Math.max(w, h));
@@ -4849,7 +4889,7 @@ for (const [names, v] of [[['Trinità dei Monti', 'trinita'], [74, 80, 78, -747.
 VIEWS['Santa Maria Maggiore'] = VIEWS.maggiore = [310, 75, 125, 537, 778, 22]; VIEWS.esquilino = [130, 77, 135, 470, 832, 20];
 // La Sapienza: along the axis over the campus (#sapienza), the entrance (#propilei), the Minerva before the Rettorato
 // (#minerva) and the chapel (#cappella)
-VIEWS['La Sapienza'] = VIEWS.sapienza = [69, 64, 330, 1786.9, 1369.8, 8]; Object.assign(VIEWS, { propilei: [69, 81, 125, 1650.3, 1318.2, 11], minerva: [66, 82, 85, 1857.0, 1396.3, 12], cappella: [345, 78, 85, 1669.4, 1455.8, 10] });
+VIEWS['La Sapienza'] = VIEWS.sapienza = [69, 64, 330, 1786.9, 1369.8, 8]; Object.assign(VIEWS, { fireworks: [69, 96, 470, 1857, 1396, 78], rainbow: [69, 94, 520, 1857, 1396, 75], laser: [35, 86, 560, 0, 0, 80], propilei: [69, 81, 125, 1650.3, 1318.2, 11], minerva: [66, 82, 85, 1857.0, 1396.3, 12], cappella: [345, 78, 85, 1669.4, 1455.8, 10] });
 Object.assign(VIEWS, { Tiberinsel: [40, 60, 230, -1151, 8, 10], Pantheon: [210, 70, 170, -1291, 940, 16], 'Trevi-Brunnen': [340.6, 70, 60, -756, 1184, 10], Petersdom: [270, 68, 330, -3216.8, 1322.1, 30], Engelsburg: [200, 66, 220, -2159.5, 1409, 20] });   // closer, from the piazza in front
 // flights (click navigation, view presets): a straight flight when it is clear of buildings, otherwise up above the roofs,
 // across and down. Camera positions are three.js coords (x, height, −north), so the data point is (x, −z) at height y.
@@ -5063,25 +5103,33 @@ function winStep(dt) {
     }
   }
   NIGHT.lamps = L.map(([x, y]) => new THREE.Vector3(x, gh(x, y) + 6.4, -y));
-  const n = L.length, o = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0), nrm = new THREE.Vector3();
-  const post = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.11, 1, 6).translate(0, 0.5, 0), new THREE.MeshLambertMaterial({ color: 0x2b2d2f }), n);
-  const arm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.06, 0.06, 1.2).translate(0, 0, 0.6), new THREE.MeshLambertMaterial({ color: 0x2b2d2f }), n);
-  const head = new THREE.InstancedMesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshBasicMaterial({ color: 0x5a5040 }), n);
+  const o = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0), nrm = new THREE.Vector3();
+  const postGeo = new THREE.CylinderGeometry(0.07, 0.11, 1, 6).translate(0, 0.5, 0), postMat = new THREE.MeshLambertMaterial({ color: 0x2b2d2f });
+  const armGeo = new THREE.BoxGeometry(0.06, 0.06, 1.2).translate(0, 0, 0.6), armMat = new THREE.MeshLambertMaterial({ color: 0x2b2d2f });
+  const headGeo = new THREE.IcosahedronGeometry(0.28, 1), headMat = new THREE.MeshBasicMaterial({ color: 0x5a5040 });   // 80 triangles, round enough from the saddle
   const poolTex = tex(128, 128, c => { const g2 = c.createRadialGradient(64, 64, 0, 64, 64, 64); g2.addColorStop(0, 'rgba(255,196,120,.85)'); g2.addColorStop(0.45, 'rgba(255,170,90,.35)'); g2.addColorStop(1, 'rgba(255,150,70,0)'); c.fillStyle = g2; c.fillRect(0, 0, 128, 128); });
-  const pool = new THREE.InstancedMesh(new THREE.PlaneGeometry(16, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -10 }), n);
-  L.forEach(([x, y, dx, dy], i) => {
-    const g0 = gh(x, y), yaw = Math.atan2(dx, -dy);              // arm reaches over the road
-    o.position.set(x, g0, -y); o.rotation.set(0, 0, 0); o.scale.set(1, 6.6, 1); o.updateMatrix(); post.setMatrixAt(i, o.matrix);
-    o.position.set(x, g0 + 6.5, -y); o.rotation.set(0, yaw, 0); o.scale.set(1, 1, 1); o.updateMatrix(); arm.setMatrixAt(i, o.matrix);
-    const hx = x + dx * 1.2, hy = y + dy * 1.2;
-    o.position.set(hx, g0 + 6.3, -hy); o.rotation.set(0, 0, 0); o.updateMatrix(); head.setMatrixAt(i, o.matrix);
-    NIGHT.lamps[i].set(hx, g0 + 6.3, -hy);
-    const gx = (gh(hx + 2, hy) - gh(hx - 2, hy)) / 4, gy = (gh(hx, hy + 2) - gh(hx, hy - 2)) / 4;
-    o.position.set(hx, gh(hx, hy) + 0.5, -hy); o.quaternion.setFromUnitVectors(up, nrm.set(-gx, 1, gy).normalize()); o.updateMatrix(); pool.setMatrixAt(i, o.matrix);
-  });
-  for (const m of [post, arm, head, pool]) { m.computeBoundingSphere(); scene.add(m); }
-  pool.renderOrder = 3; pool.visible = false;
-  NIGHT.head = head; NIGHT.pool = pool;
+  const poolGeo = new THREE.PlaneGeometry(16, 16).rotateX(-Math.PI / 2), poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -10 });
+  const pools = new THREE.Group(); pools.visible = false; scene.add(pools);
+  // one set of instanced meshes per 500 m cell, so lamps out of view are not drawn
+  const cells = new Map();
+  L.forEach((l, i) => { const k = gridKey(Math.floor(l[0] / 500), Math.floor(l[1] / 500)); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(i); });
+  for (const list of cells.values()) {
+    const inst = (geo, material) => new THREE.InstancedMesh(geo, material, list.length);
+    const post = inst(postGeo, postMat), arm = inst(armGeo, armMat), head = inst(headGeo, headMat), pool = inst(poolGeo, poolMat);
+    list.forEach((li, i) => {
+      const [x, y, dx, dy] = L[li], g0 = gh(x, y), yaw = Math.atan2(dx, -dy);   // arm reaches over the road
+      o.position.set(x, g0, -y); o.rotation.set(0, 0, 0); o.scale.set(1, 6.6, 1); o.updateMatrix(); post.setMatrixAt(i, o.matrix);
+      o.position.set(x, g0 + 6.5, -y); o.rotation.set(0, yaw, 0); o.scale.set(1, 1, 1); o.updateMatrix(); arm.setMatrixAt(i, o.matrix);
+      const hx = x + dx * 1.2, hy = y + dy * 1.2;
+      o.position.set(hx, g0 + 6.3, -hy); o.rotation.set(0, 0, 0); o.updateMatrix(); head.setMatrixAt(i, o.matrix);
+      NIGHT.lamps[li].set(hx, g0 + 6.3, -hy);
+      const gx = (gh(hx + 2, hy) - gh(hx - 2, hy)) / 4, gy = (gh(hx, hy + 2) - gh(hx, hy - 2)) / 4;
+      o.position.set(hx, gh(hx, hy) + 0.5, -hy); o.quaternion.setFromUnitVectors(up, nrm.set(-gx, 1, gy).normalize()); o.updateMatrix(); pool.setMatrixAt(i, o.matrix);
+    });
+    for (const m of [post, arm, head, pool]) m.computeBoundingSphere();
+    pool.renderOrder = 3; scene.add(post, arm, head); pools.add(pool);
+  }
+  NIGHT.headMat = headMat; NIGHT.pools = pools;
   // a few real point lights follow the camera's focus and light the nearest lamps' surroundings (bike, facades)
   NIGHT.lights = Array.from({ length: 6 }, () => { const l = new THREE.PointLight(0xffb566, 90, 45, 2); NIGHT.objs.add(l); return l; });
   // headlight from the ride camera onto the rider and the lion (aimed at the camera's look point). It stays in the scene all
@@ -5173,8 +5221,8 @@ const DAY = { bg: scene.background, fog: scene.fog.color.getHex(), hemi: [hemi.c
 function setNight(on) {
   if (on && !FLOOD.done) FLOOD.render();
   FLOOD.on.value = on ? 1 : 0;
-  NIGHT.on = on; NIGHT.objs.visible = on; NIGHT.pool.visible = on;
-  NIGHT.head.material.color.setHex(on ? 0xffd9a0 : 0x5a5040); NIGHT.head.material.toneMapped = !on; NIGHT.head.material.needsUpdate = true;
+  NIGHT.on = on; NIGHT.objs.visible = on; NIGHT.pools.visible = on;
+  NIGHT.headMat.color.setHex(on ? 0xffd9a0 : 0x5a5040); NIGHT.headMat.toneMapped = !on; NIGHT.headMat.needsUpdate = true;
   scene.background = on ? NIGHT.sky : DAY.bg;
   scene.fog.color.setHex(on ? 0x0d1324 : DAY.fog);
   hemi.color.setHex(on ? 0x3a4a78 : DAY.hemi[0]); hemi.groundColor.setHex(on ? 0x1a1612 : DAY.hemi[1]); hemi.intensity = on ? 0.6 : DAY.hemi[2];
@@ -5218,6 +5266,228 @@ fishBtn.onclick = () => setFish(!FISH.on);
   }
 }
 
+mark('fireworks');
+// ---------- fireworks over La Sapienza: only at night; every particle's path is computed in the vertex shader ----------
+// A slot is one shell: first the rising rocket with its spark trail (t < 0), then the burst. Each burst particle is drawn
+// several times with a growing time lag, which makes the streaks. Launch times and colours use Math.random.
+const FW = { group: new THREE.Group(), slots: [], next: 0, salvo: 0 };
+{
+  const N = 220, LAG = 7, n = N * LAG, dir = new Float32Array(n * 3), seed = new Float32Array(n * 4);
+  for (let i = 0; i < N; i++) {                                    // evenly spread directions (golden spiral), jittered
+    const y = 1 - (i + 0.5) / N * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996, speed = 0.88 + Math.random() * 0.16, rand = Math.random();
+    for (let l = 0; l < LAG; l++) {
+      const k = i * LAG + l;
+      dir.set([Math.cos(a) * r, y, Math.sin(a) * r], k * 3); seed.set([speed, l / LAG, k, rand], k * 4);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  geo.setAttribute('dir', new THREE.BufferAttribute(dir, 3)); geo.setAttribute('seed', new THREE.BufferAttribute(seed, 4));
+  const [cx, cy] = CAMPUS.W(20, 0);
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, gh(cx, cy) + 100, -cy), 320);   // all shells stay inside
+  const vertexShader = `
+    attribute vec3 dir; attribute vec4 seed;
+    uniform vec3 center, ground, axis, colA, colB; uniform float t, rise, radius, drag, fall, life, ring, glitter, vh;
+    varying vec3 vCol; varying float vA;
+    void main() {
+      float lag = seed.y, id = seed.z, rnd = seed.w, size; vec3 p;
+      if (t < 0.0) {                                               // the rocket: the first 24 vertices, strung out behind it
+        float q = clamp((t - id * 0.018 + rise) / rise, 0.0, 1.0), e = 1.0 - (1.0 - q) * (1.0 - q);
+        p = mix(ground, center, e) + vec3(sin(q * 23.0), 0.0, cos(q * 19.0)) * 0.7 * q;
+        vA = id < 24.0 && q > 0.0 ? 1.0 - id / 24.0 : 0.0; vCol = vec3(1.0, 0.72, 0.42); size = 1.3;
+      } else {
+        float tau = t - lag * 0.32 * (1.0 + fall * 0.05);
+        vec3 d = dir;
+        if (ring > 0.5) d = normalize(d - axis * dot(d, axis) + axis * (rnd - 0.5) * 0.08);
+        float u = max(tau, 0.0), k = (1.0 - exp(-drag * u)) / drag;
+        p = center + d * radius * seed.x * drag * k - vec3(0.0, fall * (u - k) / drag, 0.0);
+        float fade = 1.0 - smoothstep(life * 0.5, life, u + rnd * 0.4);
+        vA = tau < 0.0 ? 0.0 : fade * pow(1.0 - lag, 1.6);
+        if (glitter > 0.5 && u > life * 0.45) vA *= step(0.55, fract(sin(rnd * 91.7 + floor(t * 16.0) * 12.9) * 43758.5)) * 1.6;
+        vCol = mix(vec3(1.0), mix(colA, colB, smoothstep(life * 0.3, life * 0.7, u)), smoothstep(0.0, 0.3, u));
+        size = 2.4 * (1.0 - 0.6 * lag);
+      }
+      vec4 mv = viewMatrix * vec4(p, 1.0);
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = clamp(size * projectionMatrix[1][1] * vh * 0.5 / -mv.z, 2.0, 64.0);
+      if (vA <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);        // dead particle: outside the clip volume
+    }`;
+  const fragmentShader = `
+    varying vec3 vCol; varying float vA;
+    void main() {
+      float r = length(gl_PointCoord - 0.5) * 2.0;
+      float a = vA * (1.0 - smoothstep(0.25, 1.0, r));
+      if (a < 0.01) discard;
+      gl_FragColor = vec4(vCol * 1.6, min(a, 1.0));
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`;
+  const size = new THREE.Vector2();
+  for (let i = 0; i < 14; i++) {
+    const uniforms = { center: { value: new THREE.Vector3() }, ground: { value: new THREE.Vector3() }, axis: { value: new THREE.Vector3(0, 1, 0) },
+      colA: { value: new THREE.Color() }, colB: { value: new THREE.Color() } };
+    for (const k of ['t', 'rise', 'radius', 'drag', 'fall', 'life', 'ring', 'glitter', 'vh']) uniforms[k] = { value: 0 };
+    const m = new THREE.Points(geo, new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    m.visible = false; m.renderOrder = 5; m.raycast = () => {};     // click navigation looks through it
+    m.onBeforeRender = r => { uniforms.vh.value = r.getRenderTarget()?.height ?? r.getDrawingBufferSize(size).y; };
+    FW.group.add(m); FW.slots.push({ m, u: uniforms, at: 0 });
+  }
+  FW.group.visible = false;
+  scene.add(FW.group);
+}
+const FW_COL = ['#ff3b30', '#ff9f1a', '#ffd34d', '#5cff6a', '#36d8ff', '#4d6bff', '#c45cff', '#ff5ca8', '#f4f6ff'];
+function fwLaunch(now) {
+  const s = FW.slots.find(s => !s.m.visible); if (!s) return;
+  const U = s.u, R = Math.random, col = () => FW_COL[Math.floor(R() * FW_COL.length)];
+  const [x, y] = CAMPUS.W(-60 + R() * 200, (R() - 0.5) * 170), g = gh(x, y);   // from the courts around the Rettorato
+  U.ground.value.set(x, g + 20, -y);
+  U.center.value.set(x + (R() - 0.5) * 30, g + 85 + R() * 75, -y + (R() - 0.5) * 30);
+  U.rise.value = 1.3 + R() * 0.7;
+  const kind = R();                                                // peony, glitter, ring, golden willow
+  U.ring.value = kind > 0.62 && kind < 0.78 ? 1 : 0; U.glitter.value = kind > 0.45 && kind < 0.62 ? 1 : 0;
+  const willow = kind >= 0.78;
+  U.radius.value = willow ? 38 + R() * 14 : 30 + R() * 28; U.drag.value = willow ? 1.5 : 2.4;
+  U.fall.value = willow ? 11 : 5; U.life.value = willow ? 4.2 : 2.4 + R() * 0.8;
+  U.colA.value.set(willow ? '#ffc14d' : col()); U.colB.value.set(willow ? '#c4621a' : col());
+  U.axis.value.set(R() - 0.5, R() - 0.5, R() - 0.5).normalize();
+  s.at = now + U.rise.value; U.t.value = -U.rise.value; s.m.visible = true;
+}
+function fireworksStep(now) {
+  FW.group.visible = NIGHT.on;
+  if (!NIGHT.on) { for (const s of FW.slots) s.m.visible = false; FW.next = 0; return; }
+  if (now >= FW.next) {                                            // single shells, now and then a quick salvo
+    fwLaunch(now);
+    if (FW.salvo > 0) FW.salvo--; else if (Math.random() < 0.12) FW.salvo = 3 + Math.floor(Math.random() * 4);
+    FW.next = now + (FW.salvo > 0 ? 0.12 + Math.random() * 0.15 : 0.35 + Math.random() * 0.8);
+  }
+  for (const s of FW.slots) if (s.m.visible) { s.u.t.value = now - s.at; if (s.u.t.value > s.u.life.value + 0.5) s.m.visible = false; }
+}
+
+mark('rainbow');
+// ---------- rainbows over La Sapienza and the Colosseum: only by day. Each is a flat half disc that turns about the
+// vertical to face the camera, so the bow stands over its place from every side; the colours are computed per pixel.
+// back: the disc stands this far behind the place as seen from the camera (the Colosseum, so it does not cut through it)
+// ----------
+const RAINBOWS = [];
+for (const [[x, y], back] of [[CAMPUS.W(110, 0), 0], [[0, 0], 115]]) {
+  const R = 195, OUT = R * 1.22;
+  const geo = new THREE.PlaneGeometry(2 * OUT, OUT).translate(0, OUT / 2, 0);
+  const uniforms = { R: { value: R }, strength: { value: 1 } };
+  const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({
+    uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: 'varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform float R, strength; varying vec2 vP;
+      vec3 band(float q) {                                          // q: 0 = violet (inner edge) .. 1 = red (outer edge)
+        float h = (1.0 - q) * 0.78;                                 // hue from red to violet
+        return clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
+      }
+      float soft(float q) { return smoothstep(0.0, 0.18, q) * (1.0 - smoothstep(0.82, 1.0, q)); }
+      void main() {
+        float r = length(vP);
+        float q1 = (r - R * 0.88) / (R * 0.12);                     // the primary bow
+        float q2 = 1.0 - (r - R * 1.1) / (R * 0.1);                 // the fainter secondary bow, colours reversed
+        vec3 col = vec3(1.0); float a = 0.07 * smoothstep(R * 0.6, R * 0.88, r) * (1.0 - step(R * 0.9, r));   // brighter sky inside
+        if (q1 > 0.0 && q1 < 1.0) { col = band(q1); a = max(a, 0.62 * soft(q1)); }
+        if (q2 > 0.0 && q2 < 1.0) { col = band(q2); a = 0.22 * soft(q2); }
+        a *= smoothstep(0.0, 45.0, vP.y) * strength;                // fades out towards the ground
+        if (a < 0.003) discard;
+        gl_FragColor = vec4(pow(col * 0.9 + 0.08, vec3(2.2)), a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  }));
+  m.position.set(x, gh(x, y), -y); m.renderOrder = 4; m.raycast = () => {};   // click navigation looks through it
+  scene.add(m); RAINBOWS.push({ m, u: uniforms, at: m.position.clone(), back });
+}
+function rainbowStep() {
+  for (const { m, u, at, back } of RAINBOWS) {
+    const dx = camera.position.x - at.x, dz = camera.position.z - at.z, d = Math.hypot(dx, dz) || 1;
+    // during the ride nothing beyond RIDE_FAR is drawn: fade the bow out before the clipping plane could cut it
+    const a = ride.on ? 1 - THREE.MathUtils.smoothstep(d + back, RIDE_FAR - 330, RIDE_FAR - 250) : 1;
+    u.strength.value = a; m.visible = !NIGHT.on && a > 0;
+    if (!m.visible) continue;
+    m.position.set(at.x - dx / d * back, at.y, at.z - dz / d * back); m.rotation.y = Math.atan2(dx, dz);
+    m.updateMatrix(); m.matrixWorld.copy(m.matrix);                // matrices are frozen after loading
+  }
+}
+
+mark('laser show');
+// ---------- laser show over the Colosseum: only at night. Beams from the top of the second ring and from the arena, each a
+// ribbon that turns about its own axis towards the camera (one instanced draw call). Four figures follow each other
+// every 9 s, blending over 2 s; nothing flashes ----------
+const LASER = { ring: 28, core: 8 };
+{
+  const n = LASER.ring + LASER.core, base = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+  const geo = new THREE.InstancedBufferGeometry(); geo.index = base.index; geo.attributes.position = base.attributes.position; geo.instanceCount = n;
+  const origin = new Float32Array(n * 3);
+  LASER.dir = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  LASER.color = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  const c = Math.cos(S.colosseum.angle), sn = Math.sin(S.colosseum.angle);
+  for (let i = 0; i < n; i++) {                                    // [u, v] in the Colosseum frame, then data -> three
+    const ring = i < LASER.ring, th = (ring ? i / LASER.ring : (i - LASER.ring) / LASER.core) * 2 * Math.PI;
+    const u = (ring ? 87 : 16) * Math.cos(th), v = (ring ? 71 : 10) * Math.sin(th);
+    origin.set([u * c - v * sn, ring ? 33 : 1, -(u * sn + v * c)], i * 3);
+  }
+  geo.setAttribute('origin', new THREE.InstancedBufferAttribute(origin, 3));
+  geo.setAttribute('dir', LASER.dir); geo.setAttribute('tint', LASER.color);
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 200, 0), 600);
+  LASER.origin = origin;
+  LASER.m = new THREE.Mesh(geo, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute vec3 origin, dir, tint; varying vec3 vCol; varying vec2 vQ;
+      void main() {
+        vec3 p = origin + dir * position.y * 520.0;
+        float dist = distance(cameraPosition, p), width = clamp(dist * 0.006, 0.8, 9.0);   // at least a few pixels wide
+        p += normalize(cross(dir, cameraPosition - p)) * position.x * width;
+        vCol = tint; vQ = vec2(position.x * 2.0, position.y);
+        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+      }`,
+    fragmentShader: `varying vec3 vCol; varying vec2 vQ;
+      void main() {
+        float x = abs(vQ.x), core = exp(-x * x * 40.0), glow = exp(-x * x * 5.0);
+        float fade = pow(1.0 - vQ.y, 0.8);
+        gl_FragColor = vec4(vCol * (glow * 0.8 + core) + vec3(core * 0.45), fade * min(1.0, glow * 0.7 + core));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  }));
+  LASER.m.visible = false; LASER.m.renderOrder = 6; LASER.m.raycast = () => {};
+  scene.add(LASER.m);
+}
+const LASER_PAL = [['#19ff5a', '#19ff5a'], ['#00e5ff', '#ff2bd6'], ['#ff2a2a', '#ffd21f'], ['#3b6bff', '#b04bff']].map(p => p.map(c => new THREE.Color(c)));
+const _la = new THREE.Vector3(), _lb = new THREE.Vector3(), _lc = new THREE.Color();
+function laserDir(scene_, i, t, out) {                             // direction of beam i in figure scene_ at time t
+  const o = LASER.origin, ox = o[i * 3], oy = o[i * 3 + 1], oz = o[i * 3 + 2], ring = i < LASER.ring;
+  const k = ring ? i / LASER.ring : (i - LASER.ring) / LASER.core, a = Math.atan2(oz, ox);
+  if (!ring) {                                                     // the arena beams: a slowly opening and closing sheaf
+    const tilt = 0.25 + 0.2 * Math.sin(t * 0.6 + scene_), b = k * 2 * Math.PI + t * (scene_ % 2 ? -0.5 : 0.5);
+    return out.set(Math.cos(b) * Math.sin(tilt), Math.cos(tilt), Math.sin(b) * Math.sin(tilt));
+  }
+  if (scene_ === 0) {                                              // crown: all lean outwards, the lean running round
+    const tilt = 0.55 + 0.35 * Math.sin(t * 1.3 + k * 6 * Math.PI), b = a + 0.5 * Math.sin(t * 0.4);
+    return out.set(Math.cos(b) * Math.sin(tilt), Math.cos(tilt), Math.sin(b) * Math.sin(tilt));
+  }
+  if (scene_ === 1)                                                // tent: all meet in a point circling high above
+    return out.set(Math.cos(t * 0.7) * 35 - ox, 175 + 45 * Math.sin(t * 0.9) - oy, Math.sin(t * 0.7) * 35 - oz).normalize();
+  if (scene_ === 2) {                                              // fans: sweeping from side to side, neighbours against each other
+    const s = Math.sin(t * 0.9 + k * 4 * Math.PI) * (i % 2 ? -1 : 1);
+    return out.set(s * 0.9, 1, Math.cos(t * 0.5 + k * 2 * Math.PI) * 0.35).normalize();
+  }
+  return out.set(-Math.cos(a + 1.2 * Math.sin(t * 0.5)) * 0.75, 0.75, -Math.sin(a + 1.2 * Math.sin(t * 0.5)) * 0.75).normalize();   // weave: across the arena
+}
+function laserStep(t) {
+  LASER.m.visible = NIGHT.on;
+  if (!NIGHT.on) return;
+  const SC = 9, k = Math.floor(t / SC), blend = THREE.MathUtils.smoothstep(t - k * SC, SC - 2, SC), now = k % 4, next = (k + 1) % 4;
+  for (let i = 0; i < LASER.ring + LASER.core; i++) {
+    laserDir(now, i, t, _la); if (blend > 0) _la.lerp(laserDir(next, i, t, _lb), blend).normalize();
+    LASER.dir.setXYZ(i, _la.x, _la.y, _la.z);
+    _lc.copy(LASER_PAL[now][i % 2]).lerp(LASER_PAL[next][i % 2], blend);
+    LASER.color.setXYZ(i, _lc.r, _lc.g, _lc.b);
+  }
+  LASER.dir.needsUpdate = LASER.color.needsUpdate = true;
+}
+
 mark('music');
 // ---------- background music in a loop ----------
 // Default: MUSIC.def, a local file next to the page (git-ignored: *.mp3 is never committed, so GitHub Pages has none).
@@ -5243,6 +5513,7 @@ function musicPlay(blob) {
 musicFile.onchange = () => { const f = musicFile.files[0]; if (f) { musicStore(f); musicPlay(f); } musicFile.value = ''; };
 musicBtn.onclick = async e => {
   if (e.shiftKey) { musicFile.click(); return; }
+  if (TUNE.cur) { if (TUNE.on) { TUNE.cur.el.pause(); vmRelease(false); MUSIC.off = true; } else { MUSIC.off = false; vmPlay(); } return; }   // with a view's music due, the button switches that
   if (MUSIC.on) { MUSIC.el.pause(); musicState(false); MUSIC.off = true; balcOn = false; return; }
   MUSIC.off = false;
   if (MUSIC.el.src) { MUSIC.el.play().then(() => musicState(true)).catch(() => {}); return; }
@@ -5264,7 +5535,7 @@ let balcOn = false, balcT = 0;
 function balconyInView() {
   const p = DUCE.g.localToWorld(balcV.set(0, 1.4, 0)), c = camera.position;   // the figure's chest, 3× life size
   const dx = p.x - c.x, dy = p.y - c.y, dz = p.z - c.z, d = Math.hypot(dx, dy, dz);
-  if (d > 700) return false;
+  if (d > 700 || (d > 150 && vittorianoInView())) return false;   // from further away the anthem of the Vittoriano wins
   balcM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   balcFrustum.setFromProjectionMatrix(balcM);
   if (!balcFrustum.containsPoint(p)) return false;
@@ -5287,6 +5558,84 @@ function balconyMusic() {
   } else {
     MUSIC.el.pause(); MUSIC.el.currentTime = 0; musicState(false);
   }
+}
+
+// View music: a piece that plays while its subject is in view. In order of priority:
+//  - fireworks: Handel's Music for the Royal Fireworks (HWV 351), the five movements in turn; organ recording by Paul
+//    Ayres, CC0. In view = night, campus within 900 m and in the camera frustum. It keeps its place.
+//  - Vittoriano: the Italian national anthem, Fratelli d'Italia (Novaro), U.S. Navy Band, public domain. In view = a
+//    point of the monument in the frustum, within 700 m, the sight line not cut by a building. It starts afresh.
+// Streamed from Wikimedia Commons, so no audio is in the repository and it needs the internet. Each has its own audio
+// element: the page's music pauses meanwhile and resumes afterwards. A piece stops 4 s after the view is lost (the ride
+// camera sweeps). Like the balcony music, which has priority, it waits for a first click and respects the music button
+// (MUSIC.off).
+const commons = (dir, f) => `https://upload.wikimedia.org/wikipedia/commons/transcoded/${dir}/${f}/${f}.mp3`;
+function fireworksInView() {
+  const b = FW.slots[0].m.geometry.boundingSphere;                // the sphere all shells stay inside
+  if (!NIGHT.on || camera.position.distanceTo(b.center) > 900) return false;
+  balcM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  return balcFrustum.setFromProjectionMatrix(balcM).containsPoint(b.center);
+}
+// points of the monument [X along the front, D towards the back, height]: the middle high up and low down, both ends,
+// and along the foot of the front, which is what the rider sees when passing close by
+const VIT_SIGHT = [[0, 40, 55], [0, 5, 15], [-45, 20, 30], [45, 20, 30], [-57, -11, 3], [-30, -11, 3], [30, -11, 3], [57, -11, 3]].map(([X, D, h]) => {
+  const c = Math.cos(VIT.rot), s = Math.sin(VIT.rot);
+  return new THREE.Vector3(VIT.x + X * c + D * s, gh(-805, 574) + h, -(VIT.y + X * s - D * c));
+});
+function vittorianoInView() {
+  const c = camera.position;
+  balcM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  balcFrustum.setFromProjectionMatrix(balcM);
+  return VIT_SIGHT.some(p => {
+    const dx = p.x - c.x, dy = p.y - c.y, dz = p.z - c.z, d = Math.hypot(dx, dy, dz);
+    if (d > 700 || !balcFrustum.containsPoint(p)) return false;
+    for (let s = 2; s < d; s += 2) {
+      const t = s / d, x = c.x + dx * t, y = -(c.z + dz * t), [vx, vd] = vitLocal(x, y);
+      if (Math.abs(vx) < 60 && vd > -12 && vd < 102) break;        // reached the monument
+      if (camBlocked(x, y, c.y + dy * t)) return false;
+    }
+    return true;
+  });
+}
+const TUNE = { cur: null, on: false, resume: false, t: 0 };
+TUNE.scenes = [
+  { inView: fireworksInView, night: true, rewind: false, volume: 0.6, tracks: [['b/ba', 'I._Overture'], ['b/be', 'II._Bourr%C3%A9e'], ['3/37', 'III._La_Paix'], ['6/61', 'IV._La_R%C3%A9jouissance'], ['4/49', 'V._Menuet']]
+    .map(([dir, n]) => commons(dir, `Paul_Ayres_-_Handel%27s_Music_for_the_Royal_Fireworks%2C_HWV_351_-_${n}.ogg`)) },
+  { inView: vittorianoInView, rewind: true, volume: 0.5, tracks: [commons('c/c0', 'National_anthem_of_Italy_-_U.S._Navy_Band_%28long_version%29.ogg')] },
+].map(sc => Object.assign(sc, { el: new Audio(), i: 0, seen: -Infinity }));
+for (const sc of TUNE.scenes) {
+  sc.el.preload = 'none'; sc.el.volume = sc.volume;
+  sc.el.onended = () => { sc.i = (sc.i + 1) % sc.tracks.length; sc.el.src = sc.tracks[sc.i]; if (TUNE.cur === sc && !MUSIC.off) vmPlay(); };
+}
+function vmPlay() {
+  const sc = TUNE.cur; if (!sc) return;
+  if (!sc.el.getAttribute('src')) sc.el.src = sc.tracks[sc.i];
+  sc.el.play().then(() => {
+    if (TUNE.cur !== sc || MUSIC.off) { sc.el.pause(); return; }
+    if (!TUNE.on) { TUNE.on = true; TUNE.resume = !MUSIC.el.paused; MUSIC.el.pause(); }
+    musicState(true);
+  }).catch(() => {});                                             // no user gesture yet or offline: retried
+}
+function vmRelease(resume) {                                       // give the page's music back
+  if (!TUNE.on) return;
+  TUNE.on = false;
+  if (balcOn) return;                                              // the balcony music has taken over
+  if (resume && TUNE.resume) MUSIC.el.play().catch(() => musicState(false)); else musicState(false);
+}
+// Safari only starts sound from inside a click
+addEventListener('pointerdown', e => { if (TUNE.cur && !MUSIC.off && TUNE.cur.el.paused && e.target !== musicBtn) vmPlay(); }, true);
+function viewMusic() {
+  const now = performance.now();
+  if (now - TUNE.t < 500) return;
+  TUNE.t = now;
+  for (const sc of TUNE.scenes) if (sc.inView()) sc.seen = now;
+  const sc = balcOn ? null : TUNE.scenes.find(sc => now - sc.seen < 4000 && (!sc.night || NIGHT.on)) ?? null;
+  if (sc !== TUNE.cur) {
+    if (TUNE.cur) { TUNE.cur.el.pause(); if (TUNE.cur.rewind && TUNE.cur.el.currentTime) TUNE.cur.el.currentTime = 0; }
+    TUNE.cur = sc;
+  }
+  if (sc && !MUSIC.off) { if (sc.el.paused) vmPlay(); }
+  else { TUNE.cur?.el.pause(); vmRelease(!MUSIC.off); }
 }
 
 mark('init');
@@ -5349,7 +5698,11 @@ renderer.setAnimationLoop(() => {
   }
   waterStep(dt);
   balconyMusic();
+  viewMusic();
   duceStep(clock.elapsedTime);
+  fireworksStep(clock.elapsedTime);
+  rainbowStep();
+  laserStep(clock.elapsedTime);
   drawFrame();
   if (INFO && INFO.f === 0) { renderer.getContext().readPixels(0, 0, 1, 1, 0x1908, 0x1401, new Uint8Array(4)); mark('end'); }   // reading a pixel waits for the GPU
   updateLabels();
