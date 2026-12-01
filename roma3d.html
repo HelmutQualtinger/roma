@@ -5490,15 +5490,19 @@ function laserStep(t) {
 
 mark('traffic');
 // ---------- traffic: moderate traffic within TRAFFIC.R of the centre of the view (the orbit target, in the ride the look
-// point), on the car roads. On the course of the ride they drive only along it, where the street is wide enough to leave
-// `clear` metres free on that side of the line for the riders and the lion; they never cross it, and buses stay off it.
-// Cars keep right and follow one-way streets (`o` in S.roads), keep their distance from the car ahead and slow down in
-// bends; crossroads have no right of way. Where a street ends (also at the course) a car waits, then shrinks away once unseen, and a new one appears elsewhere. In the
-// ride there is more traffic near the rider, and what is behind the camera is moved ahead. One instanced mesh per kind of
-// vehicle plus one each for the lamps, the shadows and the headlight pools. ?notraffic switches it off ----------
+// point), on the car roads. Everybody keeps right, also on one-way streets. On the course of the ride they drive only
+// along it, where the street is wide enough, and always to their own right of the line: seen from the rider, traffic in
+// the same direction passes on the right and oncoming traffic on the left. They keep `clear` metres free beside the line
+// and never cross it. Cars follow one-way streets (`o` in S.roads), keep their distance from the vehicle ahead and slow
+// down in bends; crossroads have no right of way. No vehicle appears or vanishes within `hidden` metres of the camera
+// (only a cut to another view fills the new surroundings at once); where a street ends (also at the course) a car waits
+// until it can go unnoticed. One instanced mesh per kind and part (paint, untinted trim, lamps, lettering) plus the
+// shadows and headlight pools. ?notraffic switches it off ----------
 const TRAFFIC = { on: !new URLSearchParams(location.search).has('notraffic'), R: 400, spacing: 65, max: 150,   // spacing: metres of street per vehicle
-  rideSpacing: 45, waiting: 0.4, ends: [], clear: 2, halfWide: 0.98, halfVespa: 0.31,   // on the course: metres free beside the line
-  cars: [], edges: [], near: [], sum: [], at: null, total: 0, metres: 0, ride: false };
+  rideSpacing: 45, waiting: 0.25, ends: [], clear: 2, halfWide: 0.98, halfVespa: 0.31, halfBus: 1.25,   // on the course: metres free beside the line
+  hidden: 100,                                                      // metres from the camera within which nothing appears or vanishes
+  artic: [20, 60], articT: 5,                                       // seconds without an articulated bus until the next one is sent
+  cars: [], edges: [], near: [], sum: [], at: null, cam: null, total: 0, metres: 0, ride: false };
 {
   // the course as drawn (rounded corners), pieces of 2 m in a grid; courseAt() returns the nearest piece within d
   const CG = new Map(), CC = 40;
@@ -5526,10 +5530,22 @@ const TRAFFIC = { on: !new URLSearchParams(location.search).has('notraffic'), R:
     for (let k = 0, n = Math.ceil(Math.hypot(bx - ax, by - ay) / 1.5) || 1; k <= n; k++) if (onCourse(ax + (bx - ax) * k / n, ay + (by - ay) * k / n, d)) return false;
     return true;
   };
-  // profiles, one bit each: cars and vans keeping right (1) or left (2) of a one-way street, Vespas likewise (4, 8),
-  // buses (16). e.ok holds the profiles that may use an edge, e.nm[i] those that may go on to e.next[i]
-  const PROFILES = [0, 1, 2, 3].map(i => ({ bit: 1 << i, side: i & 1 ? -1 : 1, kind: { len: i & 2 ? 1.8 : 3.7 } }));
-  const need = c => TRAFFIC.clear + (c.kind.len < 2 ? TRAFFIC.halfVespa : TRAFFIC.halfWide) - 0.15;
+  // is the straight piece a -> b, driven in the direction (ux, uy), everywhere to the driver's right of the course running
+  // beside it? (crossing pieces of the course don't count)
+  const rightOf = (ax, ay, bx, by, ux, uy) => {
+    for (let k = 0, n = Math.ceil(Math.hypot(bx - ax, by - ay) / 1.5) || 1; k <= n; k++) {
+      const x = ax + (bx - ax) * k / n, y = ay + (by - ay) * k / n, q = courseAt(x, y, 9); if (!q) continue;
+      const vx = q[2] - q[0], vy = q[3] - q[1], l = Math.hypot(vx, vy) || 1;
+      if (Math.abs(vx * ux + vy * uy) < 0.7 * l) continue;
+      const t = THREE.MathUtils.clamp(((x - q[0]) * vx + (y - q[1]) * vy) / (l * l), 0, 1);
+      if ((x - q[0] - vx * t) * uy - (y - q[1] - vy * t) * ux <= 0) return false;
+    }
+    return true;
+  };
+  // profiles, one bit each: cars and vans (1), Vespas (2), buses (4, on streets of at least 9 m). e.ok holds the profiles
+  // that may use an edge, e.nm[i] those that may go on to e.next[i]
+  const PROFILES = [{ bit: 1, kind: { len: 4, hw: TRAFFIC.halfWide } }, { bit: 2, kind: { len: 1.8, hw: TRAFFIC.halfVespa } }, { bit: 4, kind: { len: 11, hw: TRAFFIC.halfBus } }];
+  const need = c => TRAFFIC.clear + c.kind.hw - 0.15;
   // directed edges, one per street segment and direction, joined at shared points
   const from = new Map(), E = TRAFFIC.edges;
   for (const r of S.roads) {
@@ -5552,11 +5568,20 @@ const TRAFFIC = { on: !new URLSearchParams(location.search).has('notraffic'), R:
         if (!free && !along) continue;
         for (const dir of r.o ? [r.o] : [1, -1]) {
           const [x0, y0, x1, y1] = dir > 0 ? [ax, ay, bx, by] : [bx, by, ax, ay];
-          const e = { x0, y0, x1, y1, len, ux: (x1 - x0) / len, uy: (y1 - y0) / len, w: r.w, one: !!r.o, course: !free, ok: free ? 31 : 0,
-            from: x0 + ',' + y0, to: x1 + ',' + y1, next: [], nm: [], prev: [], live: 0, run: len };
-          if (!free) for (const c of PROFILES) {                    // the lane beside the course: on the road and clear of the line
-            const o = laneOf(c, e), half = c.kind.len < 2 ? TRAFFIC.halfVespa : TRAFFIC.halfWide;
-            if (Math.abs(o) + half <= e.w / 2 && clearOf(x0 + e.uy * o, y0 - e.ux * o, x1 + e.uy * o, y1 - e.ux * o, need(c))) e.ok |= c.bit;
+          const e = { x0, y0, x1, y1, len, ux: (x1 - x0) / len, uy: (y1 - y0) / len, w: r.w, one: !!r.o, course: !free, ok: free ? (r.w >= 9 ? 7 : 3) : 0,
+            from: x0 + ',' + y0, to: x1 + ',' + y1, next: [], nm: [], prev: [], live: 0, run: len, cs: -Infinity };
+          if (!free) {
+            for (const t of [0, 0.25, 0.5, 0.75, 1]) {              // how far to the right of the centre line the course runs here
+              const x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, q = courseAt(x, y, e.w / 2 + 3); if (!q) continue;
+              const vx = q[2] - q[0], vy = q[3] - q[1], l = vx * vx + vy * vy || 1, u = THREE.MathUtils.clamp(((x - q[0]) * vx + (y - q[1]) * vy) / l, 0, 1);
+              e.cs = Math.max(e.cs, (q[0] + vx * u - x) * e.uy - (q[1] + vy * u - y) * e.ux);
+            }
+            if (e.cs === -Infinity) e.cs = 0;
+            for (const c of PROFILES) {                             // the lane beside the course: on the road, right of the line and clear of it
+              if (c.bit === 4 && e.w < 9) continue;
+              const o = laneOf(c, e), ax2 = x0 + e.uy * o, ay2 = y0 - e.ux * o, bx2 = x1 + e.uy * o, by2 = y1 - e.ux * o;
+              if (o + c.kind.hw <= e.w / 2 && clearOf(ax2, ay2, bx2, by2, need(c)) && rightOf(ax2, ay2, bx2, by2, e.ux, e.uy)) e.ok |= c.bit;
+            }
           }
           if (!e.ok) continue;
           E.push(e); if (!from.has(e.from)) from.set(e.from, []); from.get(e.from).push(e);
@@ -5569,13 +5594,14 @@ const TRAFFIC = { on: !new URLSearchParams(location.search).has('notraffic'), R:
     let m = e.ok & n.ok;
     if (e.course || n.course) for (const c of PROFILES) if (m & c.bit) {   // the way through the joint must not cut the course
       const a = laneOf(c, e), b = laneOf(c, n), J = laneJoint(c, e, n);
-      if (!clearOf((e.x0 + e.x1) / 2 + e.uy * a, (e.y0 + e.y1) / 2 - e.ux * a, J[0], J[1], need(c))
-        || !clearOf(J[0], J[1], (n.x0 + n.x1) / 2 + n.uy * b, (n.y0 + n.y1) / 2 - n.ux * b, need(c))) m &= ~c.bit;
+      const p = [(e.x0 + e.x1) / 2 + e.uy * a, (e.y0 + e.y1) / 2 - e.ux * a], r = [(n.x0 + n.x1) / 2 + n.uy * b, (n.y0 + n.y1) / 2 - n.ux * b];
+      if (!clearOf(...p, ...J, need(c)) || !clearOf(...J, ...r, need(c))
+        || !rightOf(...p, ...J, e.ux, e.uy) || !rightOf(...J, ...r, n.ux, n.uy)) m &= ~c.bit;
     }
     if (m) { e.next.push(n); e.nm.push(m); n.prev.push(e); }
   }
   // live edges (per profile) lead on for ever; the others end in a dead end sooner or later, and cars avoid them where they can
-  for (const bit of [1, 2, 4, 8, 16]) {
+  for (const bit of [1, 2, 4]) {
     const out = new Map(), dead = [];
     for (const e of E) if (e.ok & bit) { e.live |= bit; const n = e.nm.reduce((n, m) => n + !!(m & bit), 0); out.set(e, n); if (!n) dead.push(e); }
     while (dead.length) {
@@ -5588,15 +5614,20 @@ const TRAFFIC = { on: !new URLSearchParams(location.search).has('notraffic'), R:
   for (const e of E) e.atCourse = !e.course && !e.next.length && onCourse(e.x1, e.y1, e.w / 2 + 12);   // a street that stops at the course
 }
 {
-  // vehicle models from boxes and wheels: length along +z (the front), y up; white parts take the car's paint
+  // vehicle models from extruded side profiles, boxes and wheels: length along +z (the front), y up, the kerb side at -x.
+  // `body` takes the vehicle's paint, `trim` (glass, tyres, rims, bumpers, plates) and `lamps` keep their own colours
   const merge = parts => {
-    const pos = [], col = [];
+    const pos = [], col = [], uv = [];
     for (const [g, k] of parts) {
       const a = g.index ? g.toNonIndexed() : g, c = new THREE.Color(k);
-      for (let i = 0; i < a.attributes.position.count; i++) { pos.push(a.attributes.position.getX(i), a.attributes.position.getY(i), a.attributes.position.getZ(i)); col.push(c.r, c.g, c.b); }
+      for (let i = 0; i < a.attributes.position.count; i++) {
+        pos.push(a.attributes.position.getX(i), a.attributes.position.getY(i), a.attributes.position.getZ(i)); col.push(c.r, c.g, c.b);
+        uv.push(a.attributes.uv.getX(i), a.attributes.uv.getY(i));
+      }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     g.computeVertexNormals();
     return g;
   };
@@ -5605,47 +5636,214 @@ const TRAFFIC = { on: !new URLSearchParams(location.search).has('notraffic'), R:
     for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) p.setXYZ(i, p.getX(i) * topW, p.getY(i), p.getZ(i) * topL + shift);
     return [g.translate(x, y, z), k];
   };
-  const wheels = (r, t, x, zs) => zs.flatMap(z => (x ? [-x, x] : [0]).map(px => [new THREE.CylinderGeometry(r, r, t, 10).rotateZ(Math.PI / 2).translate(px, r, z), '#141414']));
-  const W = '#ffffff', GLASS = '#1b2430';
-  const car = extra => merge([box(1.7, 0.55, 3.7, 0, 0.62, 0, W, 0.96, 0.96), box(1.58, 0.52, 2.2, 0, 1.15, -0.25, GLASS, 0.66, 0.86, -0.1),
-    box(1.38, 0.08, 1.42, 0, 1.45, -0.36, W), ...wheels(0.32, 0.24, 0.8, [-1.2, 1.2]), ...extra]);
-  const lamps = (w, y, z0, z1) => merge([-1, 1].flatMap(s => [box(0.3, 0.14, 0.06, s * w, y, z1, '#fff2cc'), box(0.26, 0.14, 0.06, s * w, y, z0, '#ff1e12')]));
-  const PAINT = ['#e9e9e6', '#b8bcc0', '#6e7378', '#17181a', '#a5161c', '#1f4f96', '#e0b13a', '#9fcfc0', '#e9e9e6', '#6e7378'];
-  // kind: share of the traffic, length, half the wheel base, speed factor, paints, body and lamps
+  // a side profile ([z, y] points from the front bottom over the top to the rear bottom) extruded across the vehicle, with
+  // rounded edges b and wheel arches (z, radius) cut into the bottom; above `waist` the sides lean in to `top` at `roof`
+  const side = (pts, width, k, { b = 0.05, arches = [], waist = 99, roof = 100, top = 1 } = {}) => {
+    const sh = new THREE.Shape(), rear = pts[pts.length - 1];
+    sh.moveTo(rear[0], rear[1]);
+    for (const [z, r] of [...arches].sort((a, c) => a[0] - c[0])) { sh.lineTo(z - r, rear[1]); sh.absarc(z, rear[1], r, Math.PI, 0, true); }
+    for (const [z, y] of pts) sh.lineTo(z, y);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: width - 2 * b, bevelThickness: b, bevelSize: b, bevelSegments: 1, curveSegments: 6 }).translate(0, 0, b - width / 2).rotateY(-Math.PI / 2);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) > waist) p.setX(i, p.getX(i) * (1 + (top - 1) * Math.min(1, (p.getY(i) - waist) / (roof - waist))));
+    return [g, k];
+  };
+  const beam = (a, c, t, k) => {                                    // a bar of thickness t from point a to point c
+    const d = new THREE.Vector3(...c).sub(new THREE.Vector3(...a)), g = new THREE.BoxGeometry(t, d.length(), t);
+    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
+    return [g.translate((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2), k];
+  };
+  const W = '#ffffff', GLASS = '#223142', DARK = '#1d1f22', TYRE = '#121212', RIM = '#c6cbd0', PLATE = '#f2f2ee', BLUE = '#1c3f9e';
+  const wheels = (r, t, x, zs) => zs.flatMap(z => (x ? [-x, x] : [0]).flatMap(px => {
+    const disc = (rr, w, k, n) => [new THREE.CylinderGeometry(rr, rr, w, n).rotateZ(Math.PI / 2).translate(px, r, z), k];
+    return [disc(r, t, TYRE, 16), disc(r * 0.64, t + 0.012, RIM, 14), disc(r * 0.46, t + 0.02, '#5a5f66', 7), disc(r * 0.16, t + 0.03, RIM, 8)];
+  }));
+  const lamps = (w, y, z0, z1) => merge([-1, 1].flatMap(s => [box(0.34, 0.13, 0.05, s * w, y, z1, '#fff2cc'), box(0.1, 0.07, 0.05, s * (w + 0.22), y - 0.02, z1 - 0.02, '#ff9a1a'),
+    box(0.26, 0.16, 0.05, s * w * 1.1, y + 0.1, z0, '#ff1e12'), box(0.1, 0.08, 0.052, s * w * 0.8, y + 0.07, z0, '#ffb020')]));
+  const plate = (y, z) => [box(0.52, 0.115, 0.02, 0, y, z, PLATE), box(0.055, 0.115, 0.024, -0.233, y, z, BLUE), box(0.055, 0.115, 0.024, 0.233, y, z, BLUE),
+    ...[-0.13, -0.07, -0.01, 0.07, 0.13].map(x => box(0.035, 0.06, 0.024, x, y, z, '#222222'))];
+  // a passenger car: f half length, fl floor, nose/hood/belt/roof heights, ws windscreen base and top, rr roof rear,
+  // rw base of the rear window, hw half width, r wheel radius, ax axles
+  const car = ({ f, fl, nose, hood, belt, roof, ws, rr, rw, hw, r, ax, rails }, extra = []) => {
+    const b = 0.05, fb = f - b, arches = [[-ax, r + 0.07], [ax, r + 0.07]], gw = hw - 0.06, rf = hw * 0.8;
+    const shell = side([[fb, fl], [fb + 0.01, fl + 0.26], [fb - 0.1, nose], [ws[0], hood], [rw, belt - 0.02], [-fb + 0.06, belt - 0.07], [-fb, belt - 0.24], [-fb, fl]], 2 * hw, W, { b, arches });
+    const cap = side([[ws[1] + 0.02, roof - 0.06], [ws[1] - 0.16, roof + 0.02], [rr + 0.16, roof + 0.03], [rr - 0.01, roof - 0.04]], 2 * rf + 0.03, W, { b: 0.035 });
+    const glass = side([[ws[0] - 0.02, hood - 0.04], [ws[1], roof - 0.03], [rr, roof - 0.02], [rw + 0.04, belt - 0.05]], 2 * gw, GLASS, { b: 0.015, waist: belt, roof, top: rf / gw });
+    const mid = (ws[1] + rr) / 2 - 0.05;
+    const pillars = [-1, 1].flatMap(s => [beam([s * gw, hood, ws[0] - 0.02], [s * rf, roof - 0.02, ws[1]], 0.07, W), beam([s * gw, belt - 0.02, mid], [s * rf, roof, mid], 0.085, W),
+      beam([s * gw, belt - 0.02, rw + 0.1], [s * rf, roof - 0.02, rr + 0.03], 0.13, W), box(0.2, 0.13, 0.11, s * (hw + 0.12), hood + 0.13, ws[0] - 0.12, W, 0.7)]);
+    const trim = [glass, ...wheels(r, 0.23, hw - 0.1, [-ax, ax]),
+      ...[-ax, ax].map(z => box(2 * hw - 0.36, r + 0.02, 2 * r + 0.1, 0, fl + r / 2, z, '#0b0b0c')),            // inside the wheel arches
+      box(2 * hw + 0.03, 0.17, 0.2, 0, fl + 0.09, f - 0.07, DARK), box(2 * hw + 0.03, 0.19, 0.2, 0, fl + 0.1, -f + 0.07, DARK),   // bumpers
+      box(2 * hw + 0.012, 0.09, 2 * (ax - r - 0.08), 0, fl + 0.02, 0, DARK),                                    // sills
+      box(0.62, 0.14, 0.03, 0, nose - 0.16, f + 0.005, '#0d0e10'), ...[-0.03, 0.03].map(y => box(0.56, 0.014, 0.034, 0, nose - 0.16 + y, f + 0.007, RIM)),   // grille
+      ...plate(fl + 0.1, f + 0.045), ...plate(fl + 0.34, -f - 0.012),
+      beam([-hw * 0.5, hood + 0.04, ws[0] - 0.04], [hw * 0.15, hood + 0.1, ws[0] - 0.12], 0.018, TYRE),          // wiper
+      box(0.05, 0.05, 0.2, 0.3, roof + 0.1, rr + 0.22, TYRE, 0.4),                                              // aerial
+      ...[-1, 1].flatMap(s => [...[ws[0] - 0.05, mid, rw + 0.28].map(z => box(0.012, belt - fl - 0.14, 0.016, s * (hw + 0.001), (belt + fl) / 2, z, '#33373c')),   // door gaps
+        ...[mid + 0.18, rw + 0.46].map(z => box(0.03, 0.035, 0.15, s * (hw + 0.006), belt - 0.16, z, RIM)),     // handles
+        box(0.1, 0.03, 0.05, s * (hw + 0.04), hood + 0.07, ws[0] - 0.12, DARK),                                  // mirror stalk and glass
+        box(0.16, 0.09, 0.012, s * (hw + 0.13), hood + 0.13, ws[0] - 0.18, '#4b5a6c'),
+        ...(rails ? [beam([s * (rf - 0.08), roof + 0.12, ws[1] - 0.2], [s * (rf - 0.08), roof + 0.12, rr + 0.2], 0.05, '#8d9298'),
+          ...[ws[1] - 0.2, rr + 0.2].map(z => box(0.06, 0.1, 0.08, s * (rf - 0.08), roof + 0.08, z, DARK))] : [])]), ...extra];
+    return { body: merge([shell, cap, ...pillars]), trim: merge(trim), lamps: lamps(hw * 0.64, nose - 0.04, -f - 0.004, f - 0.045) };
+  };
+  const HATCH = { f: 1.85, fl: 0.29, nose: 0.74, hood: 0.92, belt: 0.99, roof: 1.46, ws: [0.9, 0.32], rr: -1.2, rw: -1.72, hw: 0.84, r: 0.32, ax: 1.22 };
+  const SEDAN = { f: 2.2, fl: 0.28, nose: 0.7, hood: 0.9, belt: 0.97, roof: 1.42, ws: [0.85, 0.14], rr: -0.8, rw: -1.42, hw: 0.88, r: 0.32, ax: 1.42 };
+  const SUV = { f: 2.15, fl: 0.36, nose: 0.88, hood: 1.07, belt: 1.15, roof: 1.69, ws: [0.9, 0.38], rr: -1.55, rw: -2.0, hw: 0.93, r: 0.36, ax: 1.38, rails: true };
+  const van = () => {
+    const arches = [[-1.55, 0.44], [1.68, 0.44]];
+    return {
+      body: merge([side([[2.4, 0.38], [2.42, 0.92], [2.16, 1.14], [1.7, 1.24], [1.14, 2.08], [0.8, 2.22], [-2.38, 2.23], [-2.42, 2.08], [-2.42, 0.38]], 1.96, W, { b: 0.05, arches }),
+        ...[-1, 1].map(s => box(0.16, 0.34, 0.12, s * 1.13, 1.52, 1.55, W, 0.8))]),
+      trim: merge([box(1.74, 0.8, 0.04, 0, 1.65, 1.75, GLASS, 1, 0.92, -0.54),
+        ...[-1, 1].flatMap(s => [box(0.02, 0.58, 0.72, s * 0.984, 1.62, 0.86, GLASS, 0.68, 1, -0.11), box(0.012, 1.62, 0.016, s * 0.985, 1.25, 0.42, '#3a3f45'),
+          box(0.012, 1.62, 0.016, s * 0.985, 1.25, -0.9, '#3a3f45'), box(0.014, 0.03, 2.5, s * 0.986, 1.34, -0.9, '#3a3f45'), box(0.03, 0.04, 0.18, s * 0.995, 1.2, 0.28, DARK),
+          box(0.16, 0.05, 0.06, s * 1.03, 1.38, 1.55, DARK), box(0.03, 0.18, 2.4, s * 0.985, 0.62, 0.05, DARK)]),
+        box(0.012, 1.6, 0.016, 0, 1.3, -2.475, '#3a3f45'), box(0.5, 0.4, 0.02, -0.42, 1.75, -2.47, GLASS), box(0.5, 0.4, 0.02, 0.42, 1.75, -2.47, GLASS),
+        ...wheels(0.36, 0.26, 0.86, [-1.55, 1.68]), ...[-1.55, 1.68].map(z => box(1.5, 0.4, 0.84, 0, 0.58, z, '#0b0b0c')),
+        box(1.99, 0.22, 0.24, 0, 0.5, 2.38, DARK), box(1.99, 0.18, 0.2, 0, 0.47, -2.4, DARK), box(0.8, 0.2, 0.03, 0, 0.74, 2.475, '#0d0e10'),
+        ...plate(0.52, 2.51), ...plate(0.74, -2.48)]),
+      lamps: lamps(0.7, 0.86, -2.476, 2.455),
+    };
+  };
+  // lettering for the ATAC buses: the name along the sides, line number and destination over the windscreen
+  const signTex = tex(256, 128, g => {
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#ffffff'; g.font = 'bold 50px Arial'; g.fillText('ATAC', 128, 32);
+    g.fillStyle = '#101010'; g.fillRect(0, 66, 256, 60);
+    g.fillStyle = '#ffb01e'; g.font = 'bold 36px Arial'; g.fillText('64  TERMINI', 128, 97);
+  });
+  const decal = (w, h, x, y, z, turn, v0, v1) => {
+    const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) > 0.5 ? v1 : v0);
+    return [g.rotateY(turn).translate(x, y, z), W];
+  };
+  const atacSides = z => [-1, 1].map(s => decal(1.5, 0.375, s * 1.268, 1.18, z, s * Math.PI / 2, 0.5, 1));
+  // one rigid piece of a bus from z0 to z1 with the given axles; front and back say which of its ends is an end of the bus
+  const busBody = (z0, z1, axles, front, back) => {
+    const len = z1 - z0, mid = (z0 + z1) / 2, n = Math.max(2, Math.round(len / 1.45)), step = (len - 0.5) / n;
+    const doors = [z1 - 0.95, ...(len > 8 ? [mid - 0.3] : [mid + 0.4])];
+    const body = [side([[z1 - 0.07, 0.45], [z1 - 0.07, 2.86], [z1 - 0.3, 3.04], [z0 + 0.22, 3.04], [z0 + 0.07, 2.88], [z0 + 0.07, 0.45]], 2.5, W, { b: 0.07, arches: axles.map(z => [z, 0.6]) }),
+      ...(front ? [-1, 1].map(s => box(0.1, 0.36, 0.2, s * 1.47, 2.25, z1 + 0.12, '#444444')) : [])];
+    const trim = [box(2.1, 0.2, len * 0.55, 0, 3.2, mid - 0.3, '#d6d8da', 0.94, 0.9), box(1.5, 0.1, len * 0.18, 0, 3.17, z1 - len * 0.18, '#b9bec2'),   // air conditioning on the roof
+      ...axles.flatMap(z => [box(1.9, 0.62, 1.2, 0, 0.74, z, '#0b0b0c'), ...wheels(0.5, 0.34, 1.08, [z])]),
+      ...[-1, 1].flatMap(s => [box(0.02, 1.0, len - 0.36, s * 1.253, 2.08, mid, GLASS), box(0.024, 0.05, len - 0.36, s * 1.254, 2.36, mid, '#11151a'),
+        ...Array.from({ length: n + 1 }, (_, i) => box(0.03, 1.02, 0.075, s * 1.256, 2.08, z0 + 0.25 + i * step, '#0e0f11')),
+        box(0.016, 0.07, len - 0.2, s * 1.254, 0.62, mid, DARK)]),
+      ...doors.flatMap(z => [box(0.026, 2.12, 1.24, -1.262, 1.55, z, '#17191c'), ...[-0.3, 0.3].map(d => box(0.03, 1.86, 0.52, -1.266, 1.6, z + d, GLASS)),
+        box(0.034, 2.0, 0.03, -1.27, 1.55, z, RIM)]),
+      ...(front ? [box(2.28, 1.34, 0.04, 0, 1.86, z1 + 0.006, GLASS), box(0.05, 1.34, 0.045, 0, 1.86, z1 + 0.012, DARK), box(2.2, 0.42, 0.04, 0, 2.86, z1 - 0.004, '#101010'),
+        box(2.52, 0.26, 0.2, 0, 0.56, z1 - 0.06, DARK), ...plate(0.58, z1 + 0.055),
+        ...[-1, 1].flatMap(s => [box(0.22, 0.05, 0.05, s * 1.33, 2.46, z1 + 0.08, DARK), box(0.08, 0.3, 0.012, s * 1.47, 2.25, z1 + 0.01, '#4b5a6c'),
+          beam([s * 0.75, 1.24, z1 + 0.04], [s * 0.25, 1.95, z1 + 0.04], 0.03, TYRE)])] : []),
+      ...(back ? [box(2.0, 0.8, 0.04, 0, 2.18, z0 - 0.006, GLASS), box(2.52, 0.28, 0.2, 0, 0.57, z0 + 0.06, DARK),
+        ...[0, 1, 2, 3, 4].map(i => box(1.3, 0.045, 0.03, 0, 0.92 + i * 0.11, z0 - 0.012, '#26292d')), ...plate(0.58, z0 - 0.055)] : [])];
+    return { body, trim, decal: [...atacSides(mid + (len > 8 ? 1.6 : -1.1)), ...(front ? [decal(2.0, 0.38, 0, 2.86, z1 + 0.022, 0, 0, 0.485)] : [])] };
+  };
+  const busLamps = (z0, z1) => lamps(0.86, 0.84, z0 - 0.02, z1 + 0.012);
+  const sec = (p, lampGeo, z, len) => ({ body: merge(p.body), trim: merge(p.trim), decal: merge(p.decal), lamps: lampGeo, z, len });
+  const rigid = busBody(-5.7, 5.7, [-3.8, 3.6], true, true);
+  // the articulated bus bends at z = -1.2; each half carries its half of the bellows
+  const bellows = (z0, z1) => Array.from({ length: 4 }, (_, i) => box(i % 2 ? 2.44 : 2.24, i % 2 ? 2.6 : 2.48, (z1 - z0) / 4, 0, 1.76, z0 + (i + 0.5) * (z1 - z0) / 4, i % 2 ? '#26282b' : '#17181a'));
+  const front = busBody(-0.7, 8.8, [0.7, 5.9], true, false), tail = busBody(-8.8, -1.7, [-5.9], false, true);
+  front.trim.push(...bellows(-1.2, -0.68)); tail.trim.push(...bellows(-1.72, -1.2));
+  // a Vespa with its rider: the scooter's shell takes the paint, rider, seat and the rest are trim
+  const limb = (a, c, r0, r1, k, wide = 1) => {                    // a tapered rod from a (radius r0) to c (r1), `wide` times as broad as deep
+    const d = new THREE.Vector3(...c).sub(new THREE.Vector3(...a)), g = new THREE.CylinderGeometry(r1, r0, d.length(), 8);
+    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())).scale(wide, 1, 1);
+    return [g.translate((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2), k];
+  };
+  const ball = (r, x, y, z, k, sx = 1, sy = 1, sz = 1) => [new THREE.SphereGeometry(r, 9, 7).scale(sx, sy, sz).translate(x, y, z), k];
+  // part of a sphere: phi around from the left over the front (π/2), theta down from the crown
+  const cap = (r, x, y, z, k, phi, phiLen, th, thLen) => [new THREE.SphereGeometry(r, 12, 5, phi, phiLen, th, thLen).translate(x, y, z), k];
+  const SKIN = '#c68c68', SHOE = '#1b1512';
+  // a seated person: hips and shoulders at [y, z]; hands, knees and feet at [x, y, z] on the right, mirrored to the left
+  const person = ({ jacket, trousers, helmet, hair }, hip, sh, elbow, hand, knee, foot) => {
+    const [hy, hz] = hip, [sy, sz] = sh, y = sy + 0.25, z = sz + 0.06, mir = (p, s) => [s * p[0], p[1], p[2]];
+    return [ball(0.125, 0, hy, hz, trousers, 1.25, 0.85, 1.1),
+      limb([0, hy, hz], [0, sy - 0.03, sz], 0.115, 0.135, jacket, 1.3), ball(0.135, 0, sy - 0.03, sz, jacket, 1.45, 0.8, 0.9),
+      limb([0, sy + 0.02, sz + 0.01], [0, y - 0.07, z - 0.01], 0.05, 0.045, SKIN),
+      ball(0.105, 0, y - 0.015, z + 0.012, SKIN, 0.92, 1.08, 1),                                              // head, then the open helmet
+      cap(0.138, 0, y, z, helmet, 0, 2 * Math.PI, 0, 0.43 * Math.PI), cap(0.138, 0, y, z, helmet, 0.82 * Math.PI, 1.36 * Math.PI, 0.43 * Math.PI, 0.3 * Math.PI),
+      cap(0.142, 0, y, z, '#2b3a4a', 0.2 * Math.PI, 0.6 * Math.PI, 0.4 * Math.PI, 0.13 * Math.PI),             // visor
+      box(0.03, 0.012, 0.012, 0, y - 0.075, z + 0.108, '#8a4a40'),                                             // mouth
+      ...(hair ? [ball(0.1, 0, y - 0.13, z - 0.085, hair, 1.25, 1.35, 0.6)] : []),
+      ...[-1, 1].flatMap(s => {
+        const a = [s * 0.19, sy - 0.04, sz], e = mir(elbow, s), h = mir(hand, s), l = [s * 0.095, hy, hz + 0.02], k = mir(knee, s), f = mir(foot, s);
+        return [ball(0.065, ...a, jacket), limb(a, e, 0.062, 0.048, jacket), ball(0.048, ...e, jacket), limb(e, h, 0.047, 0.032, jacket), ball(0.038, ...h, SKIN, 1, 0.8, 1.2),
+          limb(l, k, 0.088, 0.062, trousers), ball(0.062, ...k, trousers), limb(k, f, 0.06, 0.042, trousers),
+          box(0.095, 0.075, 0.2, f[0], f[1] - 0.025, f[2] + 0.05, SHOE, 0.75, 0.9, -0.025), box(0.1, 0.018, 0.21, f[0], f[1] - 0.068, f[2] + 0.05, '#4a4038')];
+      })];
+  };
+  const vespa = (rider, passenger) => {
+    const shell = [
+      side([[0.04, 0.34], [0.06, 0.6], [-0.08, 0.74], [-0.5, 0.79], [-0.8, 0.7], [-0.9, 0.5], [-0.86, 0.34]], 0.44, W, { b: 0.065, arches: [[-0.62, 0.27]], waist: 0.58, roof: 0.85, top: 0.7 }),
+      side([[0.56, 0.32], [0.62, 0.5], [0.53, 0.95], [0.47, 1.05], [0.42, 0.98], [0.5, 0.55], [0.44, 0.32]], 0.44, W, { b: 0.03, waist: 0.6, roof: 1.05, top: 0.6 }),   // leg shield
+      side([[0.95, 0.37], [0.91, 0.5], [0.76, 0.59], [0.6, 0.58], [0.5, 0.5], [0.58, 0.5], [0.72, 0.54], [0.84, 0.46], [0.88, 0.36]], 0.22, W, { b: 0.025 }),          // front mudguard
+      box(0.36, 0.07, 0.56, 0, 0.345, 0.22, W),                                                             // floorboard
+      beam([0, 0.56, 0.62], [0, 1.08, 0.46], 0.085, W), ball(0.1, 0, 1.11, 0.47, W, 1.45, 0.85, 1)];          // steering column and headset
+    const trim = [...wheels(0.25, 0.12, 0, [-0.62, 0.68]),
+      side([[0.01, 0.76], [-0.02, 0.84], [-0.2, 0.855], [-0.56, 0.9], [-0.66, 0.85], [-0.6, 0.77]], 0.28, '#1c1a19', { b: 0.03 }),   // seat
+      ...[-0.09, 0, 0.09].map(x => box(0.035, 0.012, 0.42, x, 0.386, 0.22, '#2a2c2f')),                      // floor strips
+      limb([-0.31, 1.11, 0.42], [0.31, 1.11, 0.42], 0.018, 0.018, '#8d9298'),
+      ...[-1, 1].flatMap(s => [limb([s * 0.22, 1.11, 0.42], [s * 0.32, 1.11, 0.42], 0.029, 0.029, '#141414'), beam([s * 0.17, 1.13, 0.47], [s * 0.29, 1.3, 0.49], 0.016, '#9aa0a6'),
+        ball(0.045, s * 0.3, 1.32, 0.49, '#9aa0a6', 1.25, 0.85, 0.35), beam([s * 0.05, 0.28, 0.68], [s * 0.075, 0.52, 0.62], 0.025, '#8d9298'),
+        box(0.012, 0.016, 0.42, s * 0.223, 0.55, -0.45, RIM)]),                                              // chrome strip on the side panel
+      limb([0.17, 0.27, -0.36], [0.2, 0.28, -0.84], 0.045, 0.058, '#74797f'),                                // exhaust
+      beam([-0.13, 0.86, -0.66], [0.13, 0.86, -0.66], 0.025, RIM), ...[-1, 1].map(s => beam([s * 0.13, 0.86, -0.66], [s * 0.12, 0.74, -0.58], 0.022, RIM)),   // grab rail
+      box(0.2, 0.15, 0.015, 0, 0.43, -0.945, PLATE), box(0.14, 0.035, 0.018, 0, 0.43, -0.946, '#222222'),
+      ...person(rider, [0.96, -0.2], [1.4, -0.03], [0.27, 1.17, 0.13], [0.265, 1.12, 0.41], [0.15, 0.93, 0.21], [0.12, 0.455, 0.3]),
+      ...(passenger ? person(passenger, [0.99, -0.49], [1.42, -0.34], [0.24, 1.17, -0.27], [0.15, 1.1, -0.13], [0.23, 0.92, -0.17], [0.25, 0.5, -0.24]) : [])];
+    const lamp = [[new THREE.CylinderGeometry(0.062, 0.062, 0.04, 12).rotateX(Math.PI / 2).translate(0, 1.11, 0.57), '#fff2cc'], box(0.13, 0.075, 0.04, 0, 0.62, -0.955, '#ff1e12'),
+      ...[-1, 1].flatMap(s => [box(0.04, 0.06, 0.07, s * 0.2, 0.8, 0.53, '#ff9a1a'), box(0.035, 0.05, 0.09, s * 0.185, 0.6, -0.88, '#ff9a1a')])];
+    return { body: merge(shell), trim: merge(trim), lamps: merge(lamp) };
+  };
+  const VESPAS = ['#d8d4c8', '#a5161c', '#1d6e63', '#1f3d73', '#17181a', '#e0b13a', '#9fcfc0', '#e8e2cf'];
+  const PAINT = ['#e9e9e6', '#b8bcc0', '#6e7378', '#17181a', '#a5161c', '#1f4f96', '#e0b13a', '#9fcfc0', '#e9e9e6', '#6e7378', '#2f6a4a', '#7a1f2b'];
+  const single = (m, len) => [{ ...m, z: 0, len }];
+  // kind: share of the traffic, length, half the wheel base, half width, speed factor, paints and rigid sections
   const KINDS = [
-    { share: 0.52, len: 3.7, half: 1.2, v: 1, paint: PAINT, body: car([]), lamps: lamps(0.55, 0.68, -1.86, 1.86) },
-    { share: 0.09, len: 3.7, half: 1.2, v: 1, paint: ['#f4f4f0'], body: car([box(0.62, 0.2, 0.28, 0, 1.59, -0.36, '#ffc20e')]), lamps: lamps(0.55, 0.68, -1.86, 1.86) },   // taxi
-    { share: 0.1, len: 4.9, half: 1.6, v: 0.9, paint: ['#eceae4', '#eceae4', '#8d9298', '#2c4a78'],
-      body: merge([box(1.95, 1.55, 3.7, 0, 1.2, -0.6, W), box(1.95, 1.2, 1.2, 0, 1.02, 1.85, W, 0.55, 0.96, -0.25), box(1.9, 0.55, 0.5, 0, 1.55, 1.62, GLASS, 0.5, 0.94, -0.15), ...wheels(0.36, 0.26, 0.9, [-1.6, 1.7])]),
-      lamps: lamps(0.65, 0.75, -2.47, 2.47) },
-    { share: 0.05, len: 11.5, half: 3.8, v: 0.75, paint: ['#a3131c'], wide: 9,                 // the red ATAC buses, on wider streets
-      body: merge([box(2.5, 2.5, 11.4, 0, 1.75, 0, W), box(2.54, 0.95, 10.2, 0, 2.15, -0.2, GLASS), box(2.3, 1.3, 0.1, 0, 2, 5.68, GLASS), box(2.3, 0.2, 10.6, 0, 3.08, 0, '#d8d8d8'), ...wheels(0.5, 0.34, 1.15, [-3.8, 3.6])]),
-      lamps: lamps(0.9, 0.85, -5.74, 5.74) },
-    { share: 0.24, len: 1.8, half: 0.65, v: 1.1, paint: ['#d8d4c8', '#a5161c', '#1d6e63', '#1f3d73', '#17181a', '#e0b13a'],   // Vespa with rider
-      body: merge([box(0.44, 0.42, 0.75, 0, 0.55, -0.35, W, 0.8, 0.8), box(0.32, 0.12, 0.7, 0, 0.34, 0.2, W), box(0.38, 0.75, 0.14, 0, 0.68, 0.55, W, 1, 0.55, -0.12),
-        box(0.62, 0.05, 0.05, 0, 1.1, 0.42, '#222222'), box(0.34, 0.16, 0.5, 0, 0.83, -0.2, '#202020'), box(0.36, 0.62, 0.28, 0, 1.2, -0.18, '#3a4250', 1, 0.9, 0.16),
-        box(0.32, 0.14, 0.5, 0, 0.9, 0.12, '#242830'), box(0.3, 0.48, 0.14, 0, 0.62, 0.34, '#242830'), box(0.3, 0.3, 0.32, 0, 1.7, 0, '#e8e8e8', 0.7, 0.75), ...wheels(0.25, 0.12, 0, [-0.62, 0.65])]),
-      lamps: merge([box(0.12, 0.12, 0.05, 0, 0.95, 0.64, '#fff2cc'), box(0.14, 0.08, 0.05, 0, 0.62, -0.75, '#ff1e12')]) },
+    { share: 0.29, len: 3.7, half: 1.22, hw: 0.98, v: 1, paint: PAINT, secs: single(car(HATCH), 3.7) },
+    { share: 0.14, len: 4.4, half: 1.42, hw: 0.98, v: 1, paint: PAINT, secs: single(car(SEDAN), 4.4) },
+    { share: 0.09, len: 4.3, half: 1.38, hw: 0.98, v: 0.97, paint: PAINT, secs: single(car(SUV), 4.3) },
+    { share: 0.09, len: 4.4, half: 1.42, hw: 0.98, v: 1, paint: ['#f6f6f2'], secs: single(car(SEDAN, [box(0.62, 0.19, 0.26, 0, 1.58, -0.34, '#ffc20e', 0.8, 0.9), box(0.34, 0.07, 0.27, 0, 1.59, -0.34, '#181818'),   // taxi
+      ...[-1, 1].map(s => box(0.014, 0.2, 0.34, s * 0.884, 0.7, 0.3, '#1d5e3a'))]), 4.4) },
+    { share: 0.1, len: 4.9, half: 1.6, hw: 0.98, v: 0.9, paint: ['#eceae4', '#eceae4', '#8d9298', '#2c4a78'], secs: single(van(), 4.9) },
+    { share: 0.05, len: 11.5, half: 3.8, hw: 1.25, v: 0.75, wide: 9, paint: ['#a3131c'],                      // the red ATAC buses, on wider streets
+      secs: [sec(rigid, busLamps(-5.7, 5.7), 0, 11.5)] },
+    ...[[0.1, vespa({ jacket: '#33415c', trousers: '#2b2f38', helmet: '#ececea' })],                         // Vespas with their riders
+      [0.09, vespa({ jacket: '#b08d62', trousers: '#46618a', helmet: '#b3202a', hair: '#4a2a16' })],
+      [0.05, vespa({ jacket: '#5a3222', trousers: '#3b3d42', helmet: '#1c1d20' }, { jacket: '#2f7a5c', trousers: '#46618a', helmet: '#e8b923', hair: '#c79a52' })],   // two up
+    ].map(([share, m]) => ({ share, len: 1.8, half: 0.65, hw: 0.31, v: 1.1, paint: VESPAS, secs: single(m, 1.8) })),
+    // the orange articulated ATAC bus, sent now and then (TRAFFIC.artic) rather than drawn by share
+    { share: 0, len: 17.6, half: 8.3, tail: 9.8, hw: 1.25, v: 0.7, wide: 9, artic: { front: 5.9, joint: -1.2, rear: -5.9 }, paint: ['#f28500'],
+      secs: [sec(front, merge([-1, 1].flatMap(s => [box(0.34, 0.13, 0.05, s * 0.86, 0.84, 8.815, '#fff2cc'), box(0.1, 0.07, 0.05, s * 1.08, 0.82, 8.8, '#ff9a1a')])), 4.05, 9.5),
+        sec(tail, merge([-1, 1].map(s => box(0.26, 0.16, 0.05, s * 0.95, 0.94, -8.82, '#ff1e12'))), -5.25, 7.1)] },
   ];
   const bodyMat = new THREE.MeshLambertMaterial({ vertexColors: true }), lampMat = new THREE.MeshBasicMaterial({ vertexColors: true, color: 0x777777 });
+  const signMat = new THREE.MeshBasicMaterial({ map: signTex, transparent: true, alphaTest: 0.2, color: 0xd8d8d8 });
   const soft = stops => tex(64, 64, c => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [s, k] of stops) g.addColorStop(s, k); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
   const flat = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const add = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.raycast = () => {}; m.count = 0; scene.add(m); return m; };
   for (const k of KINDS) {
-    k.mesh = add(k.body, bodyMat, TRAFFIC.max); k.light = add(k.lamps, lampMat, TRAFFIC.max);
-    k.light.instanceMatrix = k.mesh.instanceMatrix;                 // the lamps move with their cars
-    k.mesh.setColorAt(0, new THREE.Color()); k.paint = k.paint.map(c => new THREE.Color(c));
+    const n = k.artic ? 4 : TRAFFIC.max;
+    for (const s of k.secs) {
+      s.mesh = add(s.body, bodyMat, n);
+      s.others = [add(s.trim, bodyMat, n), add(s.lamps, lampMat, n), ...(s.decal ? [add(s.decal, signMat, n)] : [])];
+      for (const m of s.others) m.instanceMatrix = s.mesh.instanceMatrix;   // all parts move with their vehicle
+      s.mesh.setColorAt(0, new THREE.Color());
+    }
+    k.paint = k.paint.map(c => new THREE.Color(c));
   }
   TRAFFIC.kinds = KINDS; TRAFFIC.lampMat = lampMat;
-  TRAFFIC.shadow = add(flat, new THREE.MeshBasicMaterial({ map: soft([[0, 'rgba(0,0,0,.55)'], [0.6, 'rgba(0,0,0,.4)'], [1, 'rgba(0,0,0,0)']]), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), TRAFFIC.max);
+  TRAFFIC.shadow = add(flat, new THREE.MeshBasicMaterial({ map: soft([[0, 'rgba(0,0,0,.55)'], [0.6, 'rgba(0,0,0,.4)'], [1, 'rgba(0,0,0,0)']]), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), TRAFFIC.max + 4);
   TRAFFIC.pool = add(flat, new THREE.MeshBasicMaterial({ map: soft([[0, 'rgba(255,240,200,.85)'], [0.5, 'rgba(255,230,180,.4)'], [1, 'rgba(255,230,180,0)']]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), TRAFFIC.max);
 }
 // the car's way: a list of edges and the joints between them, shifted to the right of the street's centre line
-function laneOf(c, e) {                                           // metres to the right of the centre line
-  const vespa = c.kind.len < 2, o = (e.one ? (e.w >= 11 ? c.side * 0.22 : 0.07) : 0.23) * e.w + (vespa ? 0.5 : 0);
-  if (!e.course) return o;
-  // beside the course further out, on a one-way street on either side of the line
-  return (e.one ? c.side : 1) * Math.max(Math.abs(o), TRAFFIC.clear + (vespa ? TRAFFIC.halfVespa : TRAFFIC.halfWide));
+function laneOf(c, e) {                                           // metres to the right of the centre line: everybody keeps right
+  const o = (e.one ? 0.2 : 0.23) * e.w + (c.kind.len < 2 ? 0.5 : 0);
+  return e.course ? Math.max(o, e.cs + TRAFFIC.clear + c.kind.hw) : o;   // beside the course further out, right of the line
 }
 function laneJoint(c, a, b) {                                          // between edges a and b (either may be missing)
   const e = a || b, o = a && b ? (laneOf(c, a) + laneOf(c, b)) / 2 : laneOf(c, e), x = a ? a.x1 : b.x0, y = a ? a.y1 : b.y0;
@@ -5654,7 +5852,7 @@ function laneJoint(c, a, b) {                                          // betwee
   return [x + (a.uy + b.uy) * k, y - (a.ux + b.ux) * k];
 }
 function nextEdge(e, bit) {                                        // mostly straight on and along the wider street
-  const open = e.next.filter((_, i) => e.nm[i] & bit), live = open.filter(n => n.live & bit || ride.on), list = live.length ? live : open;   // in the ride, also towards the course
+  const open = e.next.filter((_, i) => e.nm[i] & bit), live = open.filter(n => n.live & bit), list = live.length ? live : open;
   if (list.length < 2) return list[0] || null;
   const w = list.map(n => Math.exp(2.5 * (e.ux * n.ux + e.uy * n.uy)) * n.w);
   let r = Math.random() * w.reduce((s, v) => s + v, 0);
@@ -5673,45 +5871,62 @@ function extend(c) {
 }
 function wayPoint(c, s) {                                          // [east, north] at distance s along the way
   let i = 0; while (i < c.path.length - 1 && s > c.path[i].len) s -= c.path[i++].len;
-  const t = THREE.MathUtils.clamp(s / c.path[i].len, 0, 1), a = c.J[i], b = c.J[i + 1];
+  const t = i ? THREE.MathUtils.clamp(s / c.path[i].len, 0, 1) : Math.min(1, s / c.path[i].len), a = c.J[i], b = c.J[i + 1];   // s < 0: straight back
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 }
-function placeCar(c) {                                             // position, heading and slope from the two axles
-  const f = wayPoint(c, c.s + c.kind.half), b = wayPoint(c, Math.max(0, c.s - c.kind.half));
+function poseOf(c, sf, sb, z) {                                   // a rigid piece between the way distances sf and sb; the
+  const f = wayPoint(c, sf), b = wayPoint(c, sb), dx = f[0] - b[0], dy = f[1] - b[1], d = Math.hypot(dx, dy);   // point at sb is model z
+  const hx = d > 0.05 ? dx / d : c.hx, hy = d > 0.05 ? dy / d : c.hy, hf = deckAt(f[0], f[1]), hb = deckAt(b[0], b[1]);
+  const pitch = d > 0.05 ? Math.atan2(hf - hb, d) : 0;
+  return { x: b[0] - hx * z, y: b[1] - hy * z, h: hb - Math.tan(pitch) * z + 0.58, hx, hy, pitch };
+}
+function placeCar(c) {                                             // position, heading and slope from the axles
+  const art = c.kind.artic;
+  const sf = c.s + c.kind.half, sb = art ? c.s - c.kind.half : Math.max(0, c.s - c.kind.half);
+  const f = wayPoint(c, sf), b = wayPoint(c, sb);
   const dx = f[0] - b[0], dy = f[1] - b[1], d = Math.hypot(dx, dy);
   c.x = (f[0] + b[0]) / 2; c.y = (f[1] + b[1]) / 2;
   if (d > 0.05) { c.hx = dx / d; c.hy = dy / d; }
   const hf = deckAt(f[0], f[1]), hb = deckAt(b[0], b[1]);
   c.h = (hf + hb) / 2 + 0.58; c.pitch = d > 0.05 ? Math.atan2(hf - hb, d) : 0;
+  // an articulated bus: both halves meet at the joint, each steered by its own axle
+  c.poses = art ? [poseOf(c, c.s + art.front, c.s + art.joint, art.joint), poseOf(c, c.s + art.joint, c.s + art.rear, art.rear)] : [c];
+  if (art) {                                                        // the rear half hangs on the joint
+    const j = wayPoint(c, c.s + art.joint), r = c.poses[1];
+    r.x = j[0] - r.hx * art.joint; r.y = j[1] - r.hy * art.joint; r.h = deckAt(j[0], j[1]) - Math.tan(r.pitch) * art.joint + 0.58;
+  }
 }
-function spawnCar(fx, fy, grown) {
+// distance from the camera to the nearest end of a vehicle
+const camDist = c => Math.hypot(c.x - camera.position.x, c.y + camera.position.z, c.h - camera.position.y) - c.kind.len / 2;
+// a new vehicle; `fill` after a cut to another view, `bus` sends the articulated bus onto one of the given streets
+function spawnCar(fx, fy, fill, bus) {
   const { near, sum, total, kinds } = TRAFFIC;
   let r = Math.random() * total, lo = 0, hi = near.length - 1;
   while (lo < hi) { const m = (lo + hi) >> 1; if (sum[m] < r) lo = m + 1; else hi = m; }
   // in the ride some wait where a side street meets the course, there to be seen as the rider passes
-  const atCourse = ride.on && !grown && TRAFFIC.ends.length > 0 && Math.random() < TRAFFIC.waiting;
-  const e = atCourse ? TRAFFIC.ends[Math.floor(Math.random() * TRAFFIC.ends.length)] : near[lo];
-  let q = Math.random(), kind = kinds.find(k => (q -= k.share) <= 0) || kinds[0];
-  if (kind.wide && (e.w < kind.wide || e.course)) kind = kinds[0];
-  let side = Math.random() < 0.5 ? -1 : 1;
-  const bitOf = () => kind.wide ? 16 : 1 << ((kind.len < 2 ? 2 : 0) + (side < 0 ? 1 : 0));
-  if (!(e.ok & bitOf())) side = -side;
-  const bit = bitOf();
+  const atCourse = !bus && ride.on && !fill && TRAFFIC.ends.length > 0 && Math.random() < TRAFFIC.waiting;
+  const e = bus ? bus[Math.floor(Math.random() * bus.length)] : atCourse ? TRAFFIC.ends[Math.floor(Math.random() * TRAFFIC.ends.length)] : near[lo];
+  if (!e) return false;
+  let q = Math.random(), kind = bus ? kinds.find(k => k.artic) : kinds.find(k => (q -= k.share) <= 0) || kinds[0];
+  if (kind.wide && !(e.ok & 4)) kind = kinds[0];
+  const bit = kind.wide ? 4 : kind.len < 2 ? 2 : 1;
   if (!(e.ok & bit)) return false;                                 // not enough room beside the course for this one
   const path = [e];
-  let length = e.len;
-  while (atCourse && length < kind.len + 2) {                     // back along the street until the vehicle fits
+  let length = e.len, start = Math.random() * e.len;
+  // back along the street until the whole vehicle fits behind its centre
+  while (length - (atCourse ? 0 : e.len - start) < (atCourse ? kind.len + 2 : kind.artic ? kind.tail : 0)) {
     const f = path[0], b = f.prev.find(b => b.ux * f.ux + b.uy * f.uy > 0.7 && b.nm[b.next.indexOf(f)] & bit); if (!b) break;
     path.unshift(b); length += b.len;
   }
-  const c = { kind, side, bit, path, J: [], s: atCourse ? Math.max(0, length - kind.half - 0.8) : Math.random() * e.len, end: atCourse, age: grown ? 1 : 0, die: 0, dying: false, stuck: 0, free: 0, jams: 0, hold: false, held: 0 };
+  const c = { kind, bit, path, J: [], s: atCourse ? Math.max(0, length - kind.half - 0.8) : length - e.len + start, end: atCourse, waiter: atCourse, age: fill ? 1 : 0, die: 0, dying: false, stuck: 0, free: 0, jams: 0, hold: false, held: 0 };
   c.J = [laneJoint(c, null, path[0]), ...path.map((p, i) => laneJoint(c, p, path[i + 1] || null))];
   c.vmax = (3.5 + 0.55 * e.w) * kind.v * (0.85 + 0.3 * Math.random()); c.v = atCourse ? 0 : c.vmax * 0.7;
   c.paint = kind.paint[Math.floor(Math.random() * kind.paint.length)];
-  extend(c); c.hx = e.ux; c.hy = e.uy; placeCar(c);
+  c.hx = e.ux; c.hy = e.uy; extend(c); placeCar(c);
   if (Math.hypot(c.x - fx, c.y - fy) > TRAFFIC.R || TRAFFIC.onCourse(c.x, c.y, TRAFFIC.clear)) return false;
-  if (ride.on && behindCamera(c)) return false;
-  if (!grown && Math.hypot(c.x - camera.position.x, c.y + camera.position.z, c.h - camera.position.y) < (ride.on ? 30 : 50)) return false;
+  if (camDist(c) < (fill ? 8 : TRAFFIC.hidden + 1)) return false;
+  // behind the ride camera only what may still come into the picture: traffic along the course heading this way
+  if (ride.on && !fill && behindCamera(c) && (atCourse || !e.course || movingAway(c))) return false;
   let crowd = 0;                                                   // not into a bumper, nor into a crowded junction
   for (const o of TRAFFIC.cars) { const d = Math.hypot(o.x - c.x, o.y - c.y); if (d < (o.kind.len + kind.len) / 2 + 4 || (d < 30 && ++crowd > 4)) return false; }
   TRAFFIC.cars.push(c); return true;
@@ -5719,38 +5934,54 @@ function spawnCar(fx, fy, grown) {
 const _tm = new THREE.Object3D(); _tm.rotation.order = 'YXZ';
 const _tf = new THREE.Frustum(), _tp = new THREE.Matrix4(), _tv = new THREE.Vector3(), _td = new THREE.Vector3();
 const behindCamera = c => (c.x - camera.position.x) * _td.x + (-c.y - camera.position.z) * _td.z < -10 * Math.hypot(_td.x, _td.z);
+const movingAway = c => (c.x - camera.position.x) * c.hx + (c.y + camera.position.z) * c.hy > 0;
 const inPicture = c => _tf.containsPoint(_tv.set(c.x, c.h + 1, -c.y)) && _tv.distanceTo(camera.position) < 250;
 function trafficStep(dt) {
   const T = TRAFFIC; if (!T.on) return;
   camera.updateMatrixWorld(); camera.getWorldDirection(_td);
   _tf.setFromProjectionMatrix(_tp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   const centre = ride.on ? look : controls.target, fx = centre.x, fy = -centre.z;
-  if (!T.at || T.ride !== ride.on || Math.hypot(fx - T.at[0], fy - T.at[1]) > 30) {   // the streets around the centre, weighted by length
+  // a cut to another view: only then may vehicles appear close to the camera, as the whole picture is new
+  const cut = !T.cam || T.ride !== ride.on || T.cam.distanceTo(camera.position) > 60;
+  T.cam = (T.cam || new THREE.Vector3()).copy(camera.position);
+  if (cut || !T.at || Math.hypot(fx - T.at[0], fy - T.at[1]) > 30) {   // the streets around the centre, weighted by length
     T.at = [fx, fy]; T.ride = ride.on;
-    T.ends = ride.on ? T.edges.filter(e => e.atCourse && Math.hypot(e.x1 - fx, e.y1 - fy) < 160) : []; T.near = []; T.sum = []; T.total = T.metres = 0;
+    T.ends = ride.on ? T.edges.filter(e => e.atCourse && Math.hypot(e.x1 - fx, e.y1 - fy) < 230) : []; T.near = []; T.sum = []; T.total = T.metres = 0;
     for (const e of T.edges) if ((e.course ? e.run > 40 : e.live) && Math.abs((e.x0 + e.x1) / 2 - fx) < T.R && Math.hypot((e.x0 + e.x1) / 2 - fx, (e.y0 + e.y1) / 2 - fy) < T.R) {
       T.near.push(e); T.metres += e.len;
-      const d = Math.hypot((e.x0 + e.x1) / 2 - fx, (e.y0 + e.y1) / 2 - fy);   // denser towards the centre, in the ride much more
-      T.sum.push(T.total += e.len * (ride.on ? 0.25 + 5 * Math.exp(-d / 80) : 1.6 - d / T.R));
+      const d = Math.hypot((e.x0 + e.x1) / 2 - fx, (e.y0 + e.y1) / 2 - fy);   // denser towards the centre; in the ride on the course most
+      T.sum.push(T.total += e.len * (ride.on ? (e.course ? 3 : 1) * (0.25 + 5 * Math.exp(-d / 110)) : 1.6 - d / T.R));
     }
   }
   const want = Math.min(T.max, Math.round(T.metres / (ride.on ? T.rideSpacing : T.spacing)));
   for (let i = T.cars.length - 1; i >= 0; i--) {
     const c = T.cars[i], d = Math.hypot(c.x - fx, c.y - fy);
-    // far off after a jump of the view, or well behind the ride camera: gone at once
-    if (d > T.R + 150 || c.die >= 1 || (ride.on && Math.hypot(c.x - camera.position.x, c.y + camera.position.z) > 40 && behindCamera(c))) { T.cars.splice(i, 1); continue; }
+    if (c.die >= 1) { T.cars.splice(i, 1); continue; }
+    if (camDist(c) < T.hidden) continue;                            // near the camera everything stays
+    // far off after a jump of the view, or behind the ride camera and not coming back: gone at once
+    if (d > T.R + 150 || (ride.on && behindCamera(c) && (movingAway(c) || c.hold || camDist(c) > 220))) { T.cars.splice(i, 1); continue; }
     if (d > T.R + 15) c.dying = true;
   }
-  // after a jump of the view the new surroundings fill at once; otherwise single cars grow into the picture
+  // after a cut the new surroundings fill at once; otherwise single cars grow into the picture, far from the camera
   let alive = T.cars.reduce((n, c) => n + !c.dying, 0);
-  const jump = want - alive > Math.max(8, want / 2);
-  for (let tries = jump ? want * 3 : 4; alive < want && T.cars.length < T.max && tries > 0; tries--) if (spawnCar(fx, fy, jump)) alive++;
+  for (let tries = cut ? want * 3 : 8; alive < want && T.cars.length < T.max && tries > 0; tries--) if (spawnCar(fx, fy, cut)) alive++;
+  // now and then the orange articulated bus, ahead of the camera and far enough away
+  if (!T.cars.some(c => c.kind.artic) && (T.articT -= dt) <= 0) {
+    const streets = T.near.filter(e => { if (!(e.ok & 4) || !e.live && !e.course) return false;
+      const dx = e.x0 - camera.position.x, dy = e.y0 + camera.position.z, d = Math.hypot(dx, dy);
+      return d > T.hidden + 15 && d < 280 && dx * _td.x - dy * _td.z > 0.4 * d * Math.hypot(_td.x, _td.z); });
+    const onCourse = streets.filter(e => e.course);
+    const list = ride.on && onCourse.length && Math.random() < 0.6 ? onCourse : streets;
+    let sent = false;
+    for (let k = 0; k < 6 && !sent && list.length; k++) sent = spawnCar(fx, fy, false, list);
+    T.articT = sent ? T.artic[0] + Math.random() * (T.artic[1] - T.artic[0]) : 1;
+  }
   for (const c of T.cars) {
     // the nearest vehicle ahead in the same direction
     let gap = Infinity, lead = null;
     if (c.free <= 0) for (const o of T.cars) {
       if (o === c) continue;
-      const rx = o.x - c.x, ry = o.y - c.y; if (Math.abs(rx) > 25 || Math.abs(ry) > 25) continue;
+      const rx = o.x - c.x, ry = o.y - c.y; if (Math.abs(rx) > 35 || Math.abs(ry) > 35) continue;
       const a = rx * c.hx + ry * c.hy;
       const g = a - (c.kind.len + o.kind.len) / 2;
       if (a > 0 && g < gap && Math.abs(rx * c.hy - ry * c.hx) < 1.7 && c.hx * o.hx + c.hy * o.hy > 0.3) { gap = g; lead = o; }
@@ -5763,26 +5994,35 @@ function trafficStep(dt) {
     c.held = c.hold && c.v < 0.5 ? c.held + dt : 0;
     c.v += THREE.MathUtils.clamp(target - c.v, -7 * dt, 2.5 * dt);
     c.stuck = c.v < 0.3 && !c.hold ? c.stuck + dt : 0; c.free -= dt;
-    if (c.stuck > 4) { c.free = 3; c.stuck = 0; if (++c.jams > 1) c.dying = true; }   // blocked at a junction: go on, the second time vanish
+    const unnoticed = camDist(c) >= T.hidden;
+    if (c.stuck > 4) { c.free = 3; c.stuck = 0; if (++c.jams > 1 && unnoticed) c.dying = true; }   // blocked at a junction: go on, again and far away: vanish
     c.s += c.v * dt;
-    // a waiting car goes as soon as nobody sees it, at the latest after a while
-    if (c.held > 0.5 && (c.held > 12 || !inPicture(c))) c.dying = true;
-    while (c.path.length > 1 && c.s - c.path[0].len > c.kind.half + 1) { c.s -= c.path[0].len; c.path.shift(); c.J.shift(); }
+    // a waiting car goes once it is far away and unseen, or after a while; those waiting ahead of the rider stay for them
+    if (c.held > 0.5 && unnoticed && !(ride.on && c.waiter && c.held < 60 && !behindCamera(c)) && (c.held > 12 || !inPicture(c))) c.dying = true;
+    while (c.path.length > 1 && c.s - c.path[0].len > (c.kind.tail || c.kind.half + 1)) { c.s -= c.path[0].len; c.path.shift(); c.J.shift(); }
     placeCar(c);
     c.age = Math.min(1, c.age + dt / 0.8); if (c.dying) c.die += dt / 0.8;
   }
   // instances
   for (const k of T.kinds) k.n = 0;
-  let n = 0;
+  let n = 0, m = 0;
   for (const c of T.cars) {
-    const k = c.kind, grow = Math.max(0.001, Math.min(c.age, 1 - c.die)), yaw = Math.atan2(c.hx, -c.hy);
-    _tm.position.set(c.x, c.h, -c.y); _tm.rotation.set(-c.pitch, yaw, 0); _tm.scale.setScalar(grow); _tm.updateMatrix();
-    k.mesh.setMatrixAt(k.n, _tm.matrix); k.mesh.setColorAt(k.n++, c.paint);
-    _tm.position.y = c.h + 0.02; _tm.scale.set((k.len < 2 ? 1.1 : 2.8) * grow, 1, (k.len + 1.2) * grow); _tm.updateMatrix(); T.shadow.setMatrixAt(n, _tm.matrix);
-    const d = k.len / 2 + 4; _tm.position.set(c.x + c.hx * d, c.h + 0.12 + Math.tan(c.pitch) * d, -(c.y + c.hy * d)); _tm.scale.set((k.len < 2 ? 3 : 4.5) * grow, 1, 9 * grow); _tm.updateMatrix(); T.pool.setMatrixAt(n++, _tm.matrix);
+    const k = c.kind, grow = Math.max(0.001, Math.min(c.age, 1 - c.die));
+    k.secs.forEach((s, j) => {
+      const P = c.poses[j];
+      _tm.position.set(P.x, P.h, -P.y); _tm.rotation.set(-P.pitch, Math.atan2(P.hx, -P.hy), 0); _tm.scale.setScalar(grow); _tm.updateMatrix();
+      s.mesh.setMatrixAt(k.n, _tm.matrix); s.mesh.setColorAt(k.n, c.paint);
+      _tm.position.set(P.x + P.hx * s.z, P.h + 0.02 + Math.tan(P.pitch) * s.z, -(P.y + P.hy * s.z)); _tm.scale.set((k.len < 2 ? 1.1 : k.hw * 2.8) * grow, 1, (s.len + 1.2) * grow); _tm.updateMatrix(); T.shadow.setMatrixAt(n++, _tm.matrix);
+    });
+    k.n++;
+    const P = c.poses[0], d = k.len / 2 + 4;
+    _tm.position.set(P.x + P.hx * d, P.h + 0.12 + Math.tan(P.pitch) * d, -(P.y + P.hy * d)); _tm.rotation.set(-P.pitch, Math.atan2(P.hx, -P.hy), 0); _tm.scale.set((k.len < 2 ? 3 : 4.5) * grow, 1, 9 * grow); _tm.updateMatrix(); T.pool.setMatrixAt(m++, _tm.matrix);
   }
-  for (const k of T.kinds) { k.mesh.count = k.light.count = k.n; k.mesh.instanceMatrix.needsUpdate = k.mesh.instanceColor.needsUpdate = true; }
-  T.shadow.count = n; T.pool.count = NIGHT.on ? n : 0; T.shadow.instanceMatrix.needsUpdate = T.pool.instanceMatrix.needsUpdate = true;
+  for (const k of T.kinds) for (const s of k.secs) {
+    for (const mesh of [s.mesh, ...s.others]) mesh.count = k.n;
+    s.mesh.instanceMatrix.needsUpdate = s.mesh.instanceColor.needsUpdate = true;
+  }
+  T.shadow.count = n; T.pool.count = NIGHT.on ? m : 0; T.shadow.instanceMatrix.needsUpdate = T.pool.instanceMatrix.needsUpdate = true;
   T.lampMat.color.setScalar(NIGHT.on ? 1 : 0.22); T.lampMat.toneMapped = !NIGHT.on;
 }
 
