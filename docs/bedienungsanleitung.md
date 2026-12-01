@@ -76,8 +76,13 @@ Beim ersten Aufruf richtet sich die Sprache nach dem Browser; ohne passende Spra
 | `?drone` | Startet die Radfahrt mit der Drohnenkamera. |
 | `?live` | Startet direkt im Live-Ergometer-Modus (siehe Abschnitt 5). |
 | `?info` | Schreibt Angaben zur Grafiklast (Draw Calls, Dreiecke) in die Browser-Konsole. |
+| `?notraffic` | Schaltet den Straßenverkehr ab. |
 
 ---
+
+### Straßenverkehr
+
+Im Umkreis von 400 m um die Bildmitte (in der Radfahrt um den Blickpunkt beim Fahrer) herrscht mäßiger Verkehr: Autos, Taxis, Lieferwagen, rote Linienbusse und Vespas, nachts mit Scheinwerfern. Sie fahren rechts, beachten Einbahnstraßen und halten Abstand; an Kreuzungen gibt es keine Vorfahrtsregeln. Auch auf der Strecke der Radfahrt wird gefahren, wo die Straße breit genug ist: Die Fahrzeuge bleiben neben der Linie und lassen Platz für Fahrer, Löwe, Last Round und Pacemaker. Autos, Taxis und Lieferwagen brauchen dafür eine breite Straße, Vespas passen auch in schmalere; Busse fahren nicht auf der Strecke, und niemand quert sie. Seitenstraßen sind bis an die Strecke heran befahren. Während der Radfahrt ist der Verkehr in der Nähe des Fahrers dichter, und einige Fahrzeuge warten an den Einmündungen, bis er vorbei ist. Am Ende einer Straße verschwindet ein Fahrzeug nach kurzem Warten, anderswo erscheint ein neues. `roma3d.html?notraffic` schaltet den Verkehr ab.
 
 ## 4. Radfahrt
 
@@ -214,6 +219,8 @@ Solange keine Verbindung besteht, zeigt ein rotes Band über der Statuszeile den
 Am Tag steht dafür je ein Regenbogen über der Universität La Sapienza (Ansicht `roma3d.html#rainbow`) und über dem Kolosseum (`roma3d.html#laser`).
 
 **Hymne am Vittoriano:** Ist das Vittoriano im Bild (bis 700 m, freie Sicht), spielt die italienische Nationalhymne *Fratelli d'Italia* (U.S. Navy Band, gemeinfrei, von Wikimedia Commons; Internetverbindung nötig), bei Tag und Nacht. Sie startet erst nach einem ersten Klick in die Seite; **Musik** schaltet sie aus und ein. Näher als 150 m am Balkon des Palazzo Venezia hat dessen Musik Vorrang.
+
+**Musik der Orte:** Am Balkon des Palazzo Venezia, beim Feuerwerk, bei der Lasershow und am Vittoriano spielt jeweils ein eigenes Stück. Endet es, weil der Ort nicht mehr im Bild ist, läuft die vorher gewählte Musik (**Musik ♪**) an derselben Stelle weiter; lief vorher nichts, bleibt es still.
 
 Die Radfahrt funktioniert im Nachtmodus wie am Tag. Ein Scheinwerfer an der Kamera leuchtet dabei den Radfahrer und den Löwen an.
 

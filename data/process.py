@@ -156,9 +156,14 @@ for e in els:
         ls = [proj(p) for p in g]
         if not any(inbox(x, y) for x, y in ls) or on_stairs([(p['lat'], p['lon']) for p in g]): continue
         soft = 1 if hw in ('footway', 'path', 'steps', 'pedestrian', 'cycleway', 'track') else 0
+        # for the traffic in the page: o = one-way along (1) or against (-1) the drawn direction, x = closed to cars
+        traffic = {}
+        if t.get('oneway') == '-1': traffic['o'] = -1
+        elif t.get('oneway') == 'yes' or t.get('junction') == 'roundabout': traffic['o'] = 1
+        if any(t.get(k) in ('no', 'private') for k in ('access', 'vehicle', 'motor_vehicle', 'motorcar')): traffic['x'] = 1
         for run in (outside_oval(ls) if soft else [ls]):
             roads.append({'p': [v for x, y in run for v in (round(x, 1), round(y, 1))], 'w': w, 's': soft,
-                          'br': 1 if t.get('bridge') not in (None, 'no') else 0})
+                          'br': 1 if t.get('bridge') not in (None, 'no') else 0, **traffic})
     else:
         green = t.get('leisure') in ('park', 'garden', 'pitch') or t.get('landuse') in ('grass', 'forest', 'meadow', 'recreation_ground')
         arch = t.get('historic') == 'archaeological_site'
