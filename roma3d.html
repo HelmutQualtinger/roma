@@ -802,11 +802,14 @@ const BR_GRID = new Map(), BRIDGES = [];
   };
   for (const b of BRIDGES) {
     const P = b.pts, cum = [0];
+    // does the chain cross the river? Sampled every 10 m
+    const overRiver = P.slice(1).some((q, i) => { const [ax, ay] = P[i], n = Math.ceil(Math.hypot(q[0] - ax, q[1] - ay) / 10) || 1;
+      for (let k = 0; k <= n; k++) if (riverAt(ax + (q[0] - ax) * k / n, ay + (q[1] - ay) * k / n)) return true; return false; });
     for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
     const L = cum.at(-1) || 1, ha = bank(P[0], P[1]), hb = bank(P.at(-1), P.at(-2));
     b.h = cum.map(c => ha + (hb - ha) * c / L);
     for (let i = 0; i + 1 < P.length; i++) {
-      const q = [P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], b.h[i], b.h[i + 1], b.w / 2 + 1.5];
+      const q = [P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], b.h[i], b.h[i + 1], b.w / 2 + 1.5, overRiver];
       for (let cx = Math.floor((Math.min(q[0], q[2]) - 10) / 100); cx <= Math.floor((Math.max(q[0], q[2]) + 10) / 100); cx++)
         for (let cy = Math.floor((Math.min(q[1], q[3]) - 10) / 100); cy <= Math.floor((Math.max(q[1], q[3]) + 10) / 100); cy++) {
           const k = gridKey(cx, cy); if (!BR_GRID.has(k)) BR_GRID.set(k, []); BR_GRID.get(k).push(q);
@@ -816,13 +819,15 @@ const BR_GRID = new Map(), BRIDGES = [];
 }
 function deckAt(x, y) {                                           // surface for roads, the route and the riders
   const r = riverAt(x, y), g = gh(x, y);
-  if (!r) return g;
   let bd = Infinity, h = null;
   for (const q of BR_GRID.get(gridKey(Math.floor(x / 100), Math.floor(y / 100))) || []) {
+    if (!r && !q[7]) continue;                                   // away from the water only the bridges over the river count
     const dx = q[2] - q[0], dy = q[3] - q[1], t = Math.max(0, Math.min(1, ((x - q[0]) * dx + (y - q[1]) * dy) / (dx * dx + dy * dy || 1)));
     const d = Math.hypot(q[0] + t * dx - x, q[1] + t * dy - y);
     if (d < q[6] && d < bd) { bd = d; h = q[4] + (q[5] - q[4]) * t; }
   }
+  // the ends of a river bridge reach beyond the river corridor: the deck goes on there (else the surface jumped at its edge)
+  if (!r) return h === null ? g : Math.max(h, g);
   return h !== null ? Math.max(h, r[1] + 3) : Math.max(g, r[1] + 3);
 }
 // road surface of one tile: indexed triangles (position and colour; normals from the triangles), so that neighbouring
@@ -4257,9 +4262,10 @@ function lionStep(sim) {
 const RIDE_FAR = 800;   // during the ride nothing further than this from the camera is drawn (camera.far)
 const ride = { on: false, s: 0, v: 2, phi: 0, lean: 0, pitch: 0, heading: null, cam: location.search.includes('drone') ? 'drone' : 'chase', dr: +location.search.includes('drone'), orbit: 0, camYaw: 0, camD: 9.5, camF: null, camH: 3.2, sweepT: 0 };
 const hud = document.getElementById('hud');
-// elevation profile along the route (2 m samples) and gradient smoothed over ±10 m
+// elevation profile along the route (2 m samples) and gradient smoothed over ±10 m. It follows the surface the riders
+// are on (deckAt: bridge decks), not the terrain, which drops into the channel of the Tiber under the bridges
 const PROF_STEP = 2, PROF = [];
-for (let d = 0; d <= ROUTE_LEN; d += PROF_STEP) { const q = route.getPointAt(Math.min(1, d / ROUTE_LEN)); PROF.push(gh(q.x, -q.z)); }
+for (let d = 0; d <= ROUTE_LEN; d += PROF_STEP) { const q = route.getPointAt(Math.min(1, d / ROUTE_LEN)); PROF.push(deckAt(q.x, -q.z)); }
 const profAt = (arr, d) => { const f = THREE.MathUtils.clamp(d / PROF_STEP, 0, arr.length - 1.001), i = Math.floor(f); return arr[i] + (arr[i + 1] - arr[i]) * (f - i); };
 const GRADE = PROF.map((_, i) => (PROF[Math.min(PROF.length - 1, i + 5)] - PROF[Math.max(0, i - 5)]) / (PROF_STEP * (Math.min(PROF.length - 1, i + 5) - Math.max(0, i - 5))));
 
@@ -4269,6 +4275,9 @@ function powerAt(v, g) {
   const th = Math.atan(g), w = PHYS.m * 9.81;
   return (PHYS.crr * w * Math.cos(th) + w * Math.sin(th) + 0.5 * PHYS.rho * PHYS.cda * v * v) * v / PHYS.eta;
 }
+// the simulated cyclist (demo rider, and the pacemaker beside it): pedals with P, coasts near the top speed (brakes above
+// vMax) and pushes harder only to keep the minimum speed on steep climbs
+const simPower = (P, v, g) => v < PHYS.vMax - 0.4 ? Math.max(P, v < PHYS.vMin + 0.3 ? powerAt(PHYS.vMin, g) : 0) : 0;
 // running physics (runner mode): running power P = m·v·(ECOR + g·grade·k) + ½ρ·CdA·v³, as running power meters count it.
 // ECOR ≈ 1 J/(kg·m) is the cost of running on the flat; uphill the full lift counts (k = 1), downhill only half of it is
 // saved (k = 0.5) and the cost never falls below 45 % of the flat cost. The mass is the rider's weight without the bike
@@ -4412,7 +4421,7 @@ function rideStep(dt) {
   if (LIVE.on && !LIVE.started && (LIVE.demo || LIVE.cad > 0)) LIVE.started = true;
   const sim = LIVE.on && (LIVE.paused || !LIVE.started) ? 0 : dt * ride.mult, th = Math.atan(grade), W = PHYS.m * 9.81;
   const running = MODE === 'run';                                 // runner: the power (measured or the demo's) sets the speed directly
-  const riderPower = live ? () => LIVE.power : running ? () => PHYS.P : v => v < PHYS.vMax - 0.4 ? Math.max(PHYS.P, v < PHYS.vMin + 0.3 ? powerAt(PHYS.vMin, grade) : 0) : 0;
+  const riderPower = live ? () => LIVE.power : running ? () => PHYS.P : v => simPower(PHYS.P, v, grade);
   const vHi = live ? 22 : PHYS.vMax, vLo = live ? 0 : 0.5;
   if (running) ride.v += (runSpeed(riderPower(), grade) - ride.v) * (1 - Math.exp(-sim / RUNP_PHYS.tau));
   else for (let k = 0, n = Math.ceil(sim / 0.02); k < n; k++) {
@@ -4518,7 +4527,8 @@ weightIn.onchange = () => {
   const w = THREE.MathUtils.clamp(+weightIn.value || (UI_RUN ? 88 - BIKE_KG : 88), 30, 200); weightIn.value = w; PHYS.m = UI_RUN ? w + BIKE_KG : w;
   try { localStorage.setItem('roma.weight', PHYS.m); } catch { }
 };
-// reference rider: constant power (#refPower, saved), the same weight and physics as the rider, from the race start on.
+// reference rider: constant power (#refPower, saved), the same weight, physics and speed limits as the rider, from the
+// race start on.
 // It keeps its own total distance REF.d over all laps and a trace [race time, distance] for the gap in seconds
 const refIn = document.getElementById('refPower'), REF = { P: 150, d: 0, v: 0, phi: 0, trace: [[0, 0]] };
 try { const w = +localStorage.getItem('roma.refPower'); if (w >= 30 && w <= 600) refIn.value = w; } catch { }
@@ -4528,16 +4538,16 @@ refIn.onchange = () => {
   try { localStorage.setItem('roma.refPower', w); } catch { }
 };
 function refStep(sim) {
-  const W = PHYS.m * 9.81;
+  const W = PHYS.m * 9.81, live = LIVE.on && !LIVE.demo;          // like the rider: speed limits only beside the simulated one
   if (MODE === 'run') for (let k = 0, n = Math.ceil(sim / 0.05); k < n; k++) {   // runner: same running physics and mass as the rider
     const h = sim / n;
     REF.v += (runSpeed(REF.P, profAt(GRADE, REF.d % ROUTE_LEN)) - REF.v) * (1 - Math.exp(-h / RUNP_PHYS.tau));
     REF.d += REF.v * h; REF.phi += REF.v * h / strideLen(REF.v) * 2 * Math.PI;
   }
   else for (let k = 0, n = Math.ceil(sim / 0.02); k < n; k++) {
-    const h = sim / n, v = REF.v, th = Math.atan(profAt(GRADE, REF.d % ROUTE_LEN));
+    const h = sim / n, v = REF.v, g = profAt(GRADE, REF.d % ROUTE_LEN), th = Math.atan(g), P = live ? REF.P : simPower(REF.P, v, g);
     const F = PHYS.crr * W * Math.cos(th) * Math.min(1, v * 4) + W * Math.sin(th) + 0.5 * PHYS.rho * PHYS.cda * v * v;
-    REF.v = Math.min(22, Math.max(0, v + (REF.P * PHYS.eta / Math.max(v, 0.3) - F) / (PHYS.m * 1.05) * h));
+    REF.v = Math.min(live ? 22 : PHYS.vMax, Math.max(live ? 0 : 0.5, v + (P * PHYS.eta / Math.max(v, live ? 0.3 : 1) - F) / (PHYS.m * 1.05) * h));
     REF.d += REF.v * h; REF.phi += REF.v * h / 2.1 * 2 * Math.PI / 2.6;
   }
   const last = REF.trace[REF.trace.length - 1];

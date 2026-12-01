@@ -129,6 +129,23 @@ hp = float(np.median(H[ee < 1]))
 wv = np.clip((np.sqrt(ee) - 1) / 0.15, 0, 1); wv = wv * wv * (3 - 2 * wv)
 H = np.where(ee < 1, hp, hp * (1 - wv) + H * wv)
 print('piazza St Peter', round(hp, 1))
+# Even ramps where the street of the ride would climb in a step: down to Ponte Vittorio Emanuele II (22 % before) and from
+# the Colosseum platform up its north side (29 % before). The height runs evenly between the two ends of each line (along
+# the route); full within 11 m of it, faded out over 18 m; the platform itself (e < 1.1) stays level.
+RAMPS = [[(-2540, 1087), (-2529, 1066), (-2514, 1047), (-2502, 1045), (-2478, 1046), (-2464, 1042), (-2451, 1039)],
+         [(18, 88), (4, 99), (-9, 112), (-20, 126), (-29, 141), (-37, 158)]]
+for line in RAMPS:
+    L = np.array(line, float); seg = np.hypot(*np.diff(L, axis=0).T); cum = np.concatenate([[0], np.cumsum(seg)])
+    ha, hb = hgrid(*L[0]), hgrid(*L[-1])
+    dist = np.full(H.shape, np.inf); along = np.zeros(H.shape)
+    for k in range(len(L) - 1):
+        (ax, ay), (bx, by) = L[k], L[k + 1]; dx, dy = bx - ax, by - ay
+        t = np.clip(((X - ax) * dx + (Y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+        d = np.hypot(X - ax - t * dx, Y - ay - t * dy); nearer = d < dist
+        dist = np.where(nearer, d, dist); along = np.where(nearer, cum[k] + t * seg[k], along)
+    wr = fade(np.maximum(dist - 11, 0), 18) * np.clip((e - 1.1) / 0.2, 0, 1)
+    H = H * (1 - wr) + (ha + (hb - ha) * along / cum[-1]) * wr
+    print('ramp', round(ha, 1), '->', round(hb, 1), 'over', round(cum[-1]), 'm')
 # Tiber: the water surface follows the smoothed terrain along the OSM centre line; the channel is cut 1.5 m below it, except
 # under the bridges as well: the bridge decks are placed above the water by roma3d.html. The level goes to scene.json (rivers.lv).
 RV = sc.get('rivers', []); WL = np.full(H.shape, np.nan)
