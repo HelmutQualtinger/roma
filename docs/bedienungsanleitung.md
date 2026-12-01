@@ -209,7 +209,7 @@ Solange keine Verbindung besteht, zeigt ein rotes Band über der Statuszeile den
 - Straßenlaternen mit Lichtkegeln
 - angestrahltes Kolosseum, Vittoriano, Pantheon, Trevi-Brunnen, Spanische Treppe mit Trinità dei Monti, Piazza del Popolo, Santa Maria Maggiore und die Città Universitaria der Sapienza
 - Lasershow über dem Kolosseum (Ansicht `roma3d.html?night#laser`). Dazu spielt sphärische Weltraummusik, die die Seite selbst erzeugt (ohne Internet und ohne Datei); die Akkorde wechseln mit den Figuren der Laser. Sie startet erst nach einem ersten Klick in die Seite; **Musik** schaltet sie aus und ein
-- Feuerwerk über der Universität La Sapienza (Ansicht `roma3d.html?night#fireworks`; auch während der Radfahrt am Campus zu sehen). Dazu spielt `data/fireworks.mp3` (von pixabay.com, nur lokal vorhanden). Fehlt die Datei, zum Beispiel auf GitHub Pages, spielt Händels *Feuerwerksmusik* (Orgelaufnahme von Paul Ayres, CC0, von Wikimedia Commons; Internetverbindung nötig). Sie startet erst nach einem ersten Klick in die Seite; **Musik** schaltet sie aus und ein
+- Feuerwerk über der Universität La Sapienza (Ansicht `roma3d.html?night#fireworks`; auch während der Radfahrt am Campus zu sehen). Dazu spielt `data/fireworks.mp3` (von pixabay.com). Fehlt die Datei, spielt Händels *Feuerwerksmusik* (Orgelaufnahme von Paul Ayres, CC0, von Wikimedia Commons; Internetverbindung nötig). Sie startet erst nach einem ersten Klick in die Seite; **Musik** schaltet sie aus und ein
 
 Am Tag steht dafür je ein Regenbogen über der Universität La Sapienza (Ansicht `roma3d.html#rainbow`) und über dem Kolosseum (`roma3d.html#laser`).
 

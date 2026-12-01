@@ -5598,7 +5598,8 @@ const SPACE_MUSIC = {
 
 mark('music');
 // ---------- background music in a loop ----------
-// Default: MUSIC.def, a local file next to the page (git-ignored: *.mp3 is never committed, so GitHub Pages has none).
+// Default: MUSIC.def, a local file next to the page (git-ignored, the one sound file not committed, so GitHub Pages
+// doesn't have it).
 // A file picked with Shift-click (or when the default is missing) is kept in IndexedDB ('roma', store 'music') and
 // takes precedence on later visits. Click: play/pause; Shift-click: pick another file.
 const MUSIC = { el: new Audio(), on: false, url: null, def: 'data/eyeOfTheToger.mp3' };
@@ -5669,14 +5670,14 @@ function balconyMusic() {
 }
 
 // View music: a piece that plays while its subject is in view. In order of priority:
-//  - fireworks: data/fireworks.mp3, a local file (git-ignored, from pixabay.com). Where it is missing (GitHub Pages):
+//  - fireworks: data/fireworks.mp3 (from pixabay.com). Should it be missing:
 //    Handel's Music for the Royal Fireworks (HWV 351), the five movements in turn; organ recording by Paul Ayres, CC0.
 //    In view = night, campus within 900 m and in the camera frustum. It keeps its place.
 //  - laser show: SPACE_MUSIC above. In view = night, Colosseum within 900 m and in the frustum; from nearer the
 //    Vittoriano, with that in view, the anthem wins.
 //  - Vittoriano: the Italian national anthem, Fratelli d'Italia (Novaro), U.S. Navy Band, public domain. In view = a
 //    point of the monument in the frustum, within 700 m, the sight line not cut by a building. It starts afresh.
-// The recordings are streamed from Wikimedia Commons, so no audio is in the repository and they need the internet. Each
+// The recordings of Handel and of the anthem are streamed from Wikimedia Commons, so they need the internet. Each piece
 // has its own player: the page's music pauses meanwhile and resumes afterwards. A piece stops 4 s after the view is lost (the ride
 // camera sweeps). Like the balcony music, which has priority, it waits for a first click and respects the music button
 // (MUSIC.off).
@@ -5728,7 +5729,7 @@ for (const sc of TUNE.scenes) {
   sc.el.preload = 'none'; sc.el.volume = sc.volume;
   const go = () => { sc.el.src = sc.tracks[sc.i]; if (TUNE.cur === sc && !MUSIC.off) vmPlay(); };
   sc.el.onended = () => { sc.i = (sc.i + 1) % sc.tracks.length; go(); };
-  sc.el.onerror = () => { if (sc.fallback) { sc.tracks = sc.fallback; sc.fallback = null; sc.i = 0; sc.el.volume = sc.fallbackVolume; go(); } };   // the local file is missing
+  sc.el.onerror = () => { if (sc.fallback) { sc.tracks = sc.fallback; sc.fallback = null; sc.i = 0; sc.el.volume = sc.fallbackVolume; go(); } };   // the file is missing
 }
 function vmPlay() {
   const sc = TUNE.cur; if (!sc) return;
