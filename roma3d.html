@@ -5415,7 +5415,7 @@ mark('laser show');
 // ---------- laser show over the Colosseum: only at night. Beams from the top of the second ring and from the arena, each a
 // ribbon that turns about its own axis towards the camera (one instanced draw call). Four figures follow each other
 // every 9 s, blending over 2 s; nothing flashes ----------
-const LASER = { ring: 28, core: 8 };
+const LASER = { ring: 28, core: 8, every: 9 };                       // every: seconds per figure
 {
   const n = LASER.ring + LASER.core, base = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   const geo = new THREE.InstancedBufferGeometry(); geo.index = base.index; geo.attributes.position = base.attributes.position; geo.instanceCount = n;
@@ -5478,7 +5478,7 @@ function laserDir(scene_, i, t, out) {                             // direction 
 function laserStep(t) {
   LASER.m.visible = NIGHT.on;
   if (!NIGHT.on) return;
-  const SC = 9, k = Math.floor(t / SC), blend = THREE.MathUtils.smoothstep(t - k * SC, SC - 2, SC), now = k % 4, next = (k + 1) % 4;
+  const SC = LASER.every, k = Math.floor(t / SC), blend = THREE.MathUtils.smoothstep(t - k * SC, SC - 2, SC), now = k % 4, next = (k + 1) % 4;
   for (let i = 0; i < LASER.ring + LASER.core; i++) {
     laserDir(now, i, t, _la); if (blend > 0) _la.lerp(laserDir(next, i, t, _lb), blend).normalize();
     LASER.dir.setXYZ(i, _la.x, _la.y, _la.z);
@@ -5487,6 +5487,114 @@ function laserStep(t) {
   }
   LASER.dir.needsUpdate = LASER.color.needsUpdate = true;
 }
+
+mark('space music');
+// ---------- space music for the laser show: made in the page with Web Audio, so there is no audio file. One chord per
+// laser figure, changing with it (pad with a sweeping filter, bass), arpeggios with a ping-pong echo, a theremin-like
+// voice, a soft pulse, sparkles and a rising whoosh into the next figure ----------
+const SPACE = { step: LASER.every / 48, chords: [                  // MIDI notes: bass, pad chord, the theremin's two
+  { bass: 38, pad: [53, 57, 60, 64], lead: [81, 76] },             // Dm9
+  { bass: 34, pad: [53, 57, 62, 64], lead: [77, 81] },             // Bbmaj7#11
+  { bass: 31, pad: [53, 58, 60, 62], lead: [79, 74] },             // Gm11
+  { bass: 33, pad: [52, 55, 59, 62], lead: [76, 74] },             // A11
+] };
+function spaceRig(ac, volume) {                                    // the instruments; step(n, t) plays sixteenth n at time t
+  const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
+  const out = gain(0, ac.destination), mix = gain(1, out);
+  out.gain.setValueAtTime(0, ac.currentTime); out.gain.linearRampToValueAtTime(volume, ac.currentTime + 0.8);
+  const rev = gain(0.22);                                          // reverb: feedback delays, cheaper than a convolution
+  [0.113, 0.167, 0.229, 0.293].forEach((time, i) => {
+    const d = ac.createDelay(1), p = ac.createStereoPanner(); d.delayTime.value = time; p.pan.value = i % 2 ? 0.9 : -0.9;
+    rev.connect(d); d.connect(gain(0.74, d)); d.connect(p).connect(mix);
+  });
+  const echo = gain(0.7), dl = ac.createDelay(1), dr = ac.createDelay(1), left = ac.createStereoPanner(), right = ac.createStereoPanner();
+  dl.delayTime.value = dr.delayTime.value = 3 * SPACE.step; left.pan.value = -0.8; right.pan.value = 0.8;
+  echo.connect(dl); dl.connect(left).connect(mix); dl.connect(dr); dr.connect(right).connect(mix); dr.connect(gain(0.4, dl));
+  const hats = ac.createBiquadFilter(); hats.type = 'highpass'; hats.frequency.value = 7000; hats.connect(mix);
+  const noise = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), samples = noise.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  const hz = m => 440 * 2 ** ((m - 69) / 12);
+  const hash = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+  // one note: oscillator -> envelope (attack a, held for d, release r) -> panorama -> the buses in `to`
+  function note(type, m, t, { a = 0.006, d = 0, r = 0.2, v = 0.1, pan = 0, cents = 0, to = [mix] }) {
+    const o = ac.createOscillator(), g = ac.createGain(), p = ac.createStereoPanner(), end = t + a + d + r;
+    o.type = type; o.frequency.value = hz(m); o.detune.value = cents; p.pan.value = pan;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a);
+    g.gain.setValueAtTime(v, t + a + d); g.gain.exponentialRampToValueAtTime(v * 0.001, end);
+    o.connect(g).connect(p); for (const bus of to) p.connect(bus);
+    o.start(t); o.stop(end + 0.05);
+    return o;
+  }
+  function pad(ch, t, len) {
+    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 5; f.connect(mix); f.connect(rev);
+    f.frequency.automationRate = 'k-rate';                         // the sweep in steps of 128 samples is enough
+    f.frequency.setValueAtTime(350, t); f.frequency.exponentialRampToValueAtTime(1900, t + len * 0.55); f.frequency.exponentialRampToValueAtTime(450, t + len + 2);
+    ch.pad.forEach((m, i) => { for (const side of [-1, 1]) note('sawtooth', m, t, { a: 1.6, d: len - 1.6, r: 2.2, v: 0.03, pan: side * (0.3 + 0.15 * i), cents: side * 9, to: [f] }); });
+    note('sine', ch.bass, t, { a: 0.4, d: len - 0.4, r: 1.2, v: 0.2 });
+    note('triangle', ch.bass + 12, t, { a: 0.8, d: len - 0.8, r: 1.2, v: 0.08 });
+  }
+  function theremin(ch, t) {                                       // a sine with vibrato that slides to its second note
+    const o = note('sine', ch.lead[0], t + 1.5, { a: 1.2, d: 4.3, r: 1.5, v: 0.05, to: [mix, rev, echo] });
+    o.frequency.setValueAtTime(hz(ch.lead[0]), t + 4.2); o.frequency.exponentialRampToValueAtTime(hz(ch.lead[1]), t + 5);
+    const lfo = ac.createOscillator(); lfo.frequency.value = 5.5; lfo.connect(gain(18, o.detune));
+    lfo.start(t + 1.5); lfo.stop(t + 8.6);
+  }
+  function pulse(t) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18);
+    g.gain.setValueAtTime(0.28, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+    o.connect(g).connect(mix); o.start(t); o.stop(t + 0.35);
+  }
+  function hiss(t, to, v, rise, fall) {                           // noise: swells for `rise`, dies in `fall`
+    const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = noise;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + rise + fall);
+    src.connect(g).connect(to); src.start(t); src.stop(t + rise + fall + 0.05);
+  }
+  function whoosh(t) {
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 3; f.frequency.automationRate = 'k-rate';
+    f.frequency.setValueAtTime(250, t); f.frequency.exponentialRampToValueAtTime(6000, t + 11 * SPACE.step + 0.5);
+    f.connect(mix); f.connect(rev);
+    hiss(t, f, 0.13, 11 * SPACE.step, 0.5);
+  }
+  return { out, step(n, t, first) {
+    const fig = Math.floor(n / 48) % 4, s = n % 48, ch = SPACE.chords[fig];
+    if (s === 0 || first) pad(ch, t, Math.max(2, (48 - s) * SPACE.step));   // first: joining in the middle of a figure
+    if (s === 0) theremin(ch, t);
+    // arpeggio over two octaves of the chord: rising eighths, then sixteenths up and down, in leaps, at random
+    const i = fig === 0 ? (s % 2 ? -1 : s / 2 % 8) : fig === 1 ? 7 - Math.abs(s % 14 - 7) : fig === 2 ? [0, 4, 1, 5, 2, 6, 3, 7][s % 8] : Math.floor(hash(n) * 8);
+    if (i >= 0) note('triangle', ch.pad[i % 4] + (i < 4 ? 12 : 24), t, { r: 0.22, v: s % 4 ? 0.045 : 0.07, pan: Math.sin(n * 0.4) * 0.7, to: [mix, echo] });
+    if (s % 8 === 0) pulse(t);
+    if (s % 4 === 2) hiss(t, hats, 0.035, 0.004, 0.06);
+    if (s === 37) whoosh(t);                                       // the laser figures blend now
+    if (hash(n + 0.5) < 0.07) note('sine', ch.pad[Math.floor(hash(n + 0.25) * 4)] + 36, t, { r: 1.6, v: 0.025, pan: hash(n + 0.75) * 2 - 1, to: [mix, rev, echo] });
+  } };
+}
+// plays like an <audio> element (play, pause, paused, volume), so the view music below can treat it like the others
+const SPACE_MUSIC = {
+  paused: true, volume: 0.7, ac: null, rig: null, timer: 0, getAttribute: () => true,
+  play() {                                                         // browsers allow sound only after a click
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return Promise.reject(new Error('waiting for a click'));
+    this.ac ??= new (window.AudioContext || window.webkitAudioContext)();
+    return this.ac.resume().then(() => { if (this.paused) this.start(); });
+  },
+  start() {
+    const ac = this.ac, rig = this.rig = spaceRig(ac, this.volume), step = SPACE.step;
+    const shift = clock.elapsedTime - ac.currentTime;              // the clock of the laser figures
+    let n = Math.ceil((clock.elapsedTime + 0.05) / step), first = true;
+    const ahead = () => {                                          // schedule 1.2 s ahead: hidden tabs run timers once a second
+      for (n = Math.max(n, Math.ceil((ac.currentTime + shift) / step)); n * step - shift < ac.currentTime + 1.2; n++, first = false) rig.step(n, n * step - shift, first);
+    };
+    this.paused = false; ahead(); this.timer = setInterval(ahead, 100);
+  },
+  pause() {
+    if (this.paused) return;
+    this.paused = true; clearInterval(this.timer);
+    const rig = this.rig, g = rig.out.gain, now = this.ac.currentTime;   // fade out, then drop what is still scheduled
+    g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0, now + 0.3);
+    setTimeout(() => rig.out.disconnect(), 500);
+  },
+};
 
 mark('music');
 // ---------- background music in a loop ----------
@@ -5561,12 +5669,15 @@ function balconyMusic() {
 }
 
 // View music: a piece that plays while its subject is in view. In order of priority:
-//  - fireworks: Handel's Music for the Royal Fireworks (HWV 351), the five movements in turn; organ recording by Paul
-//    Ayres, CC0. In view = night, campus within 900 m and in the camera frustum. It keeps its place.
+//  - fireworks: data/fireworks.mp3, a local file (git-ignored, from pixabay.com). Where it is missing (GitHub Pages):
+//    Handel's Music for the Royal Fireworks (HWV 351), the five movements in turn; organ recording by Paul Ayres, CC0.
+//    In view = night, campus within 900 m and in the camera frustum. It keeps its place.
+//  - laser show: SPACE_MUSIC above. In view = night, Colosseum within 900 m and in the frustum; from nearer the
+//    Vittoriano, with that in view, the anthem wins.
 //  - Vittoriano: the Italian national anthem, Fratelli d'Italia (Novaro), U.S. Navy Band, public domain. In view = a
 //    point of the monument in the frustum, within 700 m, the sight line not cut by a building. It starts afresh.
-// Streamed from Wikimedia Commons, so no audio is in the repository and it needs the internet. Each has its own audio
-// element: the page's music pauses meanwhile and resumes afterwards. A piece stops 4 s after the view is lost (the ride
+// The recordings are streamed from Wikimedia Commons, so no audio is in the repository and they need the internet. Each
+// has its own player: the page's music pauses meanwhile and resumes afterwards. A piece stops 4 s after the view is lost (the ride
 // camera sweeps). Like the balcony music, which has priority, it waits for a first click and respects the music button
 // (MUSIC.off).
 const commons = (dir, f) => `https://upload.wikimedia.org/wikipedia/commons/transcoded/${dir}/${f}/${f}.mp3`;
@@ -5597,15 +5708,27 @@ function vittorianoInView() {
     return true;
   });
 }
+const LASER_SIGHT = [new THREE.Vector3(0, 40, 0), new THREE.Vector3(0, 150, 0), ...[0, 7, 14, 21].map(i => new THREE.Vector3().fromArray(LASER.origin, i * 3))];
+function laserInView() {
+  const c = camera.position, d = Math.hypot(c.x, c.z);             // the Colosseum is the origin
+  if (!NIGHT.on || d > 900) return false;
+  balcM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  balcFrustum.setFromProjectionMatrix(balcM);
+  if (!LASER_SIGHT.some(p => balcFrustum.containsPoint(p))) return false;
+  return !(Math.hypot(c.x - VIT.x, c.z + VIT.y) < d && vittorianoInView());
+}
 const TUNE = { cur: null, on: false, resume: false, t: 0 };
 TUNE.scenes = [
-  { inView: fireworksInView, night: true, rewind: false, volume: 0.6, tracks: [['b/ba', 'I._Overture'], ['b/be', 'II._Bourr%C3%A9e'], ['3/37', 'III._La_Paix'], ['6/61', 'IV._La_R%C3%A9jouissance'], ['4/49', 'V._Menuet']]
+  { inView: fireworksInView, night: true, rewind: false, volume: 0.8, tracks: ['data/fireworks.mp3'], fallbackVolume: 0.6, fallback: [['b/ba', 'I._Overture'], ['b/be', 'II._Bourr%C3%A9e'], ['3/37', 'III._La_Paix'], ['6/61', 'IV._La_R%C3%A9jouissance'], ['4/49', 'V._Menuet']]
     .map(([dir, n]) => commons(dir, `Paul_Ayres_-_Handel%27s_Music_for_the_Royal_Fireworks%2C_HWV_351_-_${n}.ogg`)) },
+  { inView: laserInView, night: true, rewind: false, volume: 0.7, el: SPACE_MUSIC },
   { inView: vittorianoInView, rewind: true, volume: 0.5, tracks: [commons('c/c0', 'National_anthem_of_Italy_-_U.S._Navy_Band_%28long_version%29.ogg')] },
-].map(sc => Object.assign(sc, { el: new Audio(), i: 0, seen: -Infinity }));
+].map(sc => Object.assign(sc, { el: sc.el ?? new Audio(), i: 0, seen: -Infinity }));
 for (const sc of TUNE.scenes) {
   sc.el.preload = 'none'; sc.el.volume = sc.volume;
-  sc.el.onended = () => { sc.i = (sc.i + 1) % sc.tracks.length; sc.el.src = sc.tracks[sc.i]; if (TUNE.cur === sc && !MUSIC.off) vmPlay(); };
+  const go = () => { sc.el.src = sc.tracks[sc.i]; if (TUNE.cur === sc && !MUSIC.off) vmPlay(); };
+  sc.el.onended = () => { sc.i = (sc.i + 1) % sc.tracks.length; go(); };
+  sc.el.onerror = () => { if (sc.fallback) { sc.tracks = sc.fallback; sc.fallback = null; sc.i = 0; sc.el.volume = sc.fallbackVolume; go(); } };   // the local file is missing
 }
 function vmPlay() {
   const sc = TUNE.cur; if (!sc) return;
@@ -5622,8 +5745,9 @@ function vmRelease(resume) {                                       // give the p
   if (balcOn) return;                                              // the balcony music has taken over
   if (resume && TUNE.resume) MUSIC.el.play().catch(() => musicState(false)); else musicState(false);
 }
-// Safari only starts sound from inside a click
-addEventListener('pointerdown', e => { if (TUNE.cur && !MUSIC.off && TUNE.cur.el.paused && e.target !== musicBtn) vmPlay(); }, true);
+// Safari only starts sound from inside a click (on touch screens the click counts when the finger is lifted)
+for (const ev of ['pointerdown', 'pointerup'])
+  addEventListener(ev, e => { if (TUNE.cur && !MUSIC.off && TUNE.cur.el.paused && e.target !== musicBtn) vmPlay(); }, true);
 function viewMusic() {
   const now = performance.now();
   if (now - TUNE.t < 500) return;
