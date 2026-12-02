@@ -891,7 +891,18 @@ for (const r of S.roads) {
 roadGeo.add(MAT.road, false);
 { // bridges over the Tiber: travertine sides from below the deck to a 1 m parapet, the soffit, and piers down to the water every 24 m
   const bg = new Geo(), K = C('#d8ccb0'), KD = C('#a99c80');
-  for (const b of BRIDGES) {
+  // dual carriageways and footways beside them are separate chains whose decks overlap: a side wall that would stand on another
+  // chain's deck (in a lane, or across the middle of the road) is left out, so only the outer edges of the whole bridge have one
+  const BBOX = BRIDGES.map(b => { const m = b.w / 2 + 1; return [Math.min(...b.pts.map(p => p[0])) - m, Math.min(...b.pts.map(p => p[1])) - m, Math.max(...b.pts.map(p => p[0])) + m, Math.max(...b.pts.map(p => p[1])) + m]; });
+  const onOtherDeck = (x, y, self) => BRIDGES.some((o, k) => {
+    const bb = BBOX[k]; if (k === self || x < bb[0] || x > bb[2] || y < bb[1] || y > bb[3]) return false;
+    for (let i = 0; i + 1 < o.pts.length; i++) {
+      const [x0, y0] = o.pts[i], [x1, y1] = o.pts[i + 1], vx = x1 - x0, vy = y1 - y0, t = THREE.MathUtils.clamp(((x - x0) * vx + (y - y0) * vy) / (vx * vx + vy * vy || 1), 0, 1);
+      if (Math.hypot(x0 + vx * t - x, y0 + vy * t - y) < o.w / 2 - 0.2) return true;
+    }
+    return false;
+  });
+  for (const [bi, b] of BRIDGES.entries()) {
     const P = b.pts, hw = b.w / 2 + 0.4; let run = 0, nextPier = 12;
     for (let i = 0; i + 1 < P.length; i++) {
       const [x0, y0] = P[i], [x1, y1] = P[i + 1], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4));
@@ -900,7 +911,7 @@ roadGeo.add(MAT.road, false);
         const L = Math.hypot(bx - ax, by - ay) || 1, rv = riverAt((ax + bx) / 2, (ay + by) / 2); run += L;
         if (!rv) continue;
         const ux = (bx - ax) / L, uy = (by - ay) / L, nx = -uy * hw, ny = ux * hw, ha = deckAt(ax, ay), hb = deckAt(bx, by);
-        for (const sg of [1, -1]) bg.quad(P3(ax + sg * nx, ay + sg * ny, ha - 1.4), P3(bx + sg * nx, by + sg * ny, hb - 1.4), P3(bx + sg * nx, by + sg * ny, hb + 1.5), P3(ax + sg * nx, ay + sg * ny, ha + 1.5), Z, Z, Z, Z, K);
+        for (const sg of [1, -1]) if (!onOtherDeck((ax + bx) / 2 + sg * nx, (ay + by) / 2 + sg * ny, bi)) bg.quad(P3(ax + sg * nx, ay + sg * ny, ha - 1.4), P3(bx + sg * nx, by + sg * ny, hb - 1.4), P3(bx + sg * nx, by + sg * ny, hb + 1.5), P3(ax + sg * nx, ay + sg * ny, ha + 1.5), Z, Z, Z, Z, K);
         bg.quad(P3(ax + nx, ay + ny, ha - 1.4), P3(bx + nx, by + ny, hb - 1.4), P3(bx - nx, by - ny, hb - 1.4), P3(ax - nx, ay - ny, ha - 1.4), Z, Z, Z, Z, KD);
         if (run >= nextPier && rv[0] < rv[2]) {                    // a pier over the water: 3 m thick, as wide as the deck
           nextPier = run + 24;
@@ -4260,7 +4271,7 @@ function lionStep(sim) {
 }
 
 const RIDE_FAR = 800;   // during the ride nothing further than this from the camera is drawn (camera.far)
-const ride = { on: false, s: 0, v: 2, phi: 0, lean: 0, pitch: 0, heading: null, cam: location.search.includes('drone') ? 'drone' : 'chase', dr: +location.search.includes('drone'), orbit: 0, camYaw: 0, camD: 9.5, camF: null, camH: 3.2, sweepT: 0 };
+const ride = { on: false, s: 0, v: 2, phi: 0, lean: 0, pitch: 0, heading: null, cam: location.search.includes('drone') ? 'drone' : 'chase', dr: +location.search.includes('drone'), orbit: 0, camYaw: 0, camD: 9.5, camF: null, camUp: 0, camH: 3.2, sweepT: 0 };
 const hud = document.getElementById('hud');
 // elevation profile along the route (2 m samples) and gradient smoothed over ±10 m. It follows the surface the riders
 // are on (deckAt: bridge decks), not the terrain, which drops into the channel of the Tiber under the bridges
@@ -4457,8 +4468,12 @@ function rideStep(dt) {
   const free = camClear(ox, oz, yaw, ride.camD, p.y + ride.camH);
   ride.camF = ride.camF === null || free < ride.camF ? free : ride.camF + (free - ride.camF) * (1 - Math.exp(-dt * 1.5));
   const cx = ox - Math.sin(yaw) * ride.camF, cz = oz - Math.cos(yaw) * ride.camF;
-  camera.position.set(cx, Math.max(p.y + ride.camH, gh(cx, -cz) + 1.2), cz);
-  look.set(ox + sy * ahead, p.y + 1.3 - 0.5 * ride.dr, oz + cy * ahead); camera.lookAt(look);
+  const camY = Math.max(p.y + ride.camH, gh(cx, -cz) + 1.2);
+  look.set(ox + sy * ahead, p.y + 1.3 - 0.5 * ride.dr, oz + cy * ahead);
+  // over a bus or van that is on the camera or on its line of sight: up at once (it comes closer fast), down slowly
+  const up = Math.min(5, trafficLift(cx, camY, cz, look.x, look.y, look.z) - camY);
+  ride.camUp += (up - ride.camUp) * (1 - Math.exp(-dt * (up > ride.camUp ? 6 : 0.8)));
+  camera.position.set(cx, camY + ride.camUp, cz); camera.lookAt(look);
   setShadow('ride', p.clone().addScaledVector(t, 120));   // shadow window reaches further ahead than behind
   updateStats(grade, ride.v, P, deckAt(p.x, -p.z) + BASE);
   const dCol = Math.hypot(p.x, p.z), [vx, vd] = vitLocal(p.x, -p.z);
@@ -4478,7 +4493,7 @@ function startRide() {
     }
     ride.s = 0; ride.v = 2; ride.mult = 1; ride.heading = null; const { p, t } = placeBike(1);
     LION.d = LION.heading = null; LION.t = LION.phase = 0; LION.v = 2; lionStep(0);
-    ride.camYaw = ride.heading + Math.PI; ride.camD = 14; ride.camF = null; ride.camH = 4; ride.sweepT = 0;   // start in front of the rider, then swing behind
+    ride.camYaw = ride.heading + Math.PI; ride.camD = 14; ride.camF = null; ride.camUp = 0; ride.camH = 4; ride.sweepT = 0;   // start in front of the rider, then swing behind
   }
   ride.on = true; riderShown = true; showRider(); lion.visible = true; routeLine.getObjectByName('overview').visible = false; camera.fov = 93; camera.near = 0.5; camera.far = RIDE_FAR; scene.fog.near = 700; scene.fog.far = 2500; camera.updateProjectionMatrix(); controls.enabled = false; controls.autoRotate = false; tween = null;
   hud.style.display = ''; document.getElementById('stats').style.display = ''; document.getElementById('ride').classList.add('on'); setT(document.getElementById('ride'), 'ride.pause');
@@ -5508,8 +5523,8 @@ mark('traffic');
 // (only a cut to another view fills the new surroundings at once); where a street ends (also at the course) a car waits
 // until it can go unnoticed. One instanced mesh per kind and part (paint, untinted trim, lamps, lettering) plus the
 // shadows and headlight pools. ?notraffic switches it off ----------
-const TRAFFIC = { on: !new URLSearchParams(location.search).has('notraffic'), R: 400, spacing: 65, max: 150,   // spacing: metres of street per vehicle
-  rideSpacing: 45, waiting: 0.25, ends: [], clear: 2, halfWide: 0.98, halfVespa: 0.31, halfBus: 1.25,   // on the course: metres free beside the line
+const TRAFFIC = { on: !new URLSearchParams(location.search).has('notraffic'), R: 400, spacing: 180, max: 60,   // spacing: metres of street per vehicle
+  rideSpacing: 160, waiting: 0.25, ends: [], clear: 2, halfWide: 0.98, halfVespa: 0.31, halfBus: 1.25,   // on the course: metres free beside the line
   hidden: 100,                                                      // metres from the camera within which nothing appears or vanishes
   artic: [20, 60], articT: 5,                                       // seconds without an articulated bus until the next one is sent
   cars: [], edges: [], near: [], sum: [], at: null, cam: null, total: 0, metres: 0, ride: false };
@@ -5814,17 +5829,17 @@ const TRAFFIC = { on: !new URLSearchParams(location.search).has('notraffic'), R:
   const single = (m, len) => [{ ...m, z: 0, len }];
   // kind: share of the traffic, length, half the wheel base, half width, speed factor, paints and rigid sections
   const KINDS = [
-    { share: 0.29, len: 3.7, half: 1.22, hw: 0.98, v: 1, paint: PAINT, secs: single(car(HATCH), 3.7) },
-    { share: 0.14, len: 4.4, half: 1.42, hw: 0.98, v: 1, paint: PAINT, secs: single(car(SEDAN), 4.4) },
+    { share: 0.34, len: 3.7, half: 1.22, hw: 0.98, v: 1, paint: PAINT, secs: single(car(HATCH), 3.7) },
+    { share: 0.17, len: 4.4, half: 1.42, hw: 0.98, v: 1, paint: PAINT, secs: single(car(SEDAN), 4.4) },
     { share: 0.09, len: 4.3, half: 1.38, hw: 0.98, v: 0.97, paint: PAINT, secs: single(car(SUV), 4.3) },
     { share: 0.09, len: 4.4, half: 1.42, hw: 0.98, v: 1, paint: ['#f6f6f2'], secs: single(car(SEDAN, [box(0.62, 0.19, 0.26, 0, 1.58, -0.34, '#ffc20e', 0.8, 0.9), box(0.34, 0.07, 0.27, 0, 1.59, -0.34, '#181818'),   // taxi
       ...[-1, 1].map(s => box(0.014, 0.2, 0.34, s * 0.884, 0.7, 0.3, '#1d5e3a'))]), 4.4) },
     { share: 0.1, len: 4.9, half: 1.6, hw: 0.98, v: 0.9, paint: ['#eceae4', '#eceae4', '#8d9298', '#2c4a78'], secs: single(van(), 4.9) },
     { share: 0.05, len: 11.5, half: 3.8, hw: 1.25, v: 0.75, wide: 9, paint: ['#a3131c'],                      // the red ATAC buses, on wider streets
       secs: [sec(rigid, busLamps(-5.7, 5.7), 0, 11.5)] },
-    ...[[0.1, vespa({ jacket: '#33415c', trousers: '#2b2f38', helmet: '#ececea' })],                         // Vespas with their riders
-      [0.09, vespa({ jacket: '#b08d62', trousers: '#46618a', helmet: '#b3202a', hair: '#4a2a16' })],
-      [0.05, vespa({ jacket: '#5a3222', trousers: '#3b3d42', helmet: '#1c1d20' }, { jacket: '#2f7a5c', trousers: '#46618a', helmet: '#e8b923', hair: '#c79a52' })],   // two up
+    ...[[0.07, vespa({ jacket: '#33415c', trousers: '#2b2f38', helmet: '#ececea' })],                         // Vespas with their riders
+      [0.06, vespa({ jacket: '#b08d62', trousers: '#46618a', helmet: '#b3202a', hair: '#4a2a16' })],
+      [0.03, vespa({ jacket: '#5a3222', trousers: '#3b3d42', helmet: '#1c1d20' }, { jacket: '#2f7a5c', trousers: '#46618a', helmet: '#e8b923', hair: '#c79a52' })],   // two up
     ].map(([share, m]) => ({ share, len: 1.8, half: 0.65, hw: 0.31, v: 1.1, paint: VESPAS, secs: single(m, 1.8) })),
     // the orange articulated ATAC bus, sent now and then (TRAFFIC.artic) rather than drawn by share
     { share: 0, len: 17.6, half: 8.3, tail: 9.8, hw: 1.25, v: 0.7, wide: 9, artic: { front: 5.9, joint: -1.2, rear: -5.9 }, paint: ['#f28500'],
@@ -5838,7 +5853,9 @@ const TRAFFIC = { on: !new URLSearchParams(location.search).has('notraffic'), R:
   const add = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.raycast = () => {}; m.count = 0; scene.add(m); return m; };
   for (const k of KINDS) {
     const n = k.artic ? 4 : TRAFFIC.max;
+    k.top = 0;                                                       // roof height, for the ride camera that rises over tall vehicles
     for (const s of k.secs) {
+      for (const g of [s.body, s.trim, s.lamps]) { g.computeBoundingBox(); k.top = Math.max(k.top, g.boundingBox.max.y); }
       s.mesh = add(s.body, bodyMat, n);
       s.others = [add(s.trim, bodyMat, n), add(s.lamps, lampMat, n), ...(s.decal ? [add(s.decal, signMat, n)] : [])];
       for (const m of s.others) m.instanceMatrix = s.mesh.instanceMatrix;   // all parts move with their vehicle
@@ -5908,6 +5925,27 @@ function placeCar(c) {                                             // position, 
 }
 // distance from the camera to the nearest end of a vehicle
 const camDist = c => Math.hypot(c.x - camera.position.x, c.y + camera.position.z, c.h - camera.position.y) - c.kind.len / 2;
+// the height the ride camera needs to clear the vehicles around it, so it rises over buses and vans instead of passing through them:
+// at the camera itself their roof plus 0.5 m, with the footprint grown by 1.5 m sideways and 5 m lengthways (oncoming traffic closes
+// in at up to 20 m/s, so the camera is already up when it arrives); along the line of sight to the rider only what is really in the way
+function trafficLift(cx, cy, cz, lx, ly, lz) {
+  let need = cy;
+  if (!TRAFFIC.on) return need;
+  for (const c of TRAFFIC.cars) {
+    if (c.die > 0.5 || c.age < 0.3 || Math.abs(c.x - cx) > 32 || Math.abs(c.y + cz) > 32) continue;
+    const k = c.kind;
+    for (let j = 0; j < k.secs.length; j++) {
+      const s = k.secs[j], P = c.poses[j], mx = P.x + P.hx * s.z, my = P.y + P.hy * s.z;
+      for (const t of [0, 0.3, 0.55]) {
+        const side = t ? 0.3 : 1.5, long = t ? 1 : 5, clear = t ? 0.15 : 0.5;
+        const dx = cx + (lx - cx) * t - mx, dy = -(cz + (lz - cz) * t) - my;
+        if (Math.abs(dx * P.hx + dy * P.hy) < s.len / 2 + long && Math.abs(dx * P.hy - dy * P.hx) < k.hw + side)
+          need = Math.max(need, (P.h + k.top + clear - ly * t) / (1 - t));   // the line from the camera must pass above the roof
+      }
+    }
+  }
+  return need;
+}
 // a new vehicle; `fill` after a cut to another view, `bus` sends the articulated bus onto one of the given streets
 function spawnCar(fx, fy, fill, bus) {
   const { near, sum, total, kinds } = TRAFFIC;
@@ -5928,7 +5966,7 @@ function spawnCar(fx, fy, fill, bus) {
     const f = path[0], b = f.prev.find(b => b.ux * f.ux + b.uy * f.uy > 0.7 && b.nm[b.next.indexOf(f)] & bit); if (!b) break;
     path.unshift(b); length += b.len;
   }
-  const c = { kind, bit, path, J: [], s: atCourse ? Math.max(0, length - kind.half - 0.8) : length - e.len + start, end: atCourse, waiter: atCourse, age: fill ? 1 : 0, die: 0, dying: false, stuck: 0, free: 0, jams: 0, hold: false, held: 0 };
+  const c = { kind, bit, path, J: [], s: atCourse ? Math.max(0, length - kind.half - 0.8) : length - e.len + start, end: atCourse, waiter: atCourse, age: fill ? 1 : 0, die: 0, dying: false, stuck: 0, free: 0, jams: 0, hold: false, held: 0, q: 0, id: TRAFFIC.uid = (TRAFFIC.uid || 0) + 1 };
   c.J = [laneJoint(c, null, path[0]), ...path.map((p, i) => laneJoint(c, p, path[i + 1] || null))];
   c.vmax = (3.5 + 0.55 * e.w) * kind.v * (0.85 + 0.3 * Math.random()); c.v = atCourse ? 0 : c.vmax * 0.7;
   c.paint = kind.paint[Math.floor(Math.random() * kind.paint.length)];
@@ -5946,6 +5984,29 @@ const _tf = new THREE.Frustum(), _tp = new THREE.Matrix4(), _tv = new THREE.Vect
 const behindCamera = c => (c.x - camera.position.x) * _td.x + (-c.y - camera.position.z) * _td.z < -10 * Math.hypot(_td.x, _td.z);
 const movingAway = c => (c.x - camera.position.x) * c.hx + (c.y + camera.position.z) * c.hy > 0;
 const inPicture = c => _tf.containsPoint(_tv.set(c.x, c.h + 1, -c.y)) && _tv.distanceTo(camera.position) < 250;
+// does vehicle o reach into the strip that c sweeps over the next L metres (its own length, 0.5 m more than its width each side)?
+// Tested with six points of o's body (front, middle and rear, both sides), so a corner cutting in at a merge counts too.
+function sweeps(c, o, L) {
+  const k = o.kind, hw = c.kind.hw + 0.5;
+  for (let j = 0; j < k.secs.length; j++) {
+    const s = k.secs[j], P = o.poses[j], mx = P.x + P.hx * s.z, my = P.y + P.hy * s.z, a = s.len * 0.45, w = k.hw * 0.9;
+    for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v += 2) {
+      const dx = mx + P.hx * a * u + P.hy * w * v - c.x, dy = my + P.hy * a * u - P.hx * w * v - c.y;
+      const along = dx * c.hx + dy * c.hy;
+      if (along > -c.kind.half && along < c.kind.half + L && Math.abs(dx * c.hy - dy * c.hx) < hw) return true;
+    }
+  }
+  return false;
+}
+// is the point (x, y) inside the footprint of vehicle o, grown by 0.5 m on every side?
+function inFoot(o, x, y) {
+  const k = o.kind;
+  for (let j = 0; j < k.secs.length; j++) {
+    const s = k.secs[j], P = o.poses[j], dx = x - (P.x + P.hx * s.z), dy = y - (P.y + P.hy * s.z);
+    if (Math.abs(dx * P.hx + dy * P.hy) < s.len / 2 + 0.5 && Math.abs(dx * P.hy - dy * P.hx) < k.hw + 0.5) return true;
+  }
+  return false;
+}
 function trafficStep(dt) {
   const T = TRAFFIC; if (!T.on) return;
   camera.updateMatrixWorld(); camera.getWorldDirection(_td);
@@ -5967,7 +6028,9 @@ function trafficStep(dt) {
   for (let i = T.cars.length - 1; i >= 0; i--) {
     const c = T.cars[i], d = Math.hypot(c.x - fx, c.y - fy);
     if (c.die >= 1) { T.cars.splice(i, 1); continue; }
-    if (camDist(c) < T.hidden) continue;                            // near the camera everything stays
+    // behind the chase camera, out of sight, and driving away, waiting or standing: gone at once, however near
+    if (ride.on && ride.dr < 0.05 && behindCamera(c) && (movingAway(c) || c.hold || c.v < 1)) { T.cars.splice(i, 1); continue; }
+    if (camDist(c) < T.hidden) continue;                            // near the camera, in sight, everything stays
     // far off after a jump of the view, or behind the ride camera and not coming back: gone at once
     if (d > T.R + 150 || (ride.on && behindCamera(c) && (movingAway(c) || c.hold || camDist(c) > 220))) { T.cars.splice(i, 1); continue; }
     if (d > T.R + 15) c.dying = true;
@@ -5989,8 +6052,8 @@ function trafficStep(dt) {
   for (const c of T.cars) {
     // the nearest vehicle ahead in the same direction
     let gap = Infinity, lead = null;
-    if (c.free <= 0) for (const o of T.cars) {
-      if (o === c) continue;
+    for (const o of T.cars) {
+      if (o === c || (c.free > 0 && o.v < 0.8)) continue;           // after being stuck, c drives on past standing ones only
       const rx = o.x - c.x, ry = o.y - c.y; if (Math.abs(rx) > 35 || Math.abs(ry) > 35) continue;
       const a = rx * c.hx + ry * c.hy;
       const g = a - (c.kind.len + o.kind.len) / 2;
@@ -5999,13 +6062,30 @@ function trafficStep(dt) {
     const ahead = extend(c), p = wayPoint(c, c.s + 9), px = p[0] - c.x, py = p[1] - c.y, pd = Math.hypot(px, py);
     const bend = pd > 1 ? Math.max(0, (px * c.hx + py * c.hy) / pd) : 1;
     const atEnd = c.end && ahead < c.kind.half + 6;
-    const target = Math.max(0, Math.min(c.vmax * (0.35 + 0.65 * bend ** 4), (gap - 1.5) * 0.8, c.end ? (ahead - c.kind.half - 0.5) * 0.8 : Infinity));
+    // a vehicle crossing or merging on the way ahead (at a junction, on a bridge): wait for it. If both would drive into each other,
+    // only the one with the higher id waits; a vehicle that has been stuck for long drives on past standing ones for a while (c.free), as with the lead
+    let give = Infinity;
+    {
+      const L = 2.5 + c.v * 0.9, d0 = c.kind.half + 1;
+      const pr = [wayPoint(c, c.s + d0), wayPoint(c, c.s + d0 + 2 + c.v * 0.5), wayPoint(c, c.s + d0 + 3 + c.v * 0.9)];   // on its way, also round a bend
+      for (const o of T.cars) {
+        if (o === c || o.die > 0.3 || (c.free > 0 && o.v < 0.8) || Math.abs(o.x - c.x) > 22 || Math.abs(o.y - c.y) > 22) continue;
+        if ((o.x - c.x) * c.hx + (o.y - c.y) * c.hy < 0 || !(sweeps(c, o, L) || pr.some(q => inFoot(o, q[0], q[1])))) continue;   // behind, or not in the way
+        if (o.id > c.id && (o.free <= 0 || c.v < 0.8) && sweeps(o, c, 2.5 + o.v * 0.9)) continue;        // it waits for me
+        give = Math.min(give, (Math.hypot(o.x - c.x, o.y - c.y) - (c.kind.len + o.kind.len) / 2 - 1.5) * 0.8);
+      }
+    }
+    const target = Math.max(0, Math.min(c.vmax * (0.35 + 0.65 * bend ** 4), (gap - 1.5) * 0.8, give, c.end ? (ahead - c.kind.half - 0.5) * 0.8 : Infinity));
     c.hold = atEnd || (gap < 5 && !!lead?.hold);                   // waiting at the end of a street, or queuing behind one who does
+    c.q = c.hold && lead?.hold ? lead.q + 1 : 0;                   // place in the queue
     c.held = c.hold && c.v < 0.5 ? c.held + dt : 0;
     c.v += THREE.MathUtils.clamp(target - c.v, -7 * dt, 2.5 * dt);
     c.stuck = c.v < 0.3 && !c.hold ? c.stuck + dt : 0; c.free -= dt;
     const unnoticed = camDist(c) >= T.hidden;
-    if (c.stuck > 4) { c.free = 3; c.stuck = 0; if (++c.jams > 1 && unnoticed) c.dying = true; }   // blocked at a junction: go on, again and far away: vanish
+    if (c.q >= 2 && unnoticed) c.dying = true;                      // no long lines at a crossing: the third in a queue is gone while far away
+    // blocked at a junction: out of sight it drives on after 4 s (the second time it vanishes), in sight it waits 12 s first
+    const unseen = unnoticed || !inPicture(c);
+    if (c.stuck > (unseen ? 4 : 12)) { c.free = 3; c.stuck = 0; if (++c.jams > 1 && unseen) c.dying = true; }
     c.s += c.v * dt;
     // a waiting car goes once it is far away and unseen, or after a while; those waiting ahead of the rider stay for them
     if (c.held > 0.5 && unnoticed && !(ride.on && c.waiter && c.held < 60 && !behindCamera(c)) && (c.held > 12 || !inPicture(c))) c.dying = true;
@@ -6029,10 +6109,10 @@ function trafficStep(dt) {
     _tm.position.set(P.x + P.hx * d, P.h + 0.12 + Math.tan(P.pitch) * d, -(P.y + P.hy * d)); _tm.rotation.set(-P.pitch, Math.atan2(P.hx, -P.hy), 0); _tm.scale.set((k.len < 2 ? 3 : 4.5) * grow, 1, 9 * grow); _tm.updateMatrix(); T.pool.setMatrixAt(m++, _tm.matrix);
   }
   for (const k of T.kinds) for (const s of k.secs) {
-    for (const mesh of [s.mesh, ...s.others]) mesh.count = k.n;
+    for (const mesh of [s.mesh, ...s.others]) { mesh.count = k.n; mesh.visible = k.n > 0; }   // an empty one still costs a draw call
     s.mesh.instanceMatrix.needsUpdate = s.mesh.instanceColor.needsUpdate = true;
   }
-  T.shadow.count = n; T.pool.count = NIGHT.on ? m : 0; T.shadow.instanceMatrix.needsUpdate = T.pool.instanceMatrix.needsUpdate = true;
+  T.shadow.count = n; T.pool.count = NIGHT.on ? m : 0; T.shadow.visible = n > 0; T.pool.visible = T.pool.count > 0; T.shadow.instanceMatrix.needsUpdate = T.pool.instanceMatrix.needsUpdate = true;
   T.lampMat.color.setScalar(NIGHT.on ? 1 : 0.22); T.lampMat.toneMapped = !NIGHT.on;
 }
 

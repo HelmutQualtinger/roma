@@ -165,6 +165,60 @@ while changed:                      # drop dead-end spikes (waypoint stubs, one-
 L = sum(math.dist(a, b) for a, b in zip(clean, clean[1:]))
 on = sum(math.dist(pos[a], pos[b]) for a, b in zip(full, full[1:]) if asph.get((a, b)))
 print(f'{len(clean)} pts, {L:.0f} m, asphalt {on / L * 100:.0f}%', [tuple(round(c) for c in pos[n]) for n in nodes])
+# Buildings the route runs through (the gate Porta Santo Spirito, a corner of the Quirinale drawn over the street): cut a corridor of
+# 3.2 m either side of the route out of their footprint, so the rider passes a gap and not a wall. A footprint is clipped against
+# the four half-planes of a rectangle round each route piece (Sutherland-Hodgman, piece by piece); the rest stays as new buildings.
+CARVE = 3.2
+def inside_poly(poly, x, y):
+    ins = False
+    for i in range(len(poly)):
+        ax, ay = poly[i]; bx, by = poly[i - 1]
+        if (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / (by - ay) + ax: ins = not ins
+    return ins
+def clip_half(poly, nx, ny, c, keep):    # keep the part with keep * (n . p - c) >= 0
+    out = []
+    for i in range(len(poly)):
+        p, q = poly[i - 1], poly[i]
+        sp, sq = keep * (nx * p[0] + ny * p[1] - c), keep * (nx * q[0] + ny * q[1] - c)
+        if (sp >= 0) != (sq >= 0): t = sp / (sp - sq); out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+        if sq >= 0: out.append(q)
+    return out
+def area(poly): return abs(sum(poly[i - 1][0] * poly[i][1] - poly[i][0] * poly[i - 1][1] for i in range(len(poly)))) / 2
+def carve(poly, a, b):                   # poly minus the rectangle round the piece a -> b (half CARVE wide, CARVE beyond both ends)
+    L = math.dist(a, b) or 1; ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+    planes = [(ux, uy, ux * a[0] + uy * a[1] - CARVE), (-ux, -uy, -(ux * b[0] + uy * b[1]) - CARVE),
+              (-uy, ux, -uy * a[0] + ux * a[1] - CARVE), (uy, -ux, uy * a[0] - ux * a[1] - CARVE)]   # inside = n . p - c >= 0
+    out = []
+    for i, (nx, ny, c) in enumerate(planes):
+        piece = poly
+        for (mx, my, d) in planes[:i]:
+            piece = clip_half(piece, mx, my, d, 1) if piece else piece
+        piece = clip_half(piece, nx, ny, c, -1) if piece else piece
+        if len(piece) >= 3 and area(piece) > 1: out.append(piece)
+    return out
+segs = list(zip(clean, clean[1:]))
+new_buildings, carved = [], 0
+for b in sc['buildings']:
+    if b.get('k') or b.get('m', 0) >= 3:
+        new_buildings.append(b); continue
+    o = b['o']; pieces = [[(o[i], o[i + 1]) for i in range(0, len(o), 2)]]
+    holes = [[(h[i], h[i + 1]) for i in range(0, len(h), 2)] for h in b.get('h', [])]
+    xs, ys = o[0::2], o[1::2]; box = (min(xs) - 1, min(ys) - 1, max(xs) + 1, max(ys) + 1)
+    hit = False
+    for a, c in segs:
+        if max(a[0], c[0]) < box[0] or min(a[0], c[0]) > box[2] or max(a[1], c[1]) < box[1] or min(a[1], c[1]) > box[3]: continue
+        n = max(1, int(math.dist(a, c)))
+        if not any(inside_poly(pc, a[0] + (c[0] - a[0]) * k / n, a[1] + (c[1] - a[1]) * k / n) and not any(inside_poly(h, a[0] + (c[0] - a[0]) * k / n, a[1] + (c[1] - a[1]) * k / n) for h in holes)
+                   for k in range(n + 1) for pc in pieces): continue
+        pieces = [q for pc in pieces for q in carve(pc, a, c)]; hit = True
+    if not hit: new_buildings.append(b); continue
+    carved += 1
+    for pc in pieces:
+        nb = dict(b); nb['o'] = [round(v, 1) for p in pc for v in p]
+        nb['h'] = [[round(v, 1) for p in h for v in p] for h in holes if inside_poly(pc, h[0][0], h[0][1])]
+        new_buildings.append(nb)
+sc['buildings'] = new_buildings
+print(carved, 'buildings cut open along the route')
 sc['route'] = [round(v, 1) for p in clean for v in p]
 s = json.dumps(sc, separators=(',', ':'), ensure_ascii=False)
 open(sys.argv[2], 'w').write(s); open(sys.argv[3], 'w').write('window.SCENE=' + s + ';')
