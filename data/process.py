@@ -122,7 +122,7 @@ for e in els:
             hgt = num(t.get('height'))
             lv = num(t.get('building:levels'))
             if hgt is None and lv is not None: hgt = lv * 3.6 + 1.5
-            ruin = b in ('ruins', 'temple', 'triumphal_arch') or t.get('historic') in ('archaeological_site', 'ruins') or b == 'arch' and t.get('historic')
+            ruin = b in ('ruins', 'temple', 'triumphal_arch') or t.get('historic') in ('archaeological_site', 'ruins') or b == 'arch' and t.get('historic') or t.get('ruins') == 'yes'   # ruins=yes: the columns and piers of the fora, before 14-25 m windowed blocks
             if hgt is None:
                 if ruin: hgt = 5 + r * 8
                 elif b == 'church': hgt = 20 + r * 10
