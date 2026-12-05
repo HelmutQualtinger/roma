@@ -23,6 +23,13 @@
   #stats .st { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 0; }
   #stats .st span { color: rgba(255,255,255,.7); }
   #stats .st b { font-size: 19px; font-variant-numeric: tabular-nums; }
+  #order { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
+  #order caption { text-align: left; color: rgba(255,255,255,.7); font-size: 12px; padding-bottom: 2px; }
+  #order th { color: rgba(255,255,255,.55); font-weight: 400; text-align: right; padding: 1px 0 1px 8px; }
+  #order td { text-align: right; padding: 2px 0 2px 8px; white-space: nowrap; }
+  #order th:first-child, #order td:first-child { text-align: left; }
+  #order tr.me td { font-weight: 700; background: rgba(255,255,255,.12); }
+  #order i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
   #stats #mini { display: block; width: 100%; height: auto; margin-top: 8px; border-radius: 6px; background: rgba(255,255,255,.04); }
   #prof { display: block; margin-top: 6px; width: 236px; height: 64px; }
   @media (max-width: 640px) { #ui { max-width: calc(100% - 24px); } #stats { top: auto; bottom: 84px; } }
@@ -32,7 +39,7 @@
   #mob button.off { background: rgba(47,59,72,.88); color: #fff; }
   @media (max-width: 900px), (pointer: coarse) { #mob { display: flex; } }
   body.hideUi #ui { display: none !important; }   /* the OSM attribution (#info) stays */
-  body.hideStats #stats .st, body.hideStats #prof { display: none !important; }
+  body.hideStats #stats .st, body.hideStats #prof, body.hideStats #order { display: none !important; }
   body.hideMap #mini { display: none !important; }
   body.hideStats.hideMap #stats { display: none !important; }
   #ui button { font: 13px/1 -apple-system, system-ui, sans-serif; padding: 8px 11px; border: 1px solid rgba(0,0,0,.15); border-radius: 6px; background: rgba(255,255,255,.88); color: #222; cursor: pointer; }
@@ -118,6 +125,7 @@
   <div class="st lv"><span data-i18n="s.kcal">Energie</span><b id="sKcal">–</b></div>
   <canvas id="prof" width="236" height="64"></canvas>
   <canvas id="mini" width="236" height="120"></canvas>
+  <table id="order" hidden><caption data-i18n="o.title">Reihenfolge</caption><thead><tr><th></th><th data-i18n="s.power">Leistung</th><th data-i18n="o.time">Zeit</th><th data-i18n="o.dist">Distanz</th></tr></thead><tbody></tbody></table>
 </div>
 <div id="info" data-i18n="info">Kolosseum, Rom · Ausschnitt 6,8 × 4 km · Gebäude, Straßen, Grünflächen © OpenStreetMap-Mitwirkende (ODbL)</div>
 
@@ -134,7 +142,7 @@ const I18N = {
     's.grade': 'Steigung', 's.speed': 'Geschwindigkeit', 's.power': 'Leistung', 's.alt': 'Höhe',
     info: 'Kolosseum, Rom · Ausschnitt 6,8 × 4 km · Gebäude, Straßen, Grünflächen © OpenStreetMap-Mitwirkende (ODbL)',
     live: 'Live-Ergometer', 'live.pause': 'Pause ❚❚', 'live.go': 'Weiter ▶', 'live.paused': 'Pause', 'live.nodata': 'keine Daten vom Ergometer', 'live.noconn': 'Ergometer nicht verbunden', 'live.noserver': 'Ergometer-Server nicht erreichbar', 'live.demo': 'Demo – kein Ergometer', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Bereit – das Rennen startet mit dem ersten Tritt', 'live.save': 'Speichern ⤓', 'live.nothing': 'Noch keine Fahrt aufgezeichnet – das Rennen startet mit dem ersten Tritt.',
-    weight: 'Gewicht (Fahrer + Rad)', 's.cad': 'Trittfrequenz', 's.res': 'Widerstand', 's.lap': 'Runde', 's.ghost': 'Last Round', 's.dist': 'Strecke', 's.kcal': 'Energie', rpm: 'U/min', lap: 'Runde', 'lap.last': 'letzte Runde',
+    weight: 'Gewicht (Fahrer + Rad)', 's.cad': 'Trittfrequenz', 's.res': 'Widerstand', 's.lap': 'Runde', 's.ghost': 'Last Round', 'o.title': 'Reihenfolge', 'o.you': 'Du', 'o.time': 'Zeit', 'o.dist': 'Distanz', 's.dist': 'Strecke', 's.kcal': 'Energie', rpm: 'U/min', lap: 'Runde', 'lap.last': 'letzte Runde',
     'where.col': 'Rund um das Kolosseum', timelapse: 'Zeitraffer',
     'l.Kolosseum': 'Kolosseum', 'l.Konstantinsbogen': 'Konstantinsbogen', 'l.Forum Romanum': 'Forum Romanum', 'l.Palatin': 'Palatin',
     'l.Tempel der Venus und Roma': 'Tempel der Venus und Roma', 'l.Circus Maximus': 'Circus Maximus', 'l.Kaiserforen': 'Kaiserforen', 'l.Septimius-Severus-Bogen': 'Septimius-Severus-Bogen', 'l.Titusbogen': 'Titusbogen', 'l.Saturntempel': 'Saturntempel', 'l.Phokassäule': 'Phokassäule',  'l.Celio': 'Celio', 'l.Trevi-Brunnen': 'Trevi-Brunnen', 'l.Balkon des Palazzo Venezia': 'Balkon des Palazzo Venezia', 'l.Spanische Treppe': 'Spanische Treppe', 'l.Pantheon': 'Pantheon',
@@ -152,7 +160,7 @@ const I18N = {
     's.grade': 'Gradient', 's.speed': 'Speed', 's.power': 'Power', 's.alt': 'Altitude',
     info: 'Colosseum, Rome · 6.8 × 4 km area · Buildings, roads, green spaces © OpenStreetMap contributors (ODbL)',
     live: 'Live ergometer', 'live.pause': 'Pause ❚❚', 'live.go': 'Resume ▶', 'live.paused': 'Paused', 'live.nodata': 'no data from the ergometer', 'live.noconn': 'ergometer not connected', 'live.noserver': 'ergometer server not reachable', 'live.demo': 'Demo – no ergometer', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Ready – the race starts with your first pedal stroke', 'live.save': 'Save ⤓', 'live.nothing': 'Nothing recorded yet – the race starts with your first pedal stroke.',
-    weight: 'Weight (rider + bike)', 's.cad': 'Cadence', 's.res': 'Resistance', 's.lap': 'Lap', 's.ghost': 'Last Round', 's.dist': 'Distance', 's.kcal': 'Energy', rpm: 'rpm', lap: 'Lap', 'lap.last': 'last lap',
+    weight: 'Weight (rider + bike)', 's.cad': 'Cadence', 's.res': 'Resistance', 's.lap': 'Lap', 's.ghost': 'Last Round', 'o.title': 'Order', 'o.you': 'You', 'o.time': 'Time', 'o.dist': 'Distance', 's.dist': 'Distance', 's.kcal': 'Energy', rpm: 'rpm', lap: 'Lap', 'lap.last': 'last lap',
     'where.col': 'Around the Colosseum', timelapse: 'Time-lapse',
     'l.Kolosseum': 'Colosseum', 'l.Konstantinsbogen': 'Arch of Constantine', 'l.Forum Romanum': 'Roman Forum', 'l.Palatin': 'Palatine Hill',
     'l.Tempel der Venus und Roma': 'Temple of Venus and Roma', 'l.Circus Maximus': 'Circus Maximus', 'l.Kaiserforen': 'Imperial Fora', 'l.Septimius-Severus-Bogen': 'Arch of Septimius Severus', 'l.Titusbogen': 'Arch of Titus', 'l.Saturntempel': 'Temple of Saturn', 'l.Phokassäule': 'Column of Phocas',  'l.Celio': 'Caelian Hill', 'l.Trevi-Brunnen': 'Trevi Fountain', 'l.Balkon des Palazzo Venezia': 'Balcony of Palazzo Venezia', 'l.Spanische Treppe': 'Spanish Steps', 'l.Pantheon': 'Pantheon',
@@ -170,7 +178,7 @@ const I18N = {
     's.grade': 'Pendenza', 's.speed': 'Velocità', 's.power': 'Potenza', 's.alt': 'Altitudine',
     info: 'Colosseo, Roma · Area di 6,8 × 4 km · Edifici, strade, aree verdi © Collaboratori di OpenStreetMap (ODbL)',
     live: 'Ergometro live', 'live.pause': 'Pausa ❚❚', 'live.go': 'Riprendi ▶', 'live.paused': 'In pausa', 'live.nodata': 'nessun dato dall’ergometro', 'live.noconn': 'ergometro non collegato', 'live.noserver': 'server dell’ergometro non raggiungibile', 'live.demo': 'Demo – nessun ergometro', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Pronti – la gara parte con la prima pedalata', 'live.save': 'Salva ⤓', 'live.nothing': 'Ancora nessuna corsa registrata – la gara parte con la prima pedalata.',
-    weight: 'Peso (ciclista + bici)', 's.cad': 'Cadenza', 's.res': 'Resistenza', 's.lap': 'Giro', 's.ghost': 'Last Round', 's.dist': 'Distanza', 's.kcal': 'Energia', rpm: 'giri/min', lap: 'Giro', 'lap.last': 'ultimo giro',
+    weight: 'Peso (ciclista + bici)', 's.cad': 'Cadenza', 's.res': 'Resistenza', 's.lap': 'Giro', 's.ghost': 'Last Round', 'o.title': 'Classifica', 'o.you': 'Tu', 'o.time': 'Tempo', 'o.dist': 'Distanza', 's.dist': 'Distanza', 's.kcal': 'Energia', rpm: 'giri/min', lap: 'Giro', 'lap.last': 'ultimo giro',
     'where.col': 'Intorno al Colosseo', timelapse: 'Accelerazione',
     'l.Kolosseum': 'Colosseo', 'l.Konstantinsbogen': 'Arco di Costantino', 'l.Forum Romanum': 'Foro Romano', 'l.Palatin': 'Palatino',
     'l.Tempel der Venus und Roma': 'Tempio di Venere e Roma', 'l.Circus Maximus': 'Circo Massimo', 'l.Kaiserforen': 'Fori Imperiali', 'l.Septimius-Severus-Bogen': 'Arco di Settimio Severo', 'l.Titusbogen': 'Arco di Tito', 'l.Saturntempel': 'Tempio di Saturno', 'l.Phokassäule': 'Colonna di Foca',  'l.Celio': 'Celio', 'l.Trevi-Brunnen': 'Fontana di Trevi', 'l.Balkon des Palazzo Venezia': 'Balcone di Palazzo Venezia', 'l.Spanische Treppe': 'Scalinata di Trinità dei Monti', 'l.Pantheon': 'Pantheon',
@@ -188,7 +196,7 @@ const I18N = {
     's.grade': 'Pente', 's.speed': 'Vitesse', 's.power': 'Puissance', 's.alt': 'Altitude',
     info: 'Colisée, Rome · Zone de 6,8 × 4 km · Bâtiments, routes, espaces verts © Contributeurs d’OpenStreetMap (ODbL)',
     live: 'Ergomètre en direct', 'live.pause': 'Pause ❚❚', 'live.go': 'Reprendre ▶', 'live.paused': 'En pause', 'live.nodata': 'aucune donnée de l’ergomètre', 'live.noconn': 'ergomètre non connecté', 'live.noserver': 'serveur de l’ergomètre injoignable', 'live.demo': 'Démo – pas d’ergomètre', ref: 'Pacemaker', 's.ref': 'Pacemaker', 'live.ready': 'Prêt – la course démarre au premier coup de pédale', 'live.save': 'Enregistrer ⤓', 'live.nothing': 'Rien d’enregistré pour l’instant – la course démarre au premier coup de pédale.',
-    weight: 'Poids (cycliste + vélo)', 's.cad': 'Cadence', 's.res': 'Résistance', 's.lap': 'Tour', 's.ghost': 'Last Round', 's.dist': 'Distance', 's.kcal': 'Énergie', rpm: 'tr/min', lap: 'Tour', 'lap.last': 'dernier tour',
+    weight: 'Poids (cycliste + vélo)', 's.cad': 'Cadence', 's.res': 'Résistance', 's.lap': 'Tour', 's.ghost': 'Last Round', 'o.title': 'Classement', 'o.you': 'Toi', 'o.time': 'Temps', 'o.dist': 'Distance', 's.dist': 'Distance', 's.kcal': 'Énergie', rpm: 'tr/min', lap: 'Tour', 'lap.last': 'dernier tour',
     'where.col': 'Autour du Colisée', timelapse: 'Accéléré',
     'l.Kolosseum': 'Colisée', 'l.Konstantinsbogen': 'Arc de Constantin', 'l.Forum Romanum': 'Forum romain', 'l.Palatin': 'Mont Palatin',
     'l.Tempel der Venus und Roma': 'Temple de Vénus et de Rome', 'l.Circus Maximus': 'Cirque Maxime', 'l.Kaiserforen': 'Forums impériaux', 'l.Septimius-Severus-Bogen': 'Arc de Septime Sévère', 'l.Titusbogen': 'Arc de Titus', 'l.Saturntempel': 'Temple de Saturne', 'l.Phokassäule': 'Colonne de Phocas',  'l.Celio': 'Mont Cælius', 'l.Trevi-Brunnen': 'Fontaine de Trevi', 'l.Balkon des Palazzo Venezia': 'Balcon du palais de Venise', 'l.Spanische Treppe': 'Escalier de la Trinité-des-Monts', 'l.Pantheon': 'Panthéon',
@@ -4678,7 +4686,7 @@ function rideStep(dt) {
   const dCol = Math.hypot(p.x, p.z), [vx, vd] = vitLocal(p.x, -p.z);
   const where = placeName(p, dCol, vx, vd);
   if (LIVE.on) { liveHud(where); return; }
-  gapHud();
+  gapHud(); orderHud();
   hud.textContent = `${where} · ${tr('lap')} ${LIVE.lap} · ${fmt(ride.s / 1000, 2)} / ${fmt(ROUTE_LEN / 1000, 2)} km` +
     (LIVE.lastLap ? ` · ${tr('lap.last')} ${mmss(LIVE.lastLap)}` : '') + ` · ${tr('timelapse')} × ${ride.mult}`;
 }
@@ -4732,7 +4740,7 @@ const gradeAhead = s => (profAt(PROF, (s + RES_AHEAD) % ROUTE_LEN) - profAt(PROF
 const GA = (() => { const a = []; for (let d = 0; d < ROUTE_LEN; d += PROF_STEP) a.push(gradeAhead(d)); a.sort((x, y) => x - y);
   return [a[Math.floor(a.length * 0.02)], a[Math.floor(a.length * 0.98)]]; })();
 const LIVE = { log: [], startWall: null, dist: 0, kj: 0, on: false, paused: false, ok: false, next: 0, power: 0, cad: 0, res: null, seen: 0, sent: null, lastSend: 0, status: '',
-  demo: false, started: false, raceT: 0, race: [], lap: 1, lapT: 0, trace: [], prev: null, best: null, lastLap: null, timer: null };
+  demo: false, started: false, raceT: 0, race: [], lap: 1, lapT: 0, trace: [], prev: null, prevP: 0, lapW: 0, pAvg: 0, best: null, lastLap: null, timer: null };
 const liveBtn = document.getElementById('liveBtn'), pauseBtn = document.getElementById('livePause'), weightIn = document.getElementById('weight');
 // PHYS.m and the saved value are rider + bike; in runner mode the field shows and takes the runner alone (− BIKE_KG)
 let w0 = 88; try { const w = +localStorage.getItem('roma.weight'); if (w >= 30 && w <= 200) w0 = w; } catch { }
@@ -4827,7 +4835,7 @@ function setDemo(on) {
 }
 // the race: rider at the start line, no laps and no ghost yet; it starts with the first pedal stroke (LIVE.started, see rideStep)
 function resetRace() {
-  Object.assign(LIVE, { started: false, startWall: null, dist: 0, kj: 0, log: [], hr: null, raceT: 0, race: [], lap: 1, lapT: 0, trace: [], prev: null, best: null, lastLap: null });
+  Object.assign(LIVE, { started: false, startWall: null, dist: 0, kj: 0, log: [], hr: null, raceT: 0, race: [], lap: 1, lapT: 0, trace: [], prev: null, prevP: 0, lapW: 0, pAvg: 0, best: null, lastLap: null });
   Object.assign(REF, { d: 0, v: 0, phi: 0, trace: [[0, 0]] });
   ride.s = 0; ride.v = 0; ride.heading = null; ghost.visible = false; refRider.visible = false;
   LION.d = LION.heading = null; LION.t = LION.phase = 0; LION.v = 0;
@@ -4891,6 +4899,7 @@ function liveLap(sim, P) {
   if (!LIVE.started) { if (LIVE.on) { placeGhost(refRider, 0, 0, 1.4); refRider.visible = true; } return; }   // live: the pacemaker waits at the start line too
   LIVE.startWall ??= Date.now();
   LIVE.lapT += sim; LIVE.raceT += sim;
+  LIVE.lapW += P * sim; LIVE.pAvg += (P - LIVE.pAvg) * (1 - Math.exp(-sim / 3));   // work in this lap (the ghost's mean power next lap), power over about 3 s
   const dist = (LIVE.lap - 1) * ROUTE_LEN + ride.s, lr = LIVE.race[LIVE.race.length - 1];
   if (!lr || LIVE.raceT - lr[0] >= 0.2) LIVE.race.push([LIVE.raceT, dist]);
   if (LIVE.on && !LIVE.demo) { LIVE.dist += ride.v * sim; LIVE.kj += P * sim / 1000; }   // distance and work since the race start; pauses add nothing
@@ -4901,6 +4910,7 @@ function liveLap(sim, P) {
   if (ride.s >= ROUTE_LEN) {                                     // lap complete: the ghost takes over this lap
     const tEnd = LIVE.lapT - (ride.s - ROUTE_LEN) / Math.max(ride.v, 0.1);
     tr0.push([tEnd, ROUTE_LEN, ride.phi]);
+    LIVE.prevP = LIVE.lapW / Math.max(tEnd, 1); LIVE.lapW = 0;
     LIVE.prev = tr0; LIVE.lastLap = tEnd; LIVE.best = Math.min(LIVE.best ?? Infinity, tEnd);
     LIVE.trace = [[0, 0, ride.phi]]; LIVE.lapT -= tEnd; LIVE.lap++;
     ride.s -= ROUTE_LEN; if (LION.d !== null) LION.d -= ROUTE_LEN;   // the lion runs on across the start line
@@ -4964,6 +4974,26 @@ function gapHud() {                                               // Last Round 
   if (LIVE.race.length < 2) { LST.ref.textContent = '–'; LST.ref.style.color = ''; }
   else gapText(LST.ref, dist <= REF.d ? LIVE.raceT - tAt(REF.trace, dist) : -(LIVE.raceT - tAt(LIVE.race, REF.d)));
 }
+// the order: everyone on the course (rider, pacemaker, last-round ghost) by distance, with the power (and its share of the
+// rider's FTP), and the time and distance each is ahead (+) or behind (−) the rider
+const ORDER_FTP = 200, ORDER = { el: document.getElementById('order'), body: document.querySelector('#order tbody'), key: '' };
+const signed = (v, text) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${text}`;
+function orderHud() {
+  const show = LIVE.started;
+  ORDER.el.hidden = !show; if (!show) return;
+  const dist = (LIVE.lap - 1) * ROUTE_LEN + ride.s, base = (LIVE.lap - 1) * ROUTE_LEN;
+  const rows = [{ me: true, name: tr('o.you'), color: '#ffd23f', d: dist, p: LIVE.pAvg, t: 0 }];
+  if (LIVE.race.length >= 2) rows.push({ name: tr('s.ref'), color: '#2a6bff', d: REF.d, p: REF.P,
+    t: dist <= REF.d ? LIVE.raceT - tAt(REF.trace, dist) : -(LIVE.raceT - tAt(LIVE.race, REF.d)) });
+  if (LIVE.prev && ghost.visible) { const gs = sAt(LIVE.prev, LIVE.lapT)[0];
+    rows.push({ name: tr('s.ghost'), color: '#ff2020', d: base + gs, p: LIVE.prevP, t: LIVE.lapT - tAt(LIVE.prev, Math.min(ride.s, ROUTE_LEN)) }); }
+  rows.sort((a, b) => b.d - a.d);
+  ORDER.body.innerHTML = rows.map((r, i) => {
+    const gap = r.d - dist, m = Math.abs(gap);
+    return `<tr${r.me ? ' class="me"' : ''}><td>${i + 1} <i style="background:${r.color}"></i>${r.name}</td><td>${fmt(r.p)} W · ${fmt(r.p / ORDER_FTP * 100)} %</td>` +
+      (r.me ? '<td>–</td><td>–</td>' : `<td>${signed(r.t, fmt(Math.abs(r.t), 1) + ' s')}</td><td>${signed(gap, m >= 1000 ? fmt(m / 1000, 2) + ' km' : fmt(m) + ' m')}</td>`) + '</tr>';
+  }).join('');
+}
 function liveHud(where) {
   const { g } = liveLevel();
   LST.cad.textContent = `${fmt(UI_RUN ? (ride.v > 0.05 ? 2 * ride.v / strideLen(ride.v) * 60 : 0) : LIVE.cad)} ${tr('rpm')}`;   // runner: steps per minute
@@ -4971,7 +5001,7 @@ function liveHud(where) {
   LST.lap.textContent = `${LIVE.lap} · ${mmss(LIVE.lapT)}`;
   LST.dist.textContent = `${fmt(LIVE.dist / 1000, 2)} km`;
   LST.kcal.textContent = `${fmt(LIVE.kj / 4.185 / 0.25)} kcal`;   // kJ of work to kcal of food at 25 % efficiency, as lauf.py
-  gapHud();
+  gapHud(); orderHud();
   // reference: behind = how long ago it passed the rider's distance; ahead = how long ago the rider passed its distance
   const extra = !LIVE.started ? tr('live.ready') : LIVE.paused ? tr('live.paused') : LIVE.demo ? `${tr('live.demo')} · ${tr('timelapse')} × ${ride.mult}` : LIVE.status;
   hud.textContent = `${where} · ${tr('lap')} ${LIVE.lap} · ${fmt(ride.s / 1000, 2)} / ${fmt(ROUTE_LEN / 1000, 2)} km` +

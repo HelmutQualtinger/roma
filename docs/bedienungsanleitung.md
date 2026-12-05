@@ -104,6 +104,7 @@ Oben rechts erscheinen diese Werte und ein Höhenprofil der Strecke:
 - **Höhe** in Metern über dem Meer
 - **Last Round:** Zeitabstand zum roten Geist, der ab der zweiten Runde die vorige Runde nachfährt
 - **Pacemaker:** Zeitabstand zum blauen Pacemaker, der mit der Leistung aus dem Feld **Pacemaker** fährt
+- **Reihenfolge:** Unter dem Minikärtchen steht, sobald das Rennen läuft, eine kleine Tabelle aller Fahrer (Du, Pacemaker, Last Round), nach zurückgelegter Strecke sortiert. Für jeden steht die Leistung in Watt und als Anteil der FTP (200 W) – bei dir der Wert der letzten rund 3 Sekunden, beim Pacemaker seine eingestellte Leistung, bei „Last Round“ der Mittelwert der vorigen Runde –, dazu Zeit- und Streckenabstand zu dir (+ = vor dir, − = hinter dir).
 
 Die Laufschrift unten zeigt Runde, Position in der Runde und die Zeit der letzten Runde.
 
