@@ -123,6 +123,9 @@ for e in els:
             lv = num(t.get('building:levels'))
             if hgt is None and lv is not None: hgt = lv * 3.6 + 1.5
             ruin = b in ('ruins', 'temple', 'triumphal_arch') or t.get('historic') in ('archaeological_site', 'ruins') or b == 'arch' and t.get('historic') or t.get('ruins') == 'yes'   # ruins=yes: the columns and piers of the fora, before 14-25 m windowed blocks
+            xs_, ys_ = o[0::2], o[1::2]
+            if hgt is None and not t.get('name') and not ruin and b not in ('roof', 'shed', 'kiosk', 'toilets', 'service', 'garage', 'hut', 'church', 'chapel') and max(xs_) - min(xs_) < 3.5 and max(ys_) - min(ys_) < 3.5:
+                ruin = True   # an unnamed outline under 3.5 m across is a pier or column base (the Forum), not a 14-25 m tower with windows
             if hgt is None:
                 if ruin: hgt = 5 + r * 8
                 elif b == 'church': hgt = 20 + r * 10
