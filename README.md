@@ -8,6 +8,8 @@ Ein Three.js-Modell der Innenstadt von Rom auf einer einzigen Seite: ein Ausschn
 
 ![Radfahrt mit Anzeige](docs/ride.png)
 
+[![Video: Nachtfahrt in 10-fachem Tempo (YouTube)](https://img.youtube.com/vi/14uotHtgsno/maxresdefault.jpg)](https://www.youtube.com/watch?v=14uotHtgsno)
+
 ## Inhalt
 
 **Prozedural modellierte Bauwerke** (alles andere sind OSM-Gebäude): Kolosseum, Vittoriano, Pantheon, Trevi-Brunnen, Forum Romanum (Triumphbögen des Septimius Severus und des Titus, Saturntempel, Phokassäule), Palazzo Venezia mit dem Balkon, Botteghe Oscure 4 mit wehender roter Fahne, Spanische Treppe mit Trinità dei Monti, Piazza del Popolo, Santa Maria Maggiore, Petersdom mit Kolonnaden und Engelsburg sowie die Città Universitaria (Propyläen, Rettorato, Minerva). Nachts werden sie angestrahlt.
@@ -116,6 +118,8 @@ A single-page Three.js model of central Rome: a 6.8 × 4 km area from St Peter's
 ![Overview of the model](docs/ge.png)
 
 ![Bike ride with display](docs/ride.png)
+
+[![Video: night ride at 10× speed (YouTube)](https://img.youtube.com/vi/14uotHtgsno/maxresdefault.jpg)](https://www.youtube.com/watch?v=14uotHtgsno)
 
 ## What is in it
 
