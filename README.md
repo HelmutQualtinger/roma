@@ -54,6 +54,32 @@ Zwei verschiebbare Fenster: Einstellungen (Schaltflächen) und Status (Werte der
 
 Ein URL-Hash öffnet eine Ansicht direkt, zum Beispiel `#ge`, `#close`, `#top`, `#venezia`, `#arco`, `#forum`, `#spagna`, `#popolo`, `#maggiore`, `#sapienza`, `#balkon`, `#botteghe`, `#laser`, `#fireworks`. Parameter: `?lang=de|en|it|fr`, `?night`, `?run`, `?drone`, `?live`, `?notraffic`, `?nofisheye`, `?t=<Sekunden>#ride` (Radfahrt vorspulen) und `?info` (Draw Calls und Ladezeiten in der Konsole).
 
+## Live-Ergometer verbinden
+
+Die Seite spricht nicht selbst mit dem Ergometer, sondern mit dem Ergometer-Server aus [github.com/HelmutQualtinger/Ergometer](https://github.com/HelmutQualtinger/Ergometer). Er verbindet sich per Bluetooth LE mit dem Christopeit AX 4000 und liefert Leistung, Trittfrequenz und Widerstand an die Seite.
+
+1. Server einmalig einrichten (braucht einen Mac mit Bluetooth und [uv](https://docs.astral.sh/uv/)):
+
+   ```
+   brew install uv
+   git clone https://github.com/HelmutQualtinger/Ergometer.git ~/Ergometer
+   cd ~/Ergometer && uv run ergometer.py --scan
+   ```
+
+   Vorher ein paar Umdrehungen treten, damit das Ergometer aufwacht. Beim ersten Mal erlaubt man dem Terminal die Bluetooth-Nutzung.
+
+2. Server mit der Seite zusammen starten (hier liegt das Projekt in `~/roma`):
+
+   ```
+   cd ~/Ergometer
+   uv run ergometer.py --panel --site ~/roma
+   ```
+
+3. Die Seite **über den Server** öffnen, nicht als Datei und nicht von GitHub Pages: `http://127.0.0.1:8050/site/roma3d.html` (mit `?live` startet der Modus sofort).
+4. **Live-Ergometer** anklicken und treten. Das Rennen beginnt mit dem ersten Pedaltritt. Die gemessene Leistung treibt den Radfahrer, die Pedale drehen mit der echten Trittfrequenz, und der Widerstand folgt der Steigung der Strecke (Stufen 7 bis 15). Das Gewicht (Fahrer und Rad) stellt man im Feld **Gewicht** ein. **Pause** und **Speichern ⤓** (Fahrt als CSV) stehen daneben.
+
+Ist der Server nicht erreichbar, erscheint ein rotes Banner, und der Modus läuft als Demo mit simuliertem Fahrer. Ab dem ersten Pedaltritt schaltet er auf Live um.
+
 ## Daten neu erzeugen
 
 Eingaben sind ein Overpass-Export (`data/osm.json`), die Tiber-Linien (`data/water.json`) und Terrarium-Höhenkacheln (`data/tiles/`). Die Schritte müssen in dieser Reihenfolge laufen, weil jeder `data/scene.json` und `scene.js` neu schreibt:
@@ -136,6 +162,32 @@ Two floating windows: settings (buttons) and status (ride values). Both can be d
 | 🇩🇪 🇬🇧 🇮🇹 🇫🇷 | Interface language |
 
 A URL hash opens a view directly, for example `#ge`, `#close`, `#top`, `#venezia`, `#arco`, `#forum`, `#spagna`, `#popolo`, `#maggiore`, `#sapienza`, `#balkon`, `#botteghe`, `#laser`, `#fireworks`. Parameters: `?lang=de|en|it|fr`, `?night`, `?run`, `?drone`, `?live`, `?notraffic`, `?nofisheye`, `?t=<seconds>#ride` (fast-forward the ride) and `?info` (draw calls and load times in the console).
+
+## Connecting the live ergometer
+
+The page does not talk to the ergometer itself, but to the ergometer server from [github.com/HelmutQualtinger/Ergometer](https://github.com/HelmutQualtinger/Ergometer). It connects to the Christopeit AX 4000 over Bluetooth LE and passes power, cadence and resistance to the page.
+
+1. Set the server up once (needs a Mac with Bluetooth and [uv](https://docs.astral.sh/uv/)):
+
+   ```
+   brew install uv
+   git clone https://github.com/HelmutQualtinger/Ergometer.git ~/Ergometer
+   cd ~/Ergometer && uv run ergometer.py --scan
+   ```
+
+   Pedal a few turns first so that the ergometer wakes up. The first time, allow the terminal to use Bluetooth.
+
+2. Start the server together with the page (here the project is in `~/roma`):
+
+   ```
+   cd ~/Ergometer
+   uv run ergometer.py --panel --site ~/roma
+   ```
+
+3. Open the page **through the server**, not as a file and not from GitHub Pages: `http://127.0.0.1:8050/site/roma3d.html` (with `?live` the mode starts at once).
+4. Click **Live ergometer** and pedal. The race starts with the first pedal stroke. The measured power drives the rider, the pedals turn with the real cadence, and the resistance follows the gradient of the route (levels 7 to 15). Set the weight (rider and bike) in the **Weight** field. **Pause** and **Save ⤓** (the ride as CSV) are next to it.
+
+If the server cannot be reached, a red banner appears and the mode runs as a demo with a simulated rider. It switches to live at the first pedal stroke.
 
 ## Regenerating the data
 
