@@ -6829,8 +6829,8 @@ TUNE.scenes = [
   { inView: balconyInView, linger: 100, rewind: true, volume: 0.5, tracks: ['data/erpiu.mp3'] },
   { inView: fireworksInView, night: true, rewind: false, volume: 0.8, tracks: ['data/fireworks.mp3'], fallbackVolume: 0.6, fallback: [['b/ba', 'I._Overture'], ['b/be', 'II._Bourr%C3%A9e'], ['3/37', 'III._La_Paix'], ['6/61', 'IV._La_R%C3%A9jouissance'], ['4/49', 'V._Menuet']]
     .map(([dir, n]) => commons(dir, `Paul_Ayres_-_Handel%27s_Music_for_the_Royal_Fireworks%2C_HWV_351_-_${n}.ogg`)) },
-  { inView: laserInView, night: true, rewind: false, volume: 0.7, el: SPACE_MUSIC },
   { inView: flagInView, rewind: true, volume: 0.6, tracks: ['data/Himno%20Union%20Sovietica.mp3'], fallbackVolume: 0.6, fallback: [commons('d/d1', 'Internationale_orchestral_arrangement.ogg')] },   // the user's own recording of the Soviet anthem; where the file is missing (GitHub Pages): The Internationale (De Geyter 1888), orchestral arrangement, public domain, from Wikimedia Commons
+  { inView: laserInView, night: true, rewind: false, volume: 0.7, el: SPACE_MUSIC },
   { inView: vittorianoInView, rewind: true, volume: 0.5, tracks: [commons('c/c0', 'National_anthem_of_Italy_-_U.S._Navy_Band_%28long_version%29.ogg')] },
 ].map(sc => Object.assign(sc, { el: sc.el ?? new Audio(), i: 0, seen: -Infinity }));
 for (const sc of TUNE.scenes) {
