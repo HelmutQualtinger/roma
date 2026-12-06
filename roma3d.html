@@ -18,8 +18,19 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #dfe7ee; font-family: -apple-system, system-ui, sans-serif; }
   canvas { display: block; }
-  #ui { position: fixed; left: 12px; top: 12px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 300px); }
-  #stats { position: fixed; right: 12px; top: 12px; width: 236px; padding: 10px 12px 8px; border-radius: 8px; background: rgba(20,28,36,.78); color: #fff; font-size: 13px; }
+  /* the settings and the status panel: floating, dragged by the header, minimised to the header (position and state saved as roma.panel.<id>) */
+  .pnl { position: fixed; z-index: 12; border-radius: 10px; background: rgba(20,28,36,.78); color: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.25); backdrop-filter: blur(4px); }
+  .pnl .ph { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 6px 5px 12px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: rgba(255,255,255,.85); cursor: grab; user-select: none; touch-action: none; border-radius: 10px 10px 0 0; }
+  .pnl.drag .ph { cursor: grabbing; }
+  .pnl .pmin { width: 24px; height: 22px; padding: 0 !important; border: 0 !important; border-radius: 5px !important; background: rgba(255,255,255,.16) !important; color: #fff !important; font: 700 15px/1 -apple-system, system-ui, sans-serif !important; cursor: pointer; }
+  .pnl .pmin:hover { background: rgba(255,255,255,.3) !important; }
+  .pnl.min .pb { display: none !important; }
+  .pnl.min .ph { border-radius: 10px; }
+  #ui { left: 12px; top: 12px; width: 440px; max-width: calc(100% - 24px); }
+  #ui .pb { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 10px 10px; }
+  #ui label { color: #222; }
+  #stats { right: 12px; top: 12px; width: 260px; font-size: 13px; }
+  #stats .pb { padding: 2px 12px 8px; }
   #stats .st { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 0; }
   #stats .st span { color: rgba(255,255,255,.7); }
   #stats .st b { font-size: 19px; font-variant-numeric: tabular-nums; }
@@ -32,7 +43,8 @@
   #order i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
   #stats #mini { display: block; width: 100%; height: auto; margin-top: 8px; border-radius: 6px; background: rgba(255,255,255,.04); }
   #prof { display: block; margin-top: 6px; width: 236px; height: 64px; }
-  @media (max-width: 640px) { #ui { max-width: calc(100% - 24px); } #stats { top: auto; bottom: 84px; } }
+  #stats.min { width: 150px; }
+  @media (max-width: 640px) { #stats { top: auto; bottom: 84px; } }
   /* mobile: round toggles bottom left collapse the toolbar, the metrics and the overview map (body classes, saved as roma.mob) */
   #mob { position: fixed; left: 12px; bottom: 96px; z-index: 11; display: none; flex-direction: column; gap: 8px; }
   #mob button { width: 42px; height: 42px; border-radius: 21px; border: 1px solid rgba(0,0,0,.15); background: rgba(255,255,255,.92); font-size: 19px; line-height: 1; padding: 0; cursor: pointer; }
@@ -46,7 +58,7 @@
   #ui select { height: 31px; font: 13px/1 -apple-system, system-ui, sans-serif; padding: 0 6px; border: 1px solid rgba(0,0,0,.15); border-radius: 6px; background: rgba(255,255,255,.88); color: #222; cursor: pointer; }
   #lang { font-size: 18px !important; }
   #ui button:hover { background: #fff; }
-  #ui button.on { background: #2f3b48; color: #fff; }
+  #ui button.on { background: #2f3b48; color: #fff; box-shadow: inset 0 0 0 2px #7cc4ff; }
   #info { position: fixed; left: 12px; bottom: 10px; font-size: 12px; color: #333; background: rgba(255,255,255,.75); padding: 5px 9px; border-radius: 5px; }
   #labels div { position: fixed; left: 0; top: 0; transform: translate(-50%, -100%); font-size: 12px; font-weight: 600; color: #1d232a; background: rgba(255,255,255,.82); padding: 3px 7px; border-radius: 4px; white-space: nowrap; pointer-events: none; }
   #spd { font-size: 13px; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 6px; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.15); }
@@ -76,7 +88,9 @@
 </head>
 <body>
 <div id="load" data-i18n="load">Szene wird aufgebaut …</div>
-<div id="ui">
+<div id="ui" class="pnl">
+<div class="ph"><span data-i18n="p.settings">Einstellungen</span><button class="pmin" aria-label="Minimise">–</button></div>
+<div class="pb">
   <select id="place" aria-label="Orte">
     <option value="" data-i18n="place" selected disabled hidden>Orte …</option>
     <option value="ge" data-i18n="v.ge">Google-Earth-Ansicht</option>
@@ -105,13 +119,16 @@
   <button id="shot8">Screenshot 8K</button>
   <select id="lang" aria-label="Sprache / Language"><option value="de" title="Deutsch">🇩🇪</option><option value="en" title="English">🇬🇧</option><option value="it" title="Italiano">🇮🇹</option><option value="fr" title="Français">🇫🇷</option></select>
 </div>
+</div>
 <div id="labels"></div>
 <div id="gepop" hidden><a id="gelink" target="_blank" rel="noopener" data-i18n="ge.link">In Google Earth öffnen ↗</a><span id="gepos"></span></div>
 <div id="hud" style="display:none"></div>
 <div id="conn" style="display:none"></div>
 <div id="fps">– fps</div>
 <div id="mob"><button id="mobUi">☰</button><button id="mobStats">📊</button><button id="mobMap">🗺</button></div>
-<div id="stats" style="display:none">
+<div id="stats" class="pnl" style="display:none">
+<div class="ph"><span data-i18n="p.status">Status</span><button class="pmin" aria-label="Minimise">–</button></div>
+<div class="pb">
   <div class="st"><span data-i18n="s.grade">Steigung</span><b id="sGrade">0,0 %</b></div>
   <div class="st"><span data-i18n="s.speed">Geschwindigkeit</span><b id="sSpeed">0,0 km/h</b></div>
   <div class="st"><span data-i18n="s.power">Leistung</span><b id="sPower">0 W</b></div>
@@ -127,14 +144,48 @@
   <canvas id="mini" width="236" height="120"></canvas>
   <table id="order" hidden><caption data-i18n="o.title">Reihenfolge</caption><thead><tr><th></th><th data-i18n="s.power">Leistung</th><th data-i18n="o.time">Zeit</th><th data-i18n="o.dist">Distanz</th></tr></thead><tbody></tbody></table>
 </div>
+</div>
 <div id="info" data-i18n="info">Kolosseum, Rom · Ausschnitt 6,8 × 4 km · Gebäude, Straßen, Grünflächen © OpenStreetMap-Mitwirkende (ODbL)</div>
 
+<script>
+// ---------- floating panels: the settings panel (#ui) and the status panel (#stats) ----------
+// Dragged by the header, minimised to the header with the button; position and state are kept in localStorage (roma.panel.<id>).
+// A panel that was never moved stays where the stylesheet puts it; once moved it is placed by left/top and kept inside the window.
+(() => {
+  for (const el of [document.getElementById('ui'), document.getElementById('stats')]) {
+    const key = 'roma.panel.' + el.id, hdr = el.querySelector('.ph'), btn = el.querySelector('.pmin');
+    let st = {}; try { st = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { }
+    const save = () => { try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) { } };
+    const place = (x, y) => {                                      // keeps at least the header's left 60 px and the whole header height on screen
+      const w = el.offsetWidth, hh = hdr.offsetHeight;
+      x = Math.max(60 - w, Math.min(innerWidth - 60, x)); y = Math.max(0, Math.min(innerHeight - hh, y));
+      el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; return [x, y];
+    };
+    const label = () => { const t = typeof tr === 'function' ? tr(el.classList.contains('min') ? 'p.max' : 'p.min') : ''; btn.title = t; btn.setAttribute('aria-label', t); btn.textContent = el.classList.contains('min') ? '+' : '–'; };
+    if (st.min) el.classList.add('min');
+    if (st.x != null) place(st.x, st.y);
+    addEventListener('load', label); label();
+    btn.addEventListener('click', () => { el.classList.toggle('min'); st.min = el.classList.contains('min'); save(); label(); if (st.x != null) place(st.x, st.y); });
+    btn.addEventListener('pointerdown', e => e.stopPropagation());
+    hdr.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      const r = el.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; let moved = false;
+      hdr.setPointerCapture(e.pointerId);
+      const mv = ev => { moved = true; el.classList.add('drag'); [st.x, st.y] = place(ev.clientX - dx, ev.clientY - dy); };
+      const up = () => { hdr.removeEventListener('pointermove', mv); hdr.removeEventListener('pointerup', up); hdr.removeEventListener('pointercancel', up); el.classList.remove('drag'); if (moved) save(); };
+      hdr.addEventListener('pointermove', mv); hdr.addEventListener('pointerup', up); hdr.addEventListener('pointercancel', up);
+    });
+    hdr.addEventListener('dblclick', () => btn.click());
+    addEventListener('resize', () => { if (st.x != null) [st.x, st.y] = place(st.x, st.y); });
+  }
+})();
+</script>
 <script>
 // ---------- UI languages ----------
 // Static text carries data-i18n keys; dynamic text uses tr()/setT(). Choice: ?lang=xx, then the saved choice, then the browser language, else German.
 const I18N = {
   de: {
-    title: 'Kolosseum 3D', place: 'Orte …', load: 'Szene wird aufgebaut …',
+    title: 'Kolosseum 3D', place: 'Orte …', load: 'Szene wird aufgebaut …', 'p.settings': 'Einstellungen', 'p.status': 'Status', 'p.min': 'Einklappen', 'p.max': 'Ausklappen',
     'ge.link': 'In Google Earth öffnen ↗',
     'v.ge': 'Google-Earth-Ansicht', 'v.close': 'Kolosseum nah', 'v.arco': 'Konstantinsbogen', 'v.top': 'Draufsicht',
     rot: 'Rundflug', lab: 'Beschriftung', 'ride.play': 'Radfahrt ▶', 'ride.pause': 'Radfahrt ❚❚', 'ride.again': 'Radfahrt ↻',
@@ -152,7 +203,7 @@ const I18N = {
     'ride.play.run': 'Lauf ▶', 'ride.pause.run': 'Lauf ❚❚', 'ride.again.run': 'Lauf ↻', 'cam.chase.run': 'Kamera: hinter Läufer', 'weight.run': 'Gewicht (Läufer)', 's.cad.run': 'Schrittfrequenz', 'rpm.run': 'Schritte/min', 'live.ready.run': 'Bereit – das Rennen startet mit dem ersten Schritt', 'live.nothing.run': 'Noch nichts aufgezeichnet – das Rennen startet mit dem ersten Schritt.', 'mode.tip.run': 'Läufer (Geist und Pacemaker laufen mit); Klick wechselt den Modus',
   },
   en: {
-    title: 'Colosseum 3D', place: 'Places …', load: 'Building scene …',
+    title: 'Colosseum 3D', place: 'Places …', load: 'Building scene …', 'p.settings': 'Settings', 'p.status': 'Status', 'p.min': 'Minimise', 'p.max': 'Expand',
     'ge.link': 'Open in Google Earth ↗',
     'v.ge': 'Google Earth view', 'v.close': 'Colosseum close-up', 'v.arco': 'Arch of Constantine', 'v.top': 'Top view',
     rot: 'Orbit', lab: 'Labels', 'ride.play': 'Bike ride ▶', 'ride.pause': 'Bike ride ❚❚', 'ride.again': 'Bike ride ↻',
@@ -170,7 +221,7 @@ const I18N = {
     'ride.play.run': 'Run ▶', 'ride.pause.run': 'Run ❚❚', 'ride.again.run': 'Run ↻', 'cam.chase.run': 'Camera: behind runner', 'weight.run': 'Weight (runner)', 's.cad.run': 'Step rate', 'rpm.run': 'steps/min', 'live.ready.run': 'Ready – the race starts with your first step', 'live.nothing.run': 'Nothing recorded yet – the race starts with your first step.', 'mode.tip.run': 'Runner (ghost and pacemaker run too); click to switch mode',
   },
   it: {
-    title: 'Colosseo 3D', place: 'Luoghi …', load: 'Costruzione della scena …',
+    title: 'Colosseo 3D', place: 'Luoghi …', load: 'Costruzione della scena …', 'p.settings': 'Impostazioni', 'p.status': 'Stato', 'p.min': 'Riduci', 'p.max': 'Espandi',
     'ge.link': 'Apri in Google Earth ↗',
     'v.ge': 'Vista Google Earth', 'v.close': 'Colosseo da vicino', 'v.arco': 'Arco di Costantino', 'v.top': 'Vista dall’alto',
     rot: 'Volo circolare', lab: 'Etichette', 'ride.play': 'Giro in bici ▶', 'ride.pause': 'Giro in bici ❚❚', 'ride.again': 'Giro in bici ↻',
@@ -188,7 +239,7 @@ const I18N = {
     'ride.play.run': 'Corsa ▶', 'ride.pause.run': 'Corsa ❚❚', 'ride.again.run': 'Corsa ↻', 'cam.chase.run': 'Camera: dietro il corridore', 'weight.run': 'Peso (corridore)', 's.cad.run': 'Frequenza dei passi', 'rpm.run': 'passi/min', 'live.ready.run': 'Pronti – la gara parte con il primo passo', 'live.nothing.run': 'Ancora nessuna corsa registrata – la gara parte con il primo passo.', 'mode.tip.run': 'Corridore (fantasma e pacemaker corrono anche loro); clic per cambiare modalità',
   },
   fr: {
-    title: 'Colisée 3D', place: 'Lieux …', load: 'Construction de la scène …',
+    title: 'Colisée 3D', place: 'Lieux …', load: 'Construction de la scène …', 'p.settings': 'Réglages', 'p.status': 'État', 'p.min': 'Réduire', 'p.max': 'Agrandir',
     'ge.link': 'Ouvrir dans Google Earth ↗',
     'v.ge': 'Vue Google Earth', 'v.close': 'Colisée de près', 'v.arco': 'Arc de Constantin', 'v.top': 'Vue de dessus',
     rot: 'Survol', lab: 'Étiquettes', 'ride.play': 'Balade à vélo ▶', 'ride.pause': 'Balade à vélo ❚❚', 'ride.again': 'Balade à vélo ↻',
