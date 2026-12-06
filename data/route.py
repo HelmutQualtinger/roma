@@ -69,13 +69,30 @@ def path(a, b, g):
 # Pantheon: from the north down Via della Maddalena and Via del Pantheon straight at the portico, across Piazza della
 # Rotonda east of the fountain, then west in front of the portico to Salita de' Crescenzi. Trevi: from Via delle Muratte across
 # Piazza di Trevi in front of the basin to Via del Lavatore (pedestrian streets, so these waypoints may snap to footways)
-WP = [(-834, 575), (-1147, 1084, 'Via in Aquiro'), (-1310, 1150, 'Via della Maddalena', False), (-1293, 1050, 'Via del Pantheon', False), (-1284, 990, 'Piazza della Rotonda', False),
-      (-1300, 973, 'Piazza della Rotonda', False), (-1345, 959, "Salita de' Crescenzi"),
-      (-2120, 1340), (-2071, 1358, None, False), (-2103, 1350, None, False), (-2153, 1346.7, None, False), (-2234.6, 1337.7, None, False),
+WP_A = [(-834, 575), (-1147, 1084, 'Via in Aquiro'), (-1310, 1150, 'Via della Maddalena', False), (-1293, 1050, 'Via del Pantheon', False), (-1284, 990, 'Piazza della Rotonda', False),
+      (-1300, 973, 'Piazza della Rotonda', False), (-1345, 959, "Salita de' Crescenzi")]
+# from Piazza di Trevi to the Spanish Steps: ~1 km (Via del Tritone, Via del Corso, Via dei Condotti, straight at the foot of the steps),
+# on to Piazza del Popolo (Via del Babuino, once round the one-way ring, counterclockwise) and down Via di Ripetta to the Tiber
+WP_STEPS = [(-908, 1269, 'Via del Tritone'), (-1022, 1274, 'Via del Corso'), (-1045, 1343, 'Via del Corso', False), (-1087, 1481, 'Via del Corso', False),
+      (-1116, 1573, 'Via dei Condotti', False), (-1052, 1604, 'Via dei Condotti', False), (-920, 1670, 'Via dei Condotti', False), (-854, 1702, 'Via dei Condotti', False),
+      (-924, 1789, 'Piazza di Spagna', False), (-930, 1796, 'Via del Babuino'), (-1132, 2026, 'Via del Babuino'), (-1274, 2188, 'Via del Babuino')]
+# Piazza del Popolo: INSIDE the oval's wall, counterclockwise: in from Via del Babuino (south), along the south-east hemicycle past the
+# fountain of Roma, across the open north side towards the gate, along the north-west hemicycle past Neptune and out to Via di Ripetta.
+# The line is given in the piazza's frame as in roma3d.html (a towards the Pincio, b towards the gate; origin at the obelisk) and runs
+# ~7 m inside the quarter of the oval wall taken from OSM
+POP_O, POP_R = (-1329.9, 2252.9), math.atan2(0.312, 0.95)
+WQ = [(75.1, 8.5), (74.4, 12.0), (73.4, 16.0), (71.7, 19.6), (69.8, 23.3), (67.7, 26.2), (64.5, 29.4), (60.3, 33.1), (57.3, 35.2), (55.6, 36.3), (52.0, 38.3), (48.5, 39.7), (43.9, 41.1), (39.6, 41.8)]
+def popolo(a, b): return (POP_O[0] + a * math.cos(POP_R) - b * math.sin(POP_R), POP_O[1] + a * math.sin(POP_R) + b * math.cos(POP_R))
+def inset(q, sa, sb): return (sa * q[0] * 0.91, sb * q[1] * 0.83)
+_q = lambda sa, sb: [inset(q, sa, sb) for q in WQ]
+POPOLO_LINE = [popolo(*p) for p in [(33, -79), (31, -62), (33, -46)] + _q(1, -1)[::-1] + [(68.5, -4), (68.5, 4)] + _q(1, 1)
+               + [(24, 36), (0, 38), (-24, 36)] + _q(-1, 1)[::-1] + [(-68.5, 4), (-68.5, -4)] + _q(-1, -1) + [(-33, -46), (-33, -62)]]
+WP_RIPETTA = [(-1338, 2171, 'Via di Ripetta'), (-1380, 1802, 'Via di Ripetta'), (-1410, 1561, 'Piazza del Porto di Ripetta')]
+WP_B = [(-2120, 1340), (-2071, 1358, None, False), (-2103, 1350, None, False), (-2153, 1346.7, None, False), (-2234.6, 1337.7, None, False),
       (-2297.9, 1334.4, None, False), (-2383.4, 1345.5, None, False), (-2517.5, 1344.3, None, False), (-2600, 1342, 'Via della Conciliazione'), (-2877, 1332, None, False),
       (-2943, 1228, None, False), (-1100, 40), (-174, -211, 'Via di San Gregorio')]
-WP_TREVI = [(-800, 1133, 'Via delle Muratte', False), (-770, 1153, 'Piazza di Trevi', False), (-760, 1158, 'Piazza di Trevi', False), (-748, 1162, 'Piazza di Trevi', False), (-737, 1165, 'Piazza di Trevi', False), (-735, 1167, 'Piazza di Trevi', False), (-705, 1170, 'Via del Lavatore', False),
-      (-150, 920, 'Via Nazionale'), (150, 1200, 'Via Nazionale'),
+WP_TREVI = [(-800, 1133, 'Via delle Muratte', False), (-770, 1153, 'Piazza di Trevi', False), (-760, 1158, 'Piazza di Trevi', False), (-748, 1162, 'Piazza di Trevi', False), (-737, 1165, 'Piazza di Trevi', False), (-735, 1167, 'Piazza di Trevi', False), (-705, 1170, 'Via del Lavatore', False)]
+WP_NAZ = [(-150, 920, 'Via Nazionale'), (150, 1200, 'Via Nazionale'),
       (322, 1341, 'Piazza della Repubblica'), (347, 1369, 'Piazza della Repubblica'), (319, 1395, 'Piazza della Repubblica'), (293, 1371, 'Piazza della Repubblica'),
       (312, 1342, 'Piazza della Repubblica')]
 # the detour to La Sapienza, between Piazza della Repubblica and Termini; up to Via Solferino it keeps to the one-way
@@ -132,13 +149,19 @@ def line(xy):                       # append a given polyline (on asphalt); its 
         key = ('line', len(pos)); pos[key] = p
         if i: asph[(full[-1], key)] = True
         full.append(key)
-road(WP, adj)
+road(WP_A, adj)
+road(WP_TREVI, adj)
+road(WP_STEPS, adj)
+line(POPOLO_LINE)
+first = near(WP_RIPETTA[0]); full.append(first); nodes.append(first)   # straight from the line onto the street
+road(WP_RIPETTA[1:], adj)
+road(WP_B, adj)
 gate = near((-43, 175), car=False)                            # where the line round the Colosseum meets the street again
 col = col_line(pos[full[-1]], unit(pos[full[-1]][0] - pos[full[-2]][0], pos[full[-1]][1] - pos[full[-2]][1]),
                pos[gate], unit(-11.7, 38.6))
 line(col)
 full.append(gate); nodes.append(gate)
-road(WP_TREVI, adj)
+road(WP_NAZ, adj)
 road(UNI_OUT, oneway)
 line(UNI_LINE)
 first = near(UNI_BACK[0]); full.append(first); nodes.append(first)   # straight from the gate onto the street
