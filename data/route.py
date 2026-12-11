@@ -85,7 +85,9 @@ WQ = [(75.1, 8.5), (74.4, 12.0), (73.4, 16.0), (71.7, 19.6), (69.8, 23.3), (67.7
 def popolo(a, b): return (POP_O[0] + a * math.cos(POP_R) - b * math.sin(POP_R), POP_O[1] + a * math.sin(POP_R) + b * math.cos(POP_R))
 def inset(q, sa, sb): return (sa * q[0] * 0.91, sb * q[1] * 0.83)
 _q = lambda sa, sb: [inset(q, sa, sb) for q in WQ]
-POPOLO_LINE = [popolo(*p) for p in [(33, -79), (31, -62), (33, -46)] + _q(1, -1)[::-1] + [(68.5, -4), (68.5, 4)] + _q(1, 1)
+# keep clear of the basins of Neptune and Roma in the middle of the hemicycles, which reach in to |a| = 67.2
+def clear(p): a, b = p; return (math.copysign(min(abs(a), 63.5 + 0.045 * b * b), a), b) if abs(b) < 12 else p
+POPOLO_LINE = [popolo(*clear(p)) for p in [(33, -79), (31, -62), (33, -46)] + _q(1, -1)[::-1] + [(68.5, -4), (68.5, 4)] + _q(1, 1)
                + [(24, 36), (0, 38), (-24, 36)] + _q(-1, 1)[::-1] + [(-68.5, 4), (-68.5, -4)] + _q(-1, -1) + [(-33, -46), (-33, -62)]]
 WP_RIPETTA = [(-1338, 2171, 'Via di Ripetta'), (-1380, 1802, 'Via di Ripetta'), (-1410, 1561, 'Piazza del Porto di Ripetta')]
 WP_B = [(-2120, 1340), (-2071, 1358, None, False), (-2103, 1350, None, False), (-2153, 1346.7, None, False), (-2234.6, 1337.7, None, False),

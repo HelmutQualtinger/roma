@@ -4380,7 +4380,7 @@ route.arcLengthDivisions = route.points.length * 20; route.updateArcLengths();
 const ROUTE_LEN = route.getLength();
 
 // route drawn on the ground in neon yellow: a crisp core line plus a soft, wider glow
-const RIDE_Y = 0.65;   // tyres sit on the neon route ribbon (0.42 above the terrain, drawn with polygonOffset), not in it
+const RIDE_Y = 0.665;  // tyres sit on the neon route ribbon (0.62 above the surface, drawn with polygonOffset), not in it
 const routeLine = new THREE.Group();
 // The road ribbons take their height at their left and right edges, so across a hollow (or a cross slope on the 8 m terrain grid)
 // the asphalt at the centre lies above gh(centre) and swallowed the line. ROUTE_EX lifts the line (and the riders on it)
@@ -4397,6 +4397,13 @@ const ROUTE_EX = ROUTE_PTS.map((p, i) => {
   }
   return ex > 0 ? ex + 0.05 : 0;
 });
+// height of the drawn line at route distance s: straight between its 2 m points, like the ribbon itself, so tyres and feet
+// don't dip into it between two points
+const LINE_Y = ROUTE_PTS.map((p, i) => deckAt(p.x, -p.z) + ROUTE_EX[i]);
+const lineY = s => {
+  const n = ROUTE_PTS.length - 1, f = (((s / ROUTE_LEN) % 1 + 1) % 1) * n, i = Math.min(n - 1, Math.floor(f));
+  return LINE_Y[i] + (LINE_Y[i + 1] - LINE_Y[i]) * (f - i);
+};
 const routeEx = s => {                                           // lift of the line at route distance s (wraps with the laps)
   const n = ROUTE_PTS.length - 1, f = (((s / ROUTE_LEN) % 1 + 1) % 1) * n, i = Math.min(n - 1, Math.floor(f));
   return ROUTE_EX[i] + (ROUTE_EX[i + 1] - ROUTE_EX[i]) * (f - i);
@@ -4992,6 +4999,14 @@ function lionIK(a, t, l1, l2, bend) {                            // two-bone IK:
   const b = bend.clone().addScaledVector(dir, -bend.dot(dir)).normalize();
   return a.clone().addScaledVector(dir, x).addScaledVector(b, h);
 }
+// where walls stand close to the course the lion draws in behind the rider: [east, north, largest side offset in m], measured
+// by raycasting beside the line (negative: it has to keep to the other side). LION_SIDE spreads them along the route
+const LION_NARROW = [[-1246,1120,0.6],[-1268,1120,0.6],[-1272,1120,0.4],[-1276,1120,0.4],[-1280,1121,0.5],[-1284,1121,0.8],[-1310,1122,0.3],[-1254,961,-0.1],[-1250,961,0.1],[-1246,960,0.3],[-1242,960,0.4],[-1238,960,0.7],[-1228,960,0.8],[-1224,960,0.8],[-1220,960,0.8],[-1216,960,0.8],[-1212,960,0.9],[-1015,987,0],[-990,1021,0.7],[-987,1024,0.6],[-985,1027,0.7],[-780,1175,0.6],[-860,1260,0.8],[-1808,1622,0.5],[-1811,1620,0.4],[-1814,1619,0.2],[-1817,1617,0.1],[-1820,1616,0],[-1823,1614,0],[-1837,1608,-0.3],[-1840,1607,-0.3],[-1843,1605,-0.3],[-1847,1604,-0.3],[-1850,1602,-0.3],[-1853,1601,-0.2],[-1856,1600,-0.2],[-1859,1598,-0.2],[-1862,1597,-0.1],[-1865,1596,-0.1],[-1881,1590,0.4],[-1884,1588,0.5],[-1887,1587,0.7],[-1890,1586,0.8]];
+const LION_SIDE = (() => {
+  const own = ROUTE_PTS.map(p => LION_NARROW.reduce((m, [x, y, side]) => (Math.hypot(p.x - x, -p.z - y) < 3 ? Math.min(m, side) : m), 1));
+  // held over the lion's length (±4 m), then easing out by 0.15 m per 2 m
+  return own.map((_, i) => { let m = 1; for (let k = -8; k <= 8; k++) m = Math.min(m, (own[i + k] ?? 1) + Math.max(0, Math.abs(k) - 2) * 0.15); return m; });
+})();
 function lionStep(sim) {
   // follow the rider at a gap that slowly breathes between 3.4 and 4.6 m, offset ~0.75 m to the side so the rider stays in view
   LION.t += sim;
@@ -5003,7 +5018,8 @@ function lionStep(sim) {
   LION.heading = h0 + wrapA(target - h0) * (LION.heading === null ? 1 : Math.min(1, sim * 6));
   const turn = sim > 0 ? wrapA(LION.heading - h0) / sim : 0;
   LION.roll += (THREE.MathUtils.clamp(-v * turn / 9.81 * 0.6, -0.25, 0.25) - LION.roll) * Math.min(1, sim * 4);
-  const side = 0.75 + 0.2 * Math.sin(LION.t * 0.21), ch = Math.cos(LION.heading), sh = Math.sin(LION.heading);
+  const narrow = LION_SIDE[Math.round((((d / ROUTE_LEN) % 1 + 1) % 1) * (LION_SIDE.length - 1))];
+  const side = Math.min(0.75 + 0.2 * Math.sin(LION.t * 0.21), narrow), ch = Math.cos(LION.heading), sh = Math.sin(LION.heading);
   p.x += ch * side; p.z -= sh * side; p.y = deckAt(p.x, -p.z) + RIDE_Y - 0.02 + routeEx(d);
   LION.pitch = -Math.atan((gh(b.x, -b.z) - gh(a.x, -a.z)) / 3);
   lion.position.copy(p); lion.rotation.set(LION.pitch, LION.heading, LION.roll, 'YXZ');
@@ -5090,8 +5106,9 @@ function placeBike(dt) {
   const qa = route.getPointAt(Math.max(0, u - 6 / L)), qb = route.getPointAt(Math.min(1, u + 6 / L));
   const turn = Math.atan2(Math.sin(Math.atan2(qb.x - p.x, qb.z - p.z) - Math.atan2(p.x - qa.x, p.z - qa.z)), Math.cos(Math.atan2(qb.x - p.x, qb.z - p.z) - Math.atan2(p.x - qa.x, p.z - qa.z)));
   ride.lean += (THREE.MathUtils.clamp(-Math.atan(ride.v ** 2 * (turn / 6) / 9.81), -0.3, 0.3) - ride.lean) * Math.min(1, dt * 3);   // tan(lean) = v² κ / g
-  p.y = deckAt(p.x, -p.z) + RIDE_Y + routeEx(ride.s);
-  ride.pitch += (-Math.atan(profAt(GRADE, ride.s)) - ride.pitch) * Math.min(1, dt * 4);
+  const yr = lineY(ride.s - 0.52), yf = lineY(ride.s + 0.52);   // the two tyres' contact points on the line
+  p.y = (yr + yf) / 2 + RIDE_Y;
+  ride.pitch += (-Math.atan((yf - yr) / 1.04) - ride.pitch) * Math.min(1, dt * 15);
   bike.position.copy(p);
   bike.rotation.set(ride.pitch, ride.heading, 0, 'YXZ'); lean.rotation.z = ride.lean;
   runner.position.copy(p); runner.rotation.set(0, ride.heading, 0); runLean.rotation.z = ride.lean * 0.4;
@@ -5496,9 +5513,10 @@ function placeGhost(g, s, phi, side) {                            // 'side' metr
   const L = ROUTE_LEN, u = THREE.MathUtils.clamp(s / L, 0, 1) || 0, p = route.getPointAt(u);
   const pa = route.getPointAt(Math.max(0, u - 2 / L)), pb = route.getPointAt(Math.min(1, u + 2 / L)), h = Math.atan2(pb.x - pa.x, pb.z - pa.z);
   p.x -= Math.cos(h) * side; p.z += Math.sin(h) * side;
-  p.y = deckAt(p.x, -p.z) + RIDE_Y + routeEx(s);
+  const yr = lineY(s - 0.52), yf = lineY(s + 0.52);             // same height and slope as the rider beside it
+  p.y = (yr + yf) / 2 + RIDE_Y;
   const U = g.userData, run = MODE === 'run'; U.bike.visible = !run; U.run.visible = run;
-  g.position.copy(p); g.rotation.set(run ? 0 : -Math.atan(profAt(GRADE, s)), h, 0, 'YXZ');
+  g.position.copy(p); g.rotation.set(run ? 0 : -Math.atan((yf - yr) / 1.04), h, 0, 'YXZ');
   if (run) { runPose(phi, 1, U.runParts); return; }
   pedal(phi, U.legs);
   for (const w of U.wheels) w.rotation.x = s / 0.34;
@@ -6705,9 +6723,19 @@ function wayPoint(c, s) {                                          // [east, nor
 }
 function poseOf(c, sf, sb, z) {                                   // a rigid piece between the way distances sf and sb; the
   const f = wayPoint(c, sf), b = wayPoint(c, sb), dx = f[0] - b[0], dy = f[1] - b[1], d = Math.hypot(dx, dy);   // point at sb is model z
-  const hx = d > 0.05 ? dx / d : c.hx, hy = d > 0.05 ? dy / d : c.hy, hf = deckAt(f[0], f[1]), hb = deckAt(b[0], b[1]);
+  const hx = d > 0.05 ? dx / d : c.hx, hy = d > 0.05 ? dy / d : c.hy, hf = roadY(f[0], f[1], hx, hy), hb = roadY(b[0], b[1], hx, hy);
   const pitch = d > 0.05 ? Math.atan2(hf - hb, d) : 0;
-  return { x: b[0] - hx * z, y: b[1] - hy * z, h: hb - Math.tan(pitch) * z + 0.58, hx, hy, pitch };
+  return { x: b[0] - hx * z, y: b[1] - hy * z, h: hb - Math.tan(pitch) * z, hx, hy, pitch };
+}
+// height of the asphalt under a vehicle: the road ribbons are flat between corners up to 3 m along and half a street across,
+// so in a hollow or on a cross slope they lie above deckAt() and the wheels sank into them
+function roadY(x, y, hx, hy) {
+  let h = deckAt(x, y);
+  for (const [al, ac] of [[1.5, 0], [0, 2], [1.5, 2], [0, 3.5]]) {
+    const at = (u, w) => deckAt(x + hx * u - hy * w, y + hy * u + hx * w);
+    h = Math.max(h, (at(al, ac) + at(al, -ac) + at(-al, ac) + at(-al, -ac)) / 4);
+  }
+  return h + 0.62;                                                 // the asphalt lies 0.56 above the surface
 }
 function placeCar(c) {                                             // position, heading and slope from the axles
   const art = c.kind.artic;
@@ -6716,13 +6744,13 @@ function placeCar(c) {                                             // position, 
   const dx = f[0] - b[0], dy = f[1] - b[1], d = Math.hypot(dx, dy);
   c.x = (f[0] + b[0]) / 2; c.y = (f[1] + b[1]) / 2;
   if (d > 0.05) { c.hx = dx / d; c.hy = dy / d; }
-  const hf = deckAt(f[0], f[1]), hb = deckAt(b[0], b[1]);
-  c.h = (hf + hb) / 2 + 0.58; c.pitch = d > 0.05 ? Math.atan2(hf - hb, d) : 0;
+  const hf = roadY(f[0], f[1], c.hx, c.hy), hb = roadY(b[0], b[1], c.hx, c.hy);
+  c.h = (hf + hb) / 2; c.pitch = d > 0.05 ? Math.atan2(hf - hb, d) : 0;
   // an articulated bus: both halves meet at the joint, each steered by its own axle
   c.poses = art ? [poseOf(c, c.s + art.front, c.s + art.joint, art.joint), poseOf(c, c.s + art.joint, c.s + art.rear, art.rear)] : [c];
   if (art) {                                                        // the rear half hangs on the joint
     const j = wayPoint(c, c.s + art.joint), r = c.poses[1];
-    r.x = j[0] - r.hx * art.joint; r.y = j[1] - r.hy * art.joint; r.h = deckAt(j[0], j[1]) - Math.tan(r.pitch) * art.joint + 0.58;
+    r.x = j[0] - r.hx * art.joint; r.y = j[1] - r.hy * art.joint; r.h = roadY(j[0], j[1], r.hx, r.hy) - Math.tan(r.pitch) * art.joint;
   }
 }
 // distance from the camera to the nearest end of a vehicle
@@ -7268,7 +7296,7 @@ renderer.setAnimationLoop(() => {
   fireworksStep(clock.elapsedTime);
   rainbowStep();
   laserStep(clock.elapsedTime);
-  trafficStep(dt);
+  trafficStep(perf.dtS);                                       // the same frame time as rider and camera, otherwise the cars jitter against them
   drawFrame();
   if (INFO && INFO.f === 0) { renderer.getContext().readPixels(0, 0, 1, 1, 0x1908, 0x1401, new Uint8Array(4)); mark('end'); }   // reading a pixel waits for the GPU
   updateLabels();
