@@ -5371,7 +5371,8 @@ async function livePoll() {
     }
     if (performance.now() - LIVE.seen > 3000) { LIVE.power = LIVE.cad = 0; if (!LIVE.status) LIVE.status = tr('live.nodata'); if (!LIVE.conn) LIVE.conn = 'live.nodata'; }
     connBanner();
-    if (!d.connected || performance.now() - LIVE.seen > 30000) setDemo(true);   // no ergometer (any more): demo fallback
+    // the ergometer is lost in a running race: demo fallback. Before the first pedal stroke the rider just waits at the start line
+    if (LIVE.started && (!d.connected || performance.now() - LIVE.seen > 30000)) setDemo(true);
     if (LIVE.demo) return;
     // resistance: a new level only when the scaled gradient is more than 0.75 levels away from the current one,
     // at most every 3 s (the ergometer needs ~1.5 s to settle); pausing switches to RES_LO at once
@@ -5392,8 +5393,8 @@ function connBanner() {
   connEl.style.display = key ? '' : 'none';
   if (key) connEl.textContent = `⚠ ${tr(key)}`;
 }
-// demo fallback: without an ergometer (not connected, or 30 s without data, or the server is gone) the simulated rider rides
-// the laps instead, at the speed of the time-lapse slider; the first pedal stroke on the ergometer switches back to live
+// demo fallback: without the server, or when a running race loses the ergometer (not connected, 30 s without data), the
+// simulated rider rides the laps instead, at the speed of the time-lapse slider; the first pedal stroke on the ergometer switches back to live
 function setDemo(on) {
   if (LIVE.demo === on) return;
   LIVE.demo = on; document.body.classList.toggle('demo', on);
@@ -5418,7 +5419,6 @@ async function startLive() {
   try {
     const d = await api('/data?since=999999999'); LIVE.next = d.next;   // only strokes from now on can start the race
     await ensureRun(d); LIVE.sent = null; LIVE.lastSend = 0;
-    if (!d.connected) setDemo(true);
   } catch { LIVE.ok = false; setDemo(true); }                    // no ergometer server: demo, no error message
   if (ride.on) stopRide();
   Object.assign(LIVE, { on: true, paused: false, power: 0, cad: 0, seen: performance.now() }); resetRace();
